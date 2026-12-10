@@ -444,7 +444,7 @@ async function detectChallengeKind(page) {
         /we sent.{0,40}code|email.{0,20}code|code.{0,20}(email|inbox|sms|phone)|text message/.test(t);
 
       const appApprovalStrong =
-        /check your linkedin app|sign-in request|notification sent to your (linkedin )?app|tap yes|approve this sign|confirm (it'?s|this is) you|we sent a notification|open the linkedin app|waiting for approval|approve in (the )?app|approve the request|yes,? it'?s me/.test(
+        /check your linkedin app|sign-in request|notification sent to your (linkedin )?app|tap yes|approve this sign|confirm (it'?s|this is) you|we sent a notification|open the linkedin app|waiting for approval|approve in (the )?app|approve the request|yes,? it'?s me|did you mean to sign in|was this you|confirm your sign.?in|check the notification|notification on your (phone|device)|approve from your (phone|device)/.test(
           t
         );
 
@@ -1341,27 +1341,52 @@ async function applyCaptchaClick(page, x, y) {
   return 'page';
 }
 
-/** Prefer live kind, but do not demote a clear Sign-in request to leftover captcha. */
+/** Prefer live kind, but never demote a live Sign-in request to null/generic/captcha flash. */
 async function resolveChallengeKind(page) {
   const kind = (await detectChallengeKind(page).catch(() => null)) || null;
   const st = readState() || {};
   const prev = st.challengeKind || null;
-  if (prev === 'app_approval' && kind === 'captcha') {
+  if (prev === 'app_approval' && (kind === 'captcha' || !kind || kind === 'generic')) {
     const stillApp = await page
-      .evaluate(() =>
-        /sign-in request|check your linkedin app|notification sent|open the linkedin app|approve (this|the) (sign|request)|tap yes|waiting for approval/i.test(
-          (document.body?.innerText || '').slice(0, 6000)
-        )
-      )
+      .evaluate(() => {
+        const t = (document.body?.innerText || '').slice(0, 6000);
+        if (
+          /sign-in request|check your linkedin app|notification sent|open the linkedin app|approve (this|the) (sign|request)|tap yes|waiting for approval|yes,? it'?s me|confirm it'?s you/i.test(
+            t
+          )
+        ) {
+          return true;
+        }
+        // After Approve, LinkedIn often flashes bare /login while cookies settle — keep app_approval.
+        const user = document.querySelector(
+          'input#username, input[name="session_key"], input[autocomplete="username"], input[type="email"]'
+        );
+        const pass = document.querySelector(
+          'input#password, input[name="session_password"], input[type="password"]'
+        );
+        const visible = (el) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 8 && r.height > 8 && s.visibility !== 'hidden' && s.display !== 'none';
+        };
+        const onLogin = /login|uas\/login|session_redirect/i.test(location.href || '');
+        return onLogin && !(visible(user) && visible(pass));
+      })
       .catch(() => false);
-    if (stillApp) return 'app_approval';
+    if (stillApp || !kind || kind === 'generic') return 'app_approval';
   }
   return kind;
 }
 
 async function notifyChallengeNeeded(page) {
   const st = readState() || {};
-  const kind = (await resolveChallengeKind(page)) || 'generic';
+  const resolved = await resolveChallengeKind(page);
+  // Never replace a known concrete kind with generic when the live page is ambiguous.
+  let kind = resolved || st.challengeKind || 'generic';
+  if (st.challengeKind === 'app_approval' && (!resolved || resolved === 'generic')) {
+    kind = 'app_approval';
+  }
   const prev = st.challengeKind || null;
   // Always refresh kind when LinkedIn switches checkpoint (app_approval → pin, etc.).
   const changed = kind !== prev;
@@ -1374,8 +1399,13 @@ async function notifyChallengeNeeded(page) {
     generic: 1,
     signing_in: 0,
   };
-  const upgraded = !prev || changed || (rank[kind] || 0) > (rank[prev] || 0);
-  if (!st.challengeNotified || upgraded || changed) {
+  // generic must not overwrite a stronger prior kind (app_approval demotion was leaving the popup stuck).
+  if (prev && kind === 'generic' && (rank[prev] || 0) > (rank.generic || 0)) {
+    kind = prev;
+  }
+  const upgraded = !prev || (rank[kind] || 0) > (rank[prev] || 0);
+  const shouldWrite = !st.challengeNotified || upgraded || (changed && kind !== 'generic');
+  if (shouldWrite) {
     writeState({
       challengeNotified: true,
       challengeKind: kind,
@@ -1383,6 +1413,7 @@ async function notifyChallengeNeeded(page) {
     });
   }
   if (st.challengeNotified && !changed && !upgraded) return;
+  if (st.challengeNotified && changed && kind === prev) return;
 
   const titles = {
     app_approval: 'Approve LinkedIn sign-in in your app',
@@ -2021,7 +2052,13 @@ async function captureFrame(page, forcedMode, opts = {}) {
       return;
     }
   }
+  const prevKind = readState()?.challengeKind || null;
   const kind = await resolveChallengeKind(page);
+  // null/generic must not wipe a live app_approval while LinkedIn flashes /login.
+  const stableKind =
+    kind ||
+    (prevKind && prevKind !== 'generic' ? prevKind : null) ||
+    (mode === 'challenge' ? 'generic' : null);
   if (mode === 'form' || snapshot) {
     writeState({
       status: 'running',
@@ -2035,13 +2072,13 @@ async function captureFrame(page, forcedMode, opts = {}) {
   writeState({
     status: 'running',
     uiMode: 'challenge',
-    challengeKind: kind,
+    ...(stableKind ? { challengeKind: stableKind } : {}),
     viewport: fullVp,
     clip: null,
     lastFrameAt: new Date().toISOString(),
   });
   await notifyChallengeNeeded(page);
-  if (kind === 'captcha') {
+  if ((stableKind || kind) === 'captcha') {
     // Routine polls must NOT force-republish — that bumps captchaGridRev and
     // makes the dashboard flicker waiting ↔ image every second.
     await syncCaptchaNativeUi(page, { force: !!opts.forceCaptchaSync }).catch((e) =>
@@ -2224,18 +2261,41 @@ async function runRepair() {
               return !!(visible(user) && visible(pass) && /login|uas\/login|session_redirect/i.test(url));
             })
             .catch(() => false);
-          const afterApp = cur?.challengeKind === 'app_approval';
-          if (bouncedToLogin && Date.now() - since > 20000) {
+          const afterApp =
+            cur?.challengeKind === 'app_approval' ||
+            cur?.challengeKind === 'generic' ||
+            !!cur?.challengeSince;
+          if (bouncedToLogin && Date.now() - since > 12000) {
             if (afterApp) {
               const lastProbe = cur?.lastFeedNudgeAt ? Date.parse(cur.lastFeedNudgeAt) : 0;
-              if (!lastProbe || Date.now() - lastProbe > 8000) {
-                writeState({ lastFeedNudgeAt: new Date().toISOString(), uiMode: 'challenge' });
-                console.log('Login URL after app approval — probing feed (not a bounce)');
+              if (!lastProbe || Date.now() - lastProbe > 6000) {
+                writeState({
+                  lastFeedNudgeAt: new Date().toISOString(),
+                  uiMode: 'challenge',
+                  challengeKind: cur?.challengeKind === 'generic' ? 'app_approval' : cur?.challengeKind || 'app_approval',
+                });
+                console.log('Login form after approval wait — probing feed (not a bounce)');
                 await page
                   .goto('https://www.linkedin.com/feed/', { waitUntil: 'domcontentloaded', timeout: 60000 })
                   .catch(() => {});
-                await page.waitForTimeout(2500);
+                await page.waitForTimeout(3000);
                 if (await tryHarvest(context, page, { requireLive: true })) break;
+                // Also try cookies-only harvest if feed is still auth-walled.
+                if (await tryHarvest(context, page, { requireLive: false })) break;
+              }
+              // Give Approve + cookie settle much longer before declaring failure.
+              if (Date.now() - since > 3 * 60 * 1000) {
+                const msg =
+                  'LinkedIn still shows Sign in after app approval. Close personal LinkedIn tabs for this account, then press Sign in again.';
+                console.log('Challenge bounce → login form:', msg);
+                writeState({
+                  status: 'error',
+                  error: msg,
+                  uiMode: 'form',
+                  challengeKind: null,
+                  lastSignInError: msg,
+                });
+                break;
               }
             } else if (Date.now() - since > 45000) {
               const msg =
@@ -2256,8 +2316,14 @@ async function runRepair() {
 
         if (postChallenge && Date.now() - since > 5000 && Date.now() - lastNudge > 8000) {
           const nudgeN = (cur?.challengeNudgeCount || 0) + 1;
-          // Re-classify challengeKind so UI is not stuck on stale "generic"
-          const liveKind = (await resolveChallengeKind(page).catch(() => null)) || cur?.challengeKind;
+          // Re-classify, but never demote app_approval → generic on a login flash.
+          let liveKind = (await resolveChallengeKind(page).catch(() => null)) || cur?.challengeKind;
+          if (
+            (cur?.challengeKind === 'app_approval' || cur?.challengeKind === 'generic') &&
+            (!liveKind || liveKind === 'generic')
+          ) {
+            liveKind = 'app_approval';
+          }
           writeState({
             lastFeedNudgeAt: new Date().toISOString(),
             challengeNudgeCount: nudgeN,
@@ -2275,27 +2341,32 @@ async function runRepair() {
               await page.waitForTimeout(2000);
             }
           } else if (
-            liveKind === 'app_approval' &&
+            (liveKind === 'app_approval' || liveKind === 'generic') &&
             nudgeN >= 2 &&
-            (nudgeN === 2 || (nudgeN - 2) % 3 === 0)
+            (nudgeN === 2 || (nudgeN - 2) % 2 === 0)
           ) {
-            // App-only: first feed probe ~13s, then every ~24s. LinkedIn often
-            // lands on /login while li_at is already in the jar.
+            // App/generic: probe feed early. LinkedIn often leaves /login while li_at is ready.
             console.log('Post-challenge feed fallback (after waiting on app approval)…');
             await page
               .goto('https://www.linkedin.com/feed/', { waitUntil: 'domcontentloaded', timeout: 60000 })
               .catch(() => {});
             await page.waitForTimeout(4000);
+            if (await tryHarvest(context, page, { requireLive: false })) break;
           } else {
             console.log('Post-challenge passive wait —', liveKind || 'challenge', '…');
             await waitForPostApproval(context, page);
           }
           await captureFrame(page, 'challenge');
           if (await tryHarvest(context, page, { requireLive: true })) break;
+          if (await tryHarvest(context, page, { requireLive: false })) break;
         }
         if (mode !== 'challenge') {
           // After app approval LinkedIn flashes /login — keep challenge UI until li_at.
-          if (cur?.uiMode === 'challenge' && cur?.challengeKind !== 'app_approval') {
+          if (
+            cur?.uiMode === 'challenge' &&
+            cur?.challengeKind !== 'app_approval' &&
+            cur?.challengeKind !== 'generic'
+          ) {
             writeState({ uiMode: 'form', status: 'running' });
           }
         }

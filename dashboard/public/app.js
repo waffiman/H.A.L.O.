@@ -11104,14 +11104,16 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
           LI_CHALLENGE_COPY[kind] ||
           LI_CHALLENGE_COPY.generic;
         showLinkedInChallengeUI(st, els);
-        if (kind === 'app_approval') {
+        if (kind === 'app_approval' || kind === 'generic') {
           startLinkedInTitleAlert();
           // After the first paint, nudge copy so an already-approved phone tap doesn't look stuck.
           if (linkedInChallengeAlerted && pollN >= 4) {
-            const body = document.getElementById('li-captcha-modal-body');
-            if (body) {
-              body.textContent =
-                'If you already tapped Approve in the LinkedIn app, keep this open — finishing the session…';
+            const body = document.getElementById('li-captcha-modal-title');
+            const copy = document.getElementById('li-captcha-modal-body');
+            if (body) body.textContent = 'Finishing LinkedIn sign-in…';
+            if (copy) {
+              copy.textContent =
+                'If you already tapped Approve in the LinkedIn app, keep this open — H.A.L.O. is collecting the session.';
             }
             if (statusEl) statusEl.textContent = 'Approved? Finishing LinkedIn session…';
           }
