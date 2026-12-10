@@ -10596,45 +10596,6 @@ html[data-theme="light"] .account-menu-sep {
   border-color: #222 !important;
 }
 
-.onboarding-plane {
-  position: fixed;
-  z-index: 210;
-  pointer-events: none;
-  left: 0;
-  top: 0;
-  /* Position purely via vars so we never flash at 0,0 without a transform offset */
-  --px: -9999px;
-  --py: -9999px;
-  --rot: -12deg;
-  --sc: 1.15;
-  transform: translate3d(var(--px), var(--py), 0) translate(-50%, -50%) rotate(var(--rot)) scale(var(--sc));
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.4));
-  transition: none;
-  will-change: transform, opacity;
-  opacity: 1;
-}
-.onboarding-plane.hidden {
-  display: none !important;
-  visibility: hidden;
-  opacity: 0 !important;
-  --px: -9999px;
-  --py: -9999px;
-}
-.onboarding-plane.flying {
-  display: block !important;
-  visibility: visible;
-}
-.onboarding-plane.folding {
-  transition: opacity 0.28s ease, transform 0.28s ease;
-  opacity: 0 !important;
-  --sc: 0.35;
-}
-.onboarding-plane svg {
-  width: 88px;
-  height: 88px;
-  display: block;
-}
-
 @keyframes nav-kinetic-wobble {
   0% { transform: translateX(0) rotate(0deg); }
   18% { transform: translateX(6px) rotate(2deg); }

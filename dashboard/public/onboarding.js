@@ -158,7 +158,6 @@
     nextBtn,
     backBtn,
     closeBtn,
-    plane,
     progressEl,
     interactiveEl,
     errorEl,
@@ -1376,21 +1375,6 @@
     }
   }
 
-  function resetPlane() {
-    if (!plane) return;
-    plane.classList.remove('flying', 'folding');
-    plane.classList.add('hidden');
-    plane.style.removeProperty('left');
-    plane.style.removeProperty('top');
-    plane.style.removeProperty('opacity');
-    plane.style.removeProperty('transform');
-    plane.style.removeProperty('--px');
-    plane.style.removeProperty('--py');
-    plane.style.removeProperty('--rot');
-    plane.style.removeProperty('--sc');
-    plane.setAttribute('aria-hidden', 'true');
-  }
-
   function showDock(visible) {
     if (!dock) return;
     dock.classList.toggle('hidden', !visible);
@@ -1429,7 +1413,6 @@
     root.setAttribute('aria-hidden', 'false');
     card.classList.remove('onboarding-fold-away');
     backdrop?.classList.remove('onboarding-backdrop-out');
-    resetPlane();
     void (async () => {
       try {
         await bridge()?.refreshSettings?.();
@@ -1449,73 +1432,7 @@
     root.setAttribute('aria-hidden', 'true');
   }
 
-  function paperEase(u) {
-    const a = 1 - Math.pow(1 - u, 1.55);
-    return a * (0.55 + 0.45 * (1 - Math.pow(1 - u, 2.8)));
-  }
-
-  function buildPaperPath(sx, sy, tx, ty) {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const m = Math.min(48, W * 0.05, H * 0.05);
-    return [
-      { x: sx, y: sy },
-      { x: sx + Math.max(120, W * 0.18), y: Math.max(m + 20, sy - H * 0.28) },
-      { x: Math.min(W - m, W * 0.72), y: Math.max(m + 16, H * 0.1) },
-      { x: W * 0.42, y: Math.max(m + 28, H * 0.07) },
-      { x: Math.max(m + 20, W * 0.16), y: H * 0.38 },
-      { x: (tx + Math.max(m + 20, W * 0.16)) * 0.5, y: (ty + H * 0.38) * 0.55 },
-      { x: tx, y: ty },
-    ];
-  }
-
-  function catmullRom(p0, p1, p2, p3, t) {
-    const t2 = t * t;
-    const t3 = t2 * t;
-    return {
-      x:
-        0.5 *
-        (2 * p1.x +
-          (-p0.x + p2.x) * t +
-          (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
-          (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-      y:
-        0.5 *
-        (2 * p1.y +
-          (-p0.y + p2.y) * t +
-          (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
-          (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
-    };
-  }
-
-  function samplePath(points, u) {
-    const clamped = Math.max(0, Math.min(1, u));
-    const segCount = points.length - 1;
-    const segT = clamped * segCount;
-    const seg = Math.min(segCount - 1, Math.floor(segT));
-    const localT = segT - seg;
-    const p0 = points[Math.max(0, seg - 1)];
-    const p1 = points[seg];
-    const p2 = points[seg + 1];
-    const p3 = points[Math.min(points.length - 1, seg + 2)];
-    const pos = catmullRom(p0, p1, p2, p3, localT);
-    const ahead = catmullRom(p0, p1, p2, p3, Math.min(1, localT + 0.04));
-    const headingDeg = (Math.atan2(ahead.y - pos.y, ahead.x - pos.x) * 180) / Math.PI + 180;
-    const noseLift = -14 * Math.sin(Math.PI * Math.min(1, clamped * 1.15)) * (1 - clamped * 0.55);
-    const flutter = Math.sin(clamped * Math.PI * 2.4) * 7 * (1 - clamped * 0.65);
-    return { x: pos.x, y: pos.y, angle: headingDeg + noseLift + flutter };
-  }
-
-  function placePlane(x, y, angleDeg, scale, opacity) {
-    if (!plane) return;
-    plane.style.setProperty('--px', `${x}px`);
-    plane.style.setProperty('--py', `${y}px`);
-    plane.style.setProperty('--rot', `${angleDeg}deg`);
-    plane.style.setProperty('--sc', String(scale));
-    plane.style.opacity = String(opacity);
-  }
-
-  async function dismissWithPlane() {
+  function dismissGuide() {
     if (dismissing || (!open && !docked)) return;
     dismissing = true;
     stopChannelPoll();
@@ -1525,67 +1442,8 @@
     } catch {
       /* ignore */
     }
-
-    const helpFab =
-      document.getElementById('btn-support-fab') || document.getElementById('support-fab-wrap');
-    const start = (nextBtn || closeBtn || card)?.getBoundingClientRect?.() || {
-      left: window.innerWidth * 0.5,
-      top: window.innerHeight * 0.55,
-      width: 40,
-      height: 40,
-    };
-    const end = helpFab?.getBoundingClientRect() || {
-      left: window.innerWidth - 50,
-      top: window.innerHeight - 50,
-      width: 56,
-      height: 56,
-    };
-
-    const sx = start.left + start.width / 2;
-    const sy = start.top + start.height / 2;
-    const tx = end.left + end.width / 2;
-    const ty = end.top + end.height / 2;
-
-    if (open) {
-      card.classList.add('onboarding-fold-away');
-      backdrop?.classList.add('onboarding-backdrop-out');
-    }
-
-    try {
-      if (plane && open) {
-        const path = buildPaperPath(sx, sy, tx, ty);
-        const first = samplePath(path, 0);
-        placePlane(first.x, first.y, first.angle, 1.15, 1);
-        plane.classList.remove('hidden');
-        plane.setAttribute('aria-hidden', 'false');
-        plane.classList.add('flying');
-        void plane.offsetWidth;
-
-        const dur = 2600;
-        const t0 = performance.now();
-        await new Promise((resolve) => {
-          function frame(now) {
-            const u = Math.min(1, (now - t0) / dur);
-            const along = paperEase(u);
-            const sample = samplePath(path, along);
-            const airspeed = Math.max(0.18, 1 - along * 0.72);
-            placePlane(sample.x, sample.y, sample.angle, 1.12 * airspeed + 0.28, 1 - Math.pow(along, 2.4) * 0.2);
-            if (u < 1) requestAnimationFrame(frame);
-            else resolve();
-          }
-          requestAnimationFrame(frame);
-        });
-
-        plane.classList.add('folding');
-        helpFab?.classList.add('support-fab-kinetic-hit');
-        setTimeout(() => helpFab?.classList.remove('support-fab-kinetic-hit'), 700);
-        await wait(320);
-      }
-    } finally {
-      hideInstant();
-      resetPlane();
-      dismissing = false;
-    }
+    hideInstant();
+    dismissing = false;
   }
 
   async function validateAndAdvance() {
@@ -1640,7 +1498,7 @@
         nextBtn.disabled = false;
         if (skipBtn) skipBtn.disabled = false;
       }
-      void dismissWithPlane();
+      dismissGuide();
       return;
     }
 
@@ -1686,20 +1544,19 @@
     progressEl = root.querySelector('.ob-progress-bar');
     interactiveEl = root.querySelector('#ob-interactive');
     errorEl = root.querySelector('#ob-step-error');
-    plane = document.getElementById('onboarding-plane');
     dock = document.getElementById('onboarding-dock');
     dockResume = document.getElementById('ob-dock-resume');
 
     nextBtn?.addEventListener('click', next);
     backBtn?.addEventListener('click', back);
-    skipBtn?.addEventListener('click', () => void dismissWithPlane());
-    closeBtn?.addEventListener('click', () => void dismissWithPlane());
-    backdrop?.addEventListener('click', () => void dismissWithPlane());
+    skipBtn?.addEventListener('click', () => dismissGuide());
+    closeBtn?.addEventListener('click', () => dismissGuide());
+    backdrop?.addEventListener('click', () => dismissGuide());
     dockResume?.addEventListener('click', () => void resumeFromDock());
     document.addEventListener('keydown', (e) => {
       if (docked && e.key === 'Escape') void resumeFromDock();
       if (!open) return;
-      if (e.key === 'Escape') void dismissWithPlane();
+      if (e.key === 'Escape') dismissGuide();
       if (e.key === 'Enter' && document.activeElement === nextBtn) next();
     });
     document.addEventListener('halo-session-sync-ready', () => {
