@@ -8929,10 +8929,24 @@ function brainOutcomeBodyHtml(outcome, brain) {
   return '';
 }
 
+/** Keep empty rows — editor Add/Remove need stable indices. */
 function collectListField(field) {
-  return [...document.querySelectorAll(`input[data-list-field="${CSS.escape(field)}"]`)]
-    .map((el) => el.value.trim())
-    .filter(Boolean);
+  return [...document.querySelectorAll(`input[data-list-field="${CSS.escape(field)}"]`)].map((el) =>
+    String(el.value || '').trim()
+  );
+}
+
+function currentOutcomeId() {
+  return (
+    normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value) ||
+    normalizeBrainOutcomeId(document.querySelector('.ob-outcome-item.is-active')?.dataset?.obOutcome) ||
+    normalizeBrainOutcomeId(settings?.brain?.outcome) ||
+    ''
+  );
+}
+
+function outcomeBodyHost() {
+  return document.getElementById('ob-outcome-body') || document.getElementById('brain-outcome-body');
 }
 
 function collectCustomRules(polarity) {
@@ -8965,8 +8979,8 @@ function collectCustomRules(polarity) {
 
 function snapshotOutcomeFormIntoBrain() {
   if (!settings.brain) settings.brain = {};
-  const outcome = normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value);
-  settings.brain.outcome = outcome || settings.brain.outcome;
+  const outcome = currentOutcomeId();
+  if (outcome) settings.brain.outcome = outcome;
   if (outcome === 'meeting') {
     const draft = ensureBrainBookingDraft();
     const tz = String(document.getElementById('outcome-book-tz')?.value || '').trim();
@@ -9005,8 +9019,8 @@ function snapshotOutcomeFormIntoBrain() {
 
 function refreshOutcomeBody() {
   snapshotOutcomeFormIntoBrain();
-  const outcome = normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value);
-  const body = document.getElementById('brain-outcome-body');
+  const outcome = currentOutcomeId();
+  const body = outcomeBodyHost();
   if (!body) return;
   body.innerHTML = brainOutcomeBodyHtml(outcome, settings.brain || {});
   wireOutcomeBodyControls();
