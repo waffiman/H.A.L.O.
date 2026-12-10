@@ -1988,7 +1988,12 @@ async function api(path, opts = {}) {
     headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok === false) throw new Error(data.error || data.output || `HTTP ${res.status}`);
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.error || data.output || `HTTP ${res.status}`);
+    err.data = data;
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
@@ -11163,10 +11168,23 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
       } else if (/Invalid repair token|Sign-in session ended/i.test(msg)) {
         // Dead token for THIS poll only — ignore if a newer Sign in already replaced us.
         if (!isCurrent()) return;
-        // Brief grace: status file / container can lag right after Sign in (false "Invalid repair token").
-        if (pollN <= 10) {
-          if (statusEl && pollN >= 3) statusEl.textContent = 'Starting remote Chromium…';
-          linkedInLoginPoll = setTimeout(tick, 900);
+        const payload = e?.data || {};
+        const credMsg = payload.lastSignInError || '';
+        if (/wrong email or password/i.test(credMsg)) {
+          linkedInChallengeAlerted = false;
+          hideLinkedInChallengeUI(els);
+          stopLinkedInTitleAlert();
+          dismissLinkedInChallengeToast();
+          if (statusEl) statusEl.textContent = credMsg;
+          toast(credMsg, true, 8000);
+          clearLoading();
+          linkedInLoginPoll = null;
+          return;
+        }
+        // Longer grace: docker run often lags behind status=starting (false "Invalid repair token" on first click).
+        if (pollN <= 25) {
+          if (statusEl && pollN >= 2) statusEl.textContent = 'Starting remote Chromium…';
+          linkedInLoginPoll = setTimeout(tick, 800);
           return;
         }
         linkedInChallengeAlerted = false;

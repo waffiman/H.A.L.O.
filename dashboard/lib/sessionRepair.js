@@ -481,12 +481,33 @@ export function sweepStaleRepairState(root = hostAppRoot()) {
   const hardMaxMs = softMaxMs + 60 * 1000;
   const idleMaxMs = 8 * 60 * 1000; // 8m without updates → dead
 
-  // Terminal statuses with no live container → idle immediately (don't leave "timeout" blocking Sign in).
+  // Wrong password: keep token + lastSignInError so the dashboard can show the real error
+  // instead of "Sign-in session expired" after the repair container exits.
+  if (!containerUp && st.status === 'credential_error') {
+    clearStaleRepairLock(root);
+    writeRepairState(
+      {
+        status: 'credential_error',
+        containerId: null,
+        challengeKind: null,
+        challengeSince: null,
+        challengeNotified: false,
+        captchaPhase: 'none',
+        captchaTileCount: 0,
+        uiMode: 'form',
+        sweptAt: new Date().toISOString(),
+        sweptReason: 'credential_error_keep_token',
+      },
+      root
+    );
+    return { swept: true, reason: 'credential_error_keep_token' };
+  }
+
+  // Other terminal statuses with no live container → idle immediately (don't leave "timeout" blocking Sign in).
   if (
     !containerUp &&
     (st.status === 'timeout' ||
       st.status === 'error' ||
-      st.status === 'credential_error' ||
       (typeof st.error === 'string' && /Another automation is running/i.test(st.error)))
   ) {
     clearStaleRepairLock(root);
@@ -543,8 +564,14 @@ export function sweepStaleRepairState(root = hostAppRoot()) {
     return markIdle('hard_timeout', 'LinkedIn sign-in timed out — press Sign in again.');
   }
 
-  // Claimed running/starting but container already gone → stop immediately
+  // Claimed running/starting but container already gone → stop.
+  // Grace: `docker run -d` often lags a few seconds behind status=starting/running;
+  // killing the token here is what caused first-click "Invalid repair token".
   if (!containerUp && (st.status === 'running' || st.status === 'starting')) {
+    const startGraceMs = 60 * 1000;
+    if (ageUpdated < startGraceMs || ageStarted < startGraceMs) {
+      return { swept: false, reason: 'container_start_grace' };
+    }
     return markIdle('container_gone', 'LinkedIn sign-in stopped — press Sign in again.');
   }
 

@@ -1693,13 +1693,31 @@ app.get('/api/linkedin/session/login/status', (req, res) => {
   const swept = sweepStaleRepairState();
   const token = String(req.query.token || '');
   const st = readRepairState();
+  const wrongPassword =
+    st?.lastSignInError && /wrong email or password/i.test(String(st.lastSignInError || ''));
   if (!token || !st?.token || st.token !== token) {
+    // Prefer the real credential error over a dead-token tip (guide + LinkedIn page).
+    if (wrongPassword || st?.status === 'credential_error') {
+      return res.json({
+        ok: true,
+        status: 'credential_error',
+        lastSignInError: st.lastSignInError || 'Wrong email or password — fix it above and Sign in again.',
+        error: st.lastSignInError || 'Wrong email or password — fix it above and Sign in again.',
+        sweptReason: st.sweptReason || swept?.reason || null,
+        workerAlive: false,
+        stale: false,
+        liAtCaptured: false,
+        token: null,
+      });
+    }
     return res.status(403).json({
       ok: false,
       error: swept?.swept
         ? 'Sign-in session ended — press Sign in again.'
         : 'Invalid repair token',
       swept: !!swept?.swept,
+      sweptReason: swept?.reason || st?.sweptReason || null,
+      lastSignInError: st?.lastSignInError || null,
     });
   }
   const workerAlive = repairContainerRunning();
