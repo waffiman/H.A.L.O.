@@ -782,21 +782,112 @@ const BOOKING_WEEK_DAYS = [
   { id: 'sat', label: 'Saturday' },
   { id: 'sun', label: 'Sunday' },
 ];
-const BOOKING_TZ_OPTIONS = [
-  'UTC',
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'America/Toronto',
-  'Europe/London',
-  'Europe/Berlin',
-  'Europe/Kyiv',
-  'Europe/Warsaw',
-  'Asia/Dubai',
-  'Asia/Singapore',
-  'Australia/Sydney',
+/** Half/quarter-hour offsets that Etc/GMT cannot express — IANA value, UTC label only. */
+const BOOKING_TZ_FRACTIONAL = [
+  { hours: -9.5, value: 'Pacific/Marquesas' },
+  { hours: -3.5, value: 'America/St_Johns' },
+  { hours: 3.5, value: 'Asia/Tehran' },
+  { hours: 4.5, value: 'Asia/Kabul' },
+  { hours: 5.5, value: 'Asia/Kolkata' },
+  { hours: 5.75, value: 'Asia/Kathmandu' },
+  { hours: 6.5, value: 'Asia/Yangon' },
+  { hours: 8.75, value: 'Australia/Eucla' },
+  { hours: 9.5, value: 'Australia/Darwin' },
+  { hours: 10.5, value: 'Australia/Lord_Howe' },
+  { hours: 12.75, value: 'Pacific/Chatham' },
 ];
+
+/** Etc/GMT sign is inverted vs UTC (Etc/GMT-2 === UTC+2). */
+function etcGmtForUtcHours(hours) {
+  const h = Math.trunc(hours);
+  if (h === 0) return 'UTC';
+  return `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`;
+}
+
+function formatUtcOffsetLabel(hours) {
+  const sign = hours >= 0 ? '+' : '−';
+  const abs = Math.abs(Number(hours) || 0);
+  const h = Math.floor(abs);
+  const m = Math.round((abs - h) * 60);
+  return `UTC${sign}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function tzOffsetHoursNow(timeZone) {
+  const tz = String(timeZone || '').trim();
+  if (!tz) return null;
+  try {
+    const date = new Date();
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      })
+        .formatToParts(date)
+        .filter((p) => p.type !== 'literal')
+        .map((p) => [p.type, p.value])
+    );
+    const hour = Number(parts.hour) % 24; // some engines emit 24:00
+    const asUtc = Date.UTC(
+      Number(parts.year),
+      Number(parts.month) - 1,
+      Number(parts.day),
+      hour,
+      Number(parts.minute),
+      Number(parts.second)
+    );
+    return (asUtc - date.getTime()) / 3600000;
+  } catch {
+    return null;
+  }
+}
+
+/** Globe-wide UTC offsets for Book-a-meeting — labels are offsets, not city names. */
+function bookingTimezoneOptions() {
+  const byHours = new Map();
+  for (let h = -12; h <= 14; h += 1) {
+    byHours.set(h, { value: etcGmtForUtcHours(h), label: formatUtcOffsetLabel(h), hours: h });
+  }
+  for (const row of BOOKING_TZ_FRACTIONAL) {
+    byHours.set(row.hours, {
+      value: row.value,
+      label: formatUtcOffsetLabel(row.hours),
+      hours: row.hours,
+    });
+  }
+  return [...byHours.values()].sort((a, b) => a.hours - b.hours);
+}
+
+function resolveBookingTimezoneOption(currentTz) {
+  const opts = bookingTimezoneOptions();
+  const cur = String(currentTz || '').trim();
+  if (!cur) return { opts, selected: opts.find((o) => o.value === 'UTC')?.value || 'UTC' };
+  if (opts.some((o) => o.value === cur)) return { opts, selected: cur };
+  const hours = tzOffsetHoursNow(cur);
+  if (hours != null) {
+    let best = opts[0];
+    let bestDist = Infinity;
+    for (const o of opts) {
+      const d = Math.abs(o.hours - hours);
+      if (d < bestDist) {
+        best = o;
+        bestDist = d;
+      }
+    }
+    if (bestDist < 0.2) return { opts, selected: best.value };
+  }
+  // Legacy city IANA still saved — keep as value, show its live UTC offset.
+  const label = hours != null ? formatUtcOffsetLabel(hours) : cur;
+  return {
+    opts: [{ value: cur, label, hours: hours ?? 0 }, ...opts],
+    selected: cur,
+  };
+}
 let revealed = {};
 /** LLM key fields: true = show plaintext in the input */
 let secretVisible = {};
@@ -8767,12 +8858,17 @@ function brainOutcomeBodyHtml(outcome, brain) {
     const draft = ensureBrainBookingDraft();
     const complete = bookingCompleteFromDraft();
     const meetSaved = String(settings.googleCalendar?.meetUrl || '').trim();
-    const tzOpts = [...new Set([draft.timezone, ...BOOKING_TZ_OPTIONS].filter(Boolean))];
+    const { opts: tzOpts, selected: tzSelected } = resolveBookingTimezoneOption(draft.timezone);
     return `
       ${outcomeRuleChipHtml('Slot accepted', 'Active when the lead accepts a concrete slot. Soft “yes to a call” stays Conversation.')}
       <label class="field"><span class="field-label">Your timezone</span>
         <select id="outcome-book-tz" class="book-tz-select" aria-label="Timezone for availability">
-          ${tzOpts.map((tz) => `<option value="${escapeAttr(tz)}" ${tz === draft.timezone ? 'selected' : ''}>${escapeHtml(tz)}</option>`).join('')}
+          ${tzOpts
+            .map(
+              (tz) =>
+                `<option value="${escapeAttr(tz.value)}" ${tz.value === tzSelected ? 'selected' : ''}>${escapeHtml(tz.label)}</option>`
+            )
+            .join('')}
         </select>
       </label>
       <label class="field" title="Google Meet room URL">
