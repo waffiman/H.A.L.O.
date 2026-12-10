@@ -345,6 +345,11 @@ function failCredentials(hint) {
     error: msg,
     lastSignInError: msg,
     uiMode: 'form',
+    // Never leave a stale Approve/captcha challenge hanging over a bad password.
+    challengeKind: null,
+    challengeSince: null,
+    challengeNotified: false,
+    challengePinSource: null,
     credentialErrorAt: new Date().toISOString(),
   });
   console.log('Credential error — stopping repair worker:', msg);
@@ -1701,7 +1706,11 @@ async function applySignIn(page, username, password) {
   writeState({
     status: 'running',
     uiMode: 'signing',
+    // Wipe prior challenge so the dashboard cannot flash Approve from stale state.
     challengeKind: null,
+    challengeSince: null,
+    challengeNotified: false,
+    challengePinSource: null,
     lastSignInAt: new Date().toISOString(),
     lastSignInError: null,
     signInUsername: String(username || '').trim(),
@@ -1711,8 +1720,19 @@ async function applySignIn(page, username, password) {
   await captureFrame(page, 'form');
 
   // Poll for wrong-password vs challenge vs success (LinkedIn can be slow).
+  // Wrong-password MUST win over app_approval/captcha — LinkedIn can keep
+  // challenge-like copy on the login page while showing a credential error.
   for (let attempt = 0; attempt < 8; attempt++) {
     await page.waitForTimeout(1500);
+    if (!/login|uas\/login|checkpoint\/lg\/login/i.test(page.url() || '')) {
+      // Left the login URL — may be a real challenge or feed; classify below.
+    } else {
+      const hint = await readLoginPageHint(page);
+      if (isWrongPasswordHint(hint)) {
+        await captureFrame(page, 'form', { snapshot: true });
+        failCredentials(hint);
+      }
+    }
     const earlyMode = await detectUiMode(page);
     const earlyKind = await resolveChallengeKind(page);
     if (
@@ -1722,16 +1742,19 @@ async function applySignIn(page, username, password) {
       earlyKind === 'captcha' ||
       earlyKind === 'email_update'
     ) {
+      // Still on the password form with a credential hint → never open Approve.
+      if (/login|uas\/login|checkpoint\/lg\/login/i.test(page.url() || '')) {
+        const hintAgain = await readLoginPageHint(page);
+        if (isWrongPasswordHint(hintAgain)) {
+          await captureFrame(page, 'form', { snapshot: true });
+          failCredentials(hintAgain);
+        }
+      }
       await captureFrame(page, 'challenge');
       return;
     }
     if (!/login|uas\/login|checkpoint\/lg\/login/i.test(page.url() || '')) {
       return;
-    }
-    const hint = await readLoginPageHint(page);
-    if (isWrongPasswordHint(hint)) {
-      await captureFrame(page, 'form', { snapshot: true });
-      failCredentials(hint);
     }
     if (attempt === 3 || attempt === 6) {
       await dismissLoginOverlays(page);
@@ -1980,6 +2003,24 @@ async function captureFrame(page, forcedMode, opts = {}) {
     .catch(() => {});
 
   await page.screenshot({ path: FRAME_PATH, type: 'jpeg', quality: 55 }).catch(() => {});
+  // Credential errors stay on the login form — never notify Approve/captcha over them.
+  if (mode === 'challenge' && !snapshot) {
+    const credHint = await readLoginPageHint(page);
+    if (isWrongPasswordHint(credHint)) {
+      writeState({
+        status: 'running',
+        uiMode: 'form',
+        challengeKind: null,
+        challengeSince: null,
+        challengeNotified: false,
+        viewport: fullVp,
+        clip: null,
+        lastFrameAt: new Date().toISOString(),
+        lastSignInError: credHint,
+      });
+      return;
+    }
+  }
   const kind = await resolveChallengeKind(page);
   if (mode === 'form' || snapshot) {
     writeState({
@@ -2129,6 +2170,11 @@ async function runRepair() {
       if (now - lastModeCheck >= 900) {
         const mode = await detectUiMode(page);
         if (mode === 'challenge') {
+          const credHint = await readLoginPageHint(page);
+          if (isWrongPasswordHint(credHint)) {
+            await captureFrame(page, 'form', { snapshot: true });
+            failCredentials(credHint);
+          }
           await captureFrame(page, 'challenge');
           await maybeAutoFillEmailUpdate(page).catch((e) =>
             console.log('maybeAutoFillEmailUpdate:', e.message)

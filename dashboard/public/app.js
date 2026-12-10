@@ -7433,10 +7433,17 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
         render();
         return;
       }
-      if (st.status === 'credential_error' || (st.lastSignInError && /wrong email or password/i.test(st.lastSignInError || ''))) {
+      const wrongPassword =
+        st.status === 'credential_error' ||
+        (st.lastSignInError && /wrong email or password/i.test(st.lastSignInError || '')) ||
+        (st.sweptReason === 'clear_credential_error' &&
+          st.lastSignInError &&
+          /wrong email or password/i.test(st.lastSignInError || ''));
+      if (wrongPassword) {
         linkedInChallengeAlerted = false;
         hideLinkedInChallengeUI(els);
         stopLinkedInTitleAlert();
+        dismissLinkedInChallengeToast();
         const msg = st.lastSignInError || st.error || 'Wrong email or password — try again.';
         if (statusEl) statusEl.textContent = msg;
         toast(msg, true, 8000);
@@ -7468,7 +7475,13 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
         }
         return;
       }
-      if (st.uiMode === 'challenge' || (st.challengeSince && !st.liAtCaptured && st.status === 'running')) {
+      // Only live challenge UI — never open Approve from stale challengeSince while signing/form.
+      const liveChallenge =
+        st.status === 'running' &&
+        !st.liAtCaptured &&
+        st.uiMode === 'challenge' &&
+        !!st.challengeKind;
+      if (liveChallenge) {
         const kind = st.challengeKind || 'generic';
         const copy =
           LI_CHALLENGE_COPY[linkedInChallengeCopyKey(st)] ||
