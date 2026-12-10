@@ -45,6 +45,7 @@ import { supabaseDashboardUrl } from './supabaseProvision.js';
 import { getSupabaseKeepaliveStatus } from './supabaseKeepalive.js';
 import { getTelegramIntegrationMeta } from './telegramBot.js';
 import { gmailConnectionStatus } from './gmailOAuth.js';
+import { outlookConnectionStatus } from './outlookOAuth.js';
 import { clearXPasscodeRequired, readXPasscodeState } from './xPasscodeState.js';
 import {
   defaultBookingSchedule,
@@ -1185,6 +1186,7 @@ export async function buildSettingsView(workspaceId = waffiWorkspaceId()) {
       whatsapp: env.CHANNEL_WHATSAPP_ENABLED === '1',
     },
     gmail: gmailConnectionStatus(ws, rootEnv),
+    outlook: outlookConnectionStatus(ws, rootEnv),
     deepResearch: env.DEEP_RESEARCH_ENABLED === '1',
     deepResearchTools: [
       {

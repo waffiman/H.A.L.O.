@@ -631,9 +631,9 @@ Isolated from LinkedIn. Do not reuse `li_at` / `cookies.json` / `session_data/`.
 
 **Channels UI.** Left nav has a **Channels** hub (`/?page=channels`). Page splits into two quiet sections — **Find + connect** (LinkedIn, X, Instagram) and **Contact only** (Email, Telegram, WhatsApp) — separated by a hairline. Tiles are portrait cards: icon + name + connection status only. No static “Channels” group label in the sidebar; up to 5 recently opened channel pages appear under the hub (localStorage). Deep links `/?page=linkedin` / `/?page=x` / `/?page=instagram` / `/?page=email` / `/?page=telegram` / `/?page=whatsapp` still work.
 
-### Email / Gmail OAuth
+### Email / Gmail + Outlook OAuth
 
-Cabinet page `/?page=email` → **Connect Google** (`GET /api/email/google/start?redirect=1`). Platform OAuth client: `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` in root `.env`, redirect `{PUBLIC_DASHBOARD_URL}/api/email/google/callback` (or `GOOGLE_OAUTH_REDIRECT_URI`). Scopes: `gmail.send` + `userinfo.email` (offline refresh). Per-cabinet tokens: `gmail_oauth.json` under the cabinet root (never shared across workspaces). Disconnect: `POST /api/email/google/disconnect`. `CHANNEL_EMAIL_ENABLED` arms the channel; outbound send pipeline is next — connect only stores tokens.
+Cabinet page `/?page=email` → **Connect Google** (`GET /api/email/google/start?redirect=1`). Platform OAuth client: `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` in root `.env`, redirect `{PUBLIC_DASHBOARD_URL}/api/email/google/callback` (or `GOOGLE_OAUTH_REDIRECT_URI`). Scopes: `gmail.send` + `userinfo.email` (offline refresh). Per-cabinet tokens: `gmail_oauth.json` under the cabinet root (never shared across workspaces). Disconnect: `POST /api/email/google/disconnect`. Outlook / Microsoft 365: `outlook_oauth.json` + `MS_OAUTH_*`; `buildSettingsView` exposes both `gmail` and `outlook` (`connected` / `email`) so the Channels hub and setup guide green ✓ stay in sync. `CHANNEL_EMAIL_ENABLED` arms the channel; outbound send pipeline is next — connect only stores tokens.
 
 ### Telegram Web session
 
