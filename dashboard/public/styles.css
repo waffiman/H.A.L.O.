@@ -9831,12 +9831,14 @@ html[data-theme="light"] .account-menu-sep {
   justify-content: center;
   gap: 14px;
   padding: 4px;
-  overflow: hidden;
+  /* Window fields overlay below the fork — must not clip or reflow the stack */
+  overflow: visible;
   flex: 1 1 auto;
   min-height: 0;
 }
-.ob-launch--minimal:has(.ob-activate-window:not(.hidden)) {
-  gap: 10px;
+.ob-interactive:has(.ob-launch--minimal),
+.ob-split--tip .ob-pane--wide:has(.ob-launch--minimal) {
+  overflow: visible;
 }
 .ob-launch-goal {
   margin: 0;
@@ -9898,12 +9900,20 @@ html[data-theme="light"] .account-menu-sep {
 .ob-launch-cta-label { position: relative; z-index: 1; }
 
 /* Launch step — Activate fork (until pause | time window), always visible */
+.ob-activate-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  /* Keep fork + window slot reserved so Time window never reflows content above */
+  flex-shrink: 0;
+}
 .ob-activate-fork {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   width: 100%;
-  max-width: 420px;
 }
 .ob-activate-tile {
   position: relative;
@@ -9975,14 +9985,23 @@ html[data-theme="light"] .account-menu-sep {
   grid-template-columns: 1fr 1fr;
   gap: 6px 10px;
   width: 100%;
-  max-width: 420px;
   padding: 8px 9px;
   border-radius: 12px;
   border: 1px solid rgba(15, 23, 42, 0.08);
   background: rgba(248, 250, 252, 0.9);
   box-sizing: border-box;
+  /* Always occupy height — toggle only visibility so goal / tiles stay put */
+  transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
-.ob-activate-window.hidden { display: none; }
+.ob-activate-window.hidden,
+.ob-activate-window[hidden] {
+  display: grid !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  border-color: transparent;
+  background: transparent;
+}
 .ob-activate-field {
   display: flex;
   flex-direction: column;
@@ -9991,9 +10010,12 @@ html[data-theme="light"] .account-menu-sep {
 }
 .ob-activate-field--from {
   grid-column: 1;
+  /* Label + chips + datetime slot (Later) reserved even when From=Now */
+  min-height: 78px;
 }
 .ob-activate-field--until {
   grid-column: 2;
+  min-height: 78px;
 }
 .ob-activate-field-label {
   font-size: 0.6rem;
@@ -10041,7 +10063,11 @@ html[data-theme="light"] .account-menu-sep {
   font-size: 0.72rem;
   min-height: 30px;
 }
-.ob-activate-dt:disabled,
+.ob-activate-dt:disabled {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
 .ob-activate-dt.hidden,
 .ob-activate-dt[hidden] {
   display: none;

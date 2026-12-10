@@ -728,6 +728,7 @@
     if (win) {
       win.classList.toggle('hidden', !showWin);
       win.hidden = !showWin;
+      win.setAttribute('aria-hidden', showWin ? 'false' : 'true');
     }
     const fromMode =
       interactiveEl?.querySelector('input[name="ob-campaign-from"]:checked')?.value || 'now';
@@ -779,44 +780,46 @@
               )
               .join('')}
           </ul>
-          <div class="ob-activate-fork" role="radiogroup" aria-label="How long to run outreach">
-            <label class="ob-activate-tile">
-              <input type="radio" name="ob-campaign-mode" value="until_stop" checked />
-              <span class="ob-activate-tile-face">
-                <span class="ob-activate-tile-ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 5h3.2v14H7V5zm6.8 0H17v14h-3.2V5z"/></svg>
+          <div class="ob-activate-schedule">
+            <div class="ob-activate-fork" role="radiogroup" aria-label="How long to run outreach">
+              <label class="ob-activate-tile">
+                <input type="radio" name="ob-campaign-mode" value="until_stop" checked />
+                <span class="ob-activate-tile-face">
+                  <span class="ob-activate-tile-ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 5h3.2v14H7V5zm6.8 0H17v14h-3.2V5z"/></svg>
+                  </span>
+                  <span class="ob-activate-tile-copy">
+                    <span class="ob-activate-tile-title">Until I pause</span>
+                    <span class="ob-activate-tile-hint">Runs until you hit Pause</span>
+                  </span>
                 </span>
-                <span class="ob-activate-tile-copy">
-                  <span class="ob-activate-tile-title">Until I pause</span>
-                  <span class="ob-activate-tile-hint">Runs until you hit Pause</span>
+              </label>
+              <label class="ob-activate-tile">
+                <input type="radio" name="ob-campaign-mode" value="window" />
+                <span class="ob-activate-tile-face">
+                  <span class="ob-activate-tile-ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 3h2v2h6V3h2v2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V3zm12 8H5v8h14v-8zm0-2V7H5v2h14z"/></svg>
+                  </span>
+                  <span class="ob-activate-tile-copy">
+                    <span class="ob-activate-tile-title">Time window</span>
+                    <span class="ob-activate-tile-hint">Auto-pauses at the end time</span>
+                  </span>
                 </span>
-              </span>
-            </label>
-            <label class="ob-activate-tile">
-              <input type="radio" name="ob-campaign-mode" value="window" />
-              <span class="ob-activate-tile-face">
-                <span class="ob-activate-tile-ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 3h2v2h6V3h2v2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V3zm12 8H5v8h14v-8zm0-2V7H5v2h14z"/></svg>
-                </span>
-                <span class="ob-activate-tile-copy">
-                  <span class="ob-activate-tile-title">Time window</span>
-                  <span class="ob-activate-tile-hint">Auto-pauses at the end time</span>
-                </span>
-              </span>
-            </label>
-          </div>
-          <div id="ob-campaign-window" class="ob-activate-window hidden" hidden>
-            <div class="ob-activate-field ob-activate-field--from">
-              <span class="ob-activate-field-label">From</span>
-              <div class="ob-activate-from-row">
-                <label class="ob-activate-chip"><input type="radio" name="ob-campaign-from" value="now" checked /> Now</label>
-                <label class="ob-activate-chip"><input type="radio" name="ob-campaign-from" value="later" /> Later</label>
-              </div>
-              <input type="datetime-local" id="ob-campaign-from-at" class="ob-activate-dt" disabled />
+              </label>
             </div>
-            <div class="ob-activate-field ob-activate-field--until">
-              <span class="ob-activate-field-label">Until</span>
-              <input type="datetime-local" id="ob-campaign-until" class="ob-activate-dt" value="${escapeHtml(untilDefault)}" />
+            <div id="ob-campaign-window" class="ob-activate-window hidden" hidden aria-hidden="true">
+              <div class="ob-activate-field ob-activate-field--from">
+                <span class="ob-activate-field-label">From</span>
+                <div class="ob-activate-from-row">
+                  <label class="ob-activate-chip"><input type="radio" name="ob-campaign-from" value="now" checked /> Now</label>
+                  <label class="ob-activate-chip"><input type="radio" name="ob-campaign-from" value="later" /> Later</label>
+                </div>
+                <input type="datetime-local" id="ob-campaign-from-at" class="ob-activate-dt" disabled />
+              </div>
+              <div class="ob-activate-field ob-activate-field--until">
+                <span class="ob-activate-field-label">Until</span>
+                <input type="datetime-local" id="ob-campaign-until" class="ob-activate-dt" value="${escapeHtml(untilDefault)}" />
+              </div>
             </div>
           </div>
         </div>
