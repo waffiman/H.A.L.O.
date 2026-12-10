@@ -430,8 +430,16 @@
           <div class="ob-ch-manual-field">
             <input class="ob-ch-manual-input" name="password" type="password" autocomplete="current-password" placeholder="Password" required ${busy ? 'disabled' : ''} />
             <button type="button" class="ob-ch-manual-pass-toggle" data-ob-pass-toggle aria-label="Show password" title="Show password" ${busy ? 'disabled' : ''}>
-              <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7 1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.5A2.5 2.5 0 1 0 12 9.5a2.5 2.5 0 0 0 0 5z"/></svg>
-              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M2.1 3.51 3.51 2.1l18.39 18.39-1.41 1.41-3.13-3.13A12.3 12.3 0 0 1 12 19c-5 0-9.27-3.11-11-7a13.6 13.6 0 0 1 4.2-4.86L2.1 3.51zM12 7a5 5 0 0 1 4.9 6.1l-1.57-1.57A2.5 2.5 0 0 0 12 9.5c-.3 0-.58.05-.84.15L9.65 8.14A4.96 4.96 0 0 1 12 7zm-4.68 2.9 1.62 1.62A2.5 2.5 0 0 0 12 14.5c.3 0 .58-.05.84-.15l1.62 1.62A4.98 4.98 0 0 1 7.32 9.9zM12 5c1.2 0 2.34.2 3.4.57l-1.6 1.6A5 5 0 0 0 7.9 13.07L6.1 11.27A13.4 13.4 0 0 1 12 5z"/></svg>
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M2.7 12s3.4-6.5 9.3-6.5S21.3 12 21.3 12 17.9 18.5 12 18.5 2.7 12 2.7 12Z"/>
+                <circle cx="12" cy="12" r="2.85" stroke="currentColor" stroke-width="1.75"/>
+              </svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+                <path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M3.2 3.2 20.8 20.8"/>
+                <path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M9.9 5.3A10.2 10.2 0 0 1 12 5.5c5.9 0 9.3 6.5 9.3 6.5a16.7 16.7 0 0 1-3.5 4.1"/>
+                <path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M6.6 6.7C4.2 8.3 2.7 12 2.7 12S6.1 18.5 12 18.5c1.4 0 2.7-.3 3.9-.8"/>
+                <path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M10.4 10.5a2.85 2.85 0 0 0 3.2 3.2"/>
+              </svg>
             </button>
             <button type="submit" class="ob-ch-manual-go${busy ? ' is-loading' : ''}" ${busy ? 'disabled' : ''}>
               <span class="ob-ch-manual-spin" aria-hidden="true"></span>

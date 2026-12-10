@@ -9446,7 +9446,7 @@ html[data-theme="light"] .account-menu-sep {
 }
 .ob-channel-row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -9460,29 +9460,30 @@ html[data-theme="light"] .account-menu-sep {
   background: color-mix(in srgb, var(--accent) 6%, #fff);
 }
 .ob-ch-ico {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   background: transparent;
   color: #fff;
   flex-shrink: 0;
   overflow: hidden;
+  box-sizing: border-box;
 }
-.ob-ch-ico svg,
-.ob-ch-ico img {
-  width: 28px;
-  height: 28px;
+.ob-ch-ico > svg,
+.ob-ch-ico > img,
+.ob-ch-ico .outlook-btn-icon {
+  width: 24px !important;
+  height: 24px !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
   display: block;
   object-fit: contain;
+  flex-shrink: 0;
 }
 .ob-ch-ico--brand {
   background: transparent;
-}
-.ob-ch-ico--brand .outlook-btn-icon {
-  width: 28px;
-  height: 28px;
 }
 /* X mark is light-on-transparent — give a dark tile so it reads */
 .ob-ch-ico--brand[data-ico="x"] {
@@ -9656,7 +9657,7 @@ html[data-theme="light"] .account-menu-sep {
 .ob-ch-manual-pass-toggle {
   appearance: none;
   flex-shrink: 0;
-  width: 34px;
+  width: 36px;
   height: 100%;
   margin: 0;
   padding: 0;
@@ -9668,19 +9669,30 @@ html[data-theme="light"] .account-menu-sep {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 .ob-ch-manual-pass-toggle:hover {
   color: #0f172a;
   background: #f8fafc;
+}
+.ob-ch-manual-pass-toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, #94a3b8 55%, transparent);
+  outline-offset: -2px;
+  z-index: 1;
 }
 .ob-ch-manual-pass-toggle:disabled {
   opacity: 0.55;
   cursor: wait;
 }
 .ob-ch-manual-pass-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   display: block;
+  overflow: visible;
+}
+.ob-ch-manual-pass-toggle svg path,
+.ob-ch-manual-pass-toggle svg circle {
+  vector-effect: non-scaling-stroke;
 }
 .ob-ch-manual-go {
   appearance: none;
