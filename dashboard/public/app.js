@@ -11613,6 +11613,12 @@ async function renderFaq() {
     return;
   }
 
+  if (!tiles.length) {
+    const loading = document.getElementById('faq-loading');
+    if (loading) loading.textContent = 'No FAQ topics available yet.';
+    return;
+  }
+
   const cats = [];
   const byCat = new Map();
   for (const t of tiles) {

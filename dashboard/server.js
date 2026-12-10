@@ -135,6 +135,7 @@ import {
   getSupportAttachment,
   MAX_SUPPORT_IMAGE_BYTES,
 } from './lib/supportChat.js';
+import { listFaqTiles } from './lib/faqKnowledge.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -991,6 +992,14 @@ app.post('/api/admin/cabinets/delete', async (req, res) => {
     res.json(out);
   } catch (e) {
     res.status(400).json({ ok: false, error: e.message });
+  }
+});
+
+app.get('/api/faq', (_req, res) => {
+  try {
+    res.json({ ok: true, tiles: listFaqTiles() });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
   }
 });
 
