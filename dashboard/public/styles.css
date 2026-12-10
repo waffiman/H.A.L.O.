@@ -9326,7 +9326,16 @@ html[data-theme="light"] .account-menu-sep {
 }
 /* Tip full-bleed; Back/Next sit on the tip, left-aligned with tip captions */
 .onboarding-card.has-tip-bleed > .ob-tip {
-  z-index: 1;
+  /* Above .ob-interactive (z-index 2) so glass controls receive clicks */
+  z-index: 3;
+}
+.onboarding-card.has-tip-bleed > .ob-tip .ob-outcome-glass,
+.onboarding-card.has-tip-bleed > .ob-tip .ob-outcome-detail,
+.onboarding-card.has-tip-bleed > .ob-tip .ob-outcome-detail .btn,
+.onboarding-card.has-tip-bleed > .ob-tip .ob-outcome-detail input,
+.onboarding-card.has-tip-bleed > .ob-tip .ob-outcome-detail select,
+.onboarding-card.has-tip-bleed > .ob-tip .ob-outcome-detail textarea {
+  pointer-events: auto;
 }
 .onboarding-card.has-tip-bleed .onboarding-foot {
   position: relative;

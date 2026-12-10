@@ -9017,8 +9017,11 @@ function snapshotOutcomeFormIntoBrain() {
   }
 }
 
-function refreshOutcomeBody() {
-  snapshotOutcomeFormIntoBrain();
+function refreshOutcomeBody({ skipSnapshot = false } = {}) {
+  // skipSnapshot when caller already mutated settings.brain from the live DOM —
+  // a fresh snapshot would read the old inputs and wipe the mutation.
+  if (!skipSnapshot) snapshotOutcomeFormIntoBrain();
+  if (!settings.brain) settings.brain = {};
   const outcome = currentOutcomeId();
   const body = outcomeBodyHost();
   if (!body) return;
@@ -9028,23 +9031,27 @@ function refreshOutcomeBody() {
 }
 
 function wireOutcomeBodyControls() {
-  document.querySelector('[data-book-settings]')?.addEventListener('click', (e) => {
+  const host = outcomeBodyHost() || document;
+  host.querySelector('[data-book-settings]')?.addEventListener('click', (e) => {
     e.preventDefault();
     openBookCallSettingsModal({ activateOnSave: true });
   });
-  document.getElementById('outcome-book-tz')?.addEventListener('change', () => {
-    const tz = String(document.getElementById('outcome-book-tz')?.value || '').trim();
+  host.querySelector('#outcome-book-tz')?.addEventListener('change', () => {
+    const tz = String(host.querySelector('#outcome-book-tz')?.value || '').trim();
     if (tz) ensureBrainBookingDraft().timezone = tz;
   });
-  document.getElementById('outcome-book-meet')?.addEventListener('change', () => {
-    const meetUrl = String(document.getElementById('outcome-book-meet')?.value || '').trim();
+  host.querySelector('#outcome-book-meet')?.addEventListener('change', () => {
+    const meetUrl = String(host.querySelector('#outcome-book-meet')?.value || '').trim();
     if (!settings.googleCalendar) settings.googleCalendar = {};
     settings.googleCalendar.meetUrl = meetUrl;
     settings.googleCalendar.ready = Boolean(meetUrl);
   });
 
-  document.querySelectorAll('[data-list-add]').forEach((btn) => {
-    btn.onclick = () => {
+  host.querySelectorAll('[data-list-add]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!settings.brain) settings.brain = {};
       snapshotOutcomeFormIntoBrain();
       const field = btn.getAttribute('data-list-add');
       if (field === 'qualification') {
@@ -9056,11 +9063,14 @@ function wireOutcomeBodyControls() {
         list.push('');
         settings.brain.insight = { topics: list };
       }
-      refreshOutcomeBody();
+      refreshOutcomeBody({ skipSnapshot: true });
     };
   });
-  document.querySelectorAll('[data-list-remove]').forEach((btn) => {
-    btn.onclick = () => {
+  host.querySelectorAll('[data-list-remove]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!settings.brain) settings.brain = {};
       snapshotOutcomeFormIntoBrain();
       const field = btn.getAttribute('data-list-remove');
       const idx = Number(btn.getAttribute('data-list-idx'));
@@ -9073,12 +9083,14 @@ function wireOutcomeBodyControls() {
         list.splice(idx, 1);
         settings.brain.insight = { topics: list.length ? list : [''] };
       }
-      refreshOutcomeBody();
+      refreshOutcomeBody({ skipSnapshot: true });
     };
   });
 
-  document.querySelectorAll('[data-custom-add]').forEach((btn) => {
-    btn.onclick = () => {
+  host.querySelectorAll('[data-custom-add]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       snapshotOutcomeFormIntoBrain();
       const polarity = btn.getAttribute('data-custom-add');
       if (!settings.brain.custom) settings.brain.custom = { active: { blocks: [] }, lost: { blocks: [] } };
@@ -9088,11 +9100,13 @@ function wireOutcomeBodyControls() {
         joinWithPrevious: 'and',
         phrases: polarity === 'lost' ? ['not interested'] : undefined,
       });
-      refreshOutcomeBody();
+      refreshOutcomeBody({ skipSnapshot: true });
     };
   });
-  document.querySelectorAll('[data-custom-remove]').forEach((btn) => {
-    btn.onclick = () => {
+  host.querySelectorAll('[data-custom-remove]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const block = btn.closest('.brain-custom-block');
       const polarity = block?.getAttribute('data-custom-polarity');
       const idx = Number(block?.getAttribute('data-custom-idx'));
@@ -9100,13 +9114,13 @@ function wireOutcomeBodyControls() {
       if (settings.brain.custom?.[polarity]?.blocks) {
         settings.brain.custom[polarity].blocks.splice(idx, 1);
       }
-      refreshOutcomeBody();
+      refreshOutcomeBody({ skipSnapshot: true });
     };
   });
-  document.querySelectorAll('[data-custom-type]').forEach((sel) => {
+  host.querySelectorAll('[data-custom-type]').forEach((sel) => {
     sel.onchange = () => {
       snapshotOutcomeFormIntoBrain();
-      refreshOutcomeBody();
+      refreshOutcomeBody({ skipSnapshot: true });
     };
   });
 }
