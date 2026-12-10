@@ -11510,18 +11510,78 @@ function bindSyncMaxNewAutosave() {
 }
 
 async function renderFaq() {
-  setPageHeader('FAQ', 'Answers and how H.A.L.O. works');
+  setPageHeader('FAQ', 'Browse by topic');
   titleEl.title = 'FAQ';
+
+  const FAQ_CAT_META = {
+    'Getting started': {
+      tone: 'start',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M5 19V6.8A1.8 1.8 0 0 1 6.8 5H12v14H6.8A1.8 1.8 0 0 1 5 17.2V19Zm7 0V5h5.2A1.8 1.8 0 0 1 19 6.8v10.4A1.8 1.8 0 0 1 17.2 19H12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    },
+    CRM: {
+      tone: 'crm',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9.5h17M9 9.5v10" stroke="currentColor" stroke-width="1.5"/></svg>',
+    },
+    LinkedIn: {
+      tone: 'linkedin',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V16M8 7.8v.2M12 16v-3.4c0-1.2.8-2.1 2-2.1s2 .9 2 2.1V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    },
+    Account: {
+      tone: 'account',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="8.2" r="3.1" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 18.2c1.6-2.4 3.8-3.6 6.5-3.6s4.9 1.2 6.5 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    },
+    'Stage A': {
+      tone: 'stage-a',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    },
+    'Stage B': {
+      tone: 'stage-b',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M5 7.5h14v9.2a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 16.7V7.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.5V6.2A2.2 2.2 0 0 1 10.2 4h3.6A2.2 2.2 0 0 1 16 6.2V7.5" stroke="currentColor" stroke-width="1.5"/></svg>',
+    },
+    Dashboard: {
+      tone: 'dash',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4.5 4.5h6.2v6.2H4.5V4.5Zm8.8 0H19.5v9.2h-6.2V4.5ZM4.5 13.3h6.2v6.2H4.5v-6.2Zm8.8 3h6.2v3.2h-6.2v-3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    },
+    Channels: {
+      tone: 'channels',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4.2 10.2h3.1l9.4-5.1v13.8l-9.4-5.1H4.2a1.5 1.5 0 0 1-1.5-1.5v-2.1c0-.83.67-1.5 1.5-1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    },
+    Integrations: {
+      tone: 'integrations',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="8.2" cy="14.5" r="3.1" stroke="currentColor" stroke-width="1.5"/><path d="M11 12.3 19 4.3M16.3 4.4h2.7v2.7M14.7 7l2.1 2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    },
+    'Sales Brain': {
+      tone: 'brain',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M9.2 8.2a2.8 2.8 0 0 1 5.6 0c1.5.4 2.5 1.7 2.5 3.3 0 1.4-.8 2.6-2 3.1v2.1H8.7v-2.1c-1.2-.5-2-1.7-2-3.1 0-1.6 1-2.9 2.5-3.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 16.7h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    },
+    Help: {
+      tone: 'help',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M9.8 9.4a2.3 2.3 0 0 1 4.4.9c0 1.4-2.2 1.7-2.2 3.1M12 16.6h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    },
+  };
+  const faqCatMeta = (cat) =>
+    FAQ_CAT_META[cat] || {
+      tone: 'generic',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M9.8 9.4a2.3 2.3 0 0 1 4.4.9c0 1.4-2.2 1.7-2.2 3.1M12 16.6h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    };
 
   view.innerHTML = `
     <div class="faq-page">
-      <div class="faq-search-wrap">
+      <section class="faq-hero" aria-label="FAQ search">
+        <div class="faq-hero-copy">
+          <p class="faq-hero-kicker">Knowledge base</p>
+          <h2 class="faq-hero-title">Find answers fast</h2>
+        </div>
         <form class="faq-search-form" autocomplete="off" onsubmit="return false;">
           <input type="text" class="faq-autofill-trap" name="username" tabindex="-1" aria-hidden="true" autocomplete="username" value="" />
-          <input type="text" id="faq-search" class="faq-search" name="halo-faq-filter-q" role="searchbox" placeholder="Search topics…" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly aria-label="Search FAQ" />
+          <label class="faq-search-shell" for="faq-search">
+            <span class="faq-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="11" cy="11" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <input type="text" id="faq-search" class="faq-search" name="halo-faq-filter-q" role="searchbox" placeholder="Search topics…" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly aria-label="Search FAQ" />
+          </label>
         </form>
-      </div>
-      <div class="faq-grid" role="list" id="faq-grid">
+      </section>
+      <div class="faq-chips" id="faq-chips" role="tablist" aria-label="FAQ categories"></div>
+      <div class="faq-sections" id="faq-grid">
         <p class="faq-empty muted" id="faq-loading">Loading topics…</p>
       </div>
       <p class="faq-empty muted hidden" id="faq-empty">No topics match that search.</p>
@@ -11529,9 +11589,12 @@ async function renderFaq() {
         <div class="faq-modal-backdrop" data-faq-close></div>
         <div class="faq-modal-panel" role="dialog" aria-modal="true" aria-labelledby="faq-modal-title">
           <header class="faq-modal-head">
-            <div>
-              <p class="faq-modal-cat muted" id="faq-modal-cat"></p>
-              <h3 id="faq-modal-title"></h3>
+            <div class="faq-modal-head-main">
+              <span class="faq-modal-ico" id="faq-modal-ico" aria-hidden="true"></span>
+              <div>
+                <p class="faq-modal-cat" id="faq-modal-cat"></p>
+                <h3 id="faq-modal-title"></h3>
+              </div>
             </div>
             <button type="button" class="ob-close" data-faq-close aria-label="Close">×</button>
           </header>
@@ -11550,17 +11613,62 @@ async function renderFaq() {
     return;
   }
 
-  const tileHtml = (t) => `<button type="button" class="faq-tile" role="listitem" data-faq-id="${escapeAttr(t.id)}" data-faq-keys="${escapeAttr(`${t.cat} ${t.q} ${t.short} ${t.keywords || ''}`)}" aria-haspopup="${t.openSetup ? 'false' : 'dialog'}">
-            <span class="faq-tile-cat">${escapeHtml(t.cat)}</span>
-            <span class="faq-tile-q">${escapeHtml(t.q)}</span>
-            <span class="faq-tile-short muted">${escapeHtml(t.short)}</span>
-          </button>`;
+  const cats = [];
+  const byCat = new Map();
+  for (const t of tiles) {
+    const cat = String(t.cat || 'Help');
+    if (!byCat.has(cat)) {
+      byCat.set(cat, []);
+      cats.push(cat);
+    }
+    byCat.get(cat).push(t);
+  }
+
+  const tileHtml = (t) => {
+    const meta = faqCatMeta(t.cat);
+    const setup = !!t.openSetup;
+    return `<button type="button" class="faq-tile${setup ? ' is-setup' : ''}" role="listitem" data-faq-id="${escapeAttr(t.id)}" data-faq-cat="${escapeAttr(t.cat)}" data-faq-keys="${escapeAttr(`${t.cat} ${t.q} ${t.short} ${t.keywords || ''}`)}" title="${escapeAttr(t.short || t.q)}" aria-haspopup="${setup ? 'false' : 'dialog'}">
+      <span class="faq-tile-ico faq-tone-${escapeAttr(meta.tone)}" aria-hidden="true">${meta.ico}</span>
+      <span class="faq-tile-copy">
+        <span class="faq-tile-q">${escapeHtml(t.q)}</span>
+      </span>
+      <span class="faq-tile-go" aria-hidden="true">${setup ? 'Open' : ''}<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>`;
+  };
+
+  const chips = document.getElementById('faq-chips');
+  if (chips) {
+    chips.innerHTML =
+      `<button type="button" class="faq-chip is-active" data-faq-chip="all" role="tab" aria-selected="true">All</button>` +
+      cats
+        .map((cat) => {
+          const meta = faqCatMeta(cat);
+          return `<button type="button" class="faq-chip" data-faq-chip="${escapeAttr(cat)}" role="tab" aria-selected="false"><span class="faq-chip-ico faq-tone-${escapeAttr(meta.tone)}" aria-hidden="true">${meta.ico}</span><span>${escapeHtml(cat)}</span></button>`;
+        })
+        .join('');
+  }
 
   const grid = document.getElementById('faq-grid');
-  if (grid) grid.innerHTML = tiles.map(tileHtml).join('');
+  if (grid) {
+    grid.innerHTML = cats
+      .map((cat) => {
+        const meta = faqCatMeta(cat);
+        const list = byCat.get(cat) || [];
+        return `<section class="faq-section" data-faq-section="${escapeAttr(cat)}">
+          <header class="faq-section-head">
+            <span class="faq-section-ico faq-tone-${escapeAttr(meta.tone)}" aria-hidden="true">${meta.ico}</span>
+            <h3 class="faq-section-title">${escapeHtml(cat)}</h3>
+            <span class="faq-section-count">${list.length}</span>
+          </header>
+          <div class="faq-grid" role="list">${list.map(tileHtml).join('')}</div>
+        </section>`;
+      })
+      .join('');
+  }
 
   const byId = Object.fromEntries(tiles.map((t) => [t.id, t]));
   const modal = document.getElementById('faq-modal');
+  let activeChip = 'all';
   const openFaq = (id) => {
     const t = byId[id];
     if (!t) return;
@@ -11573,6 +11681,12 @@ async function renderFaq() {
       return;
     }
     if (!modal) return;
+    const meta = faqCatMeta(t.cat);
+    const ico = document.getElementById('faq-modal-ico');
+    if (ico) {
+      ico.className = `faq-modal-ico faq-tone-${meta.tone}`;
+      ico.innerHTML = meta.ico;
+    }
     document.getElementById('faq-modal-cat').textContent = t.cat;
     document.getElementById('faq-modal-title').textContent = t.q;
     document.getElementById('faq-modal-body').innerHTML = t.body;
@@ -11596,15 +11710,39 @@ async function renderFaq() {
     const q = String(search?.value || '')
       .trim()
       .toLowerCase();
+    const words = q ? q.split(/\s+/).filter(Boolean) : [];
     let visible = 0;
-    view.querySelectorAll('.faq-tile').forEach((btn) => {
-      const hay = String(btn.dataset.faqKeys || '').toLowerCase();
-      const show = !q || q.split(/\s+/).every((w) => hay.includes(w));
-      btn.classList.toggle('hidden', !show);
-      if (show) visible++;
+    view.querySelectorAll('.faq-section').forEach((section) => {
+      const cat = section.dataset.faqSection || '';
+      const catOk = activeChip === 'all' || activeChip === cat;
+      let sectionVisible = 0;
+      section.querySelectorAll('.faq-tile').forEach((btn) => {
+        const hay = String(btn.dataset.faqKeys || '').toLowerCase();
+        const textOk = !words.length || words.every((w) => hay.includes(w));
+        const show = catOk && textOk;
+        btn.classList.toggle('hidden', !show);
+        if (show) {
+          visible++;
+          sectionVisible++;
+        }
+      });
+      section.classList.toggle('hidden', sectionVisible === 0);
     });
     empty?.classList.toggle('hidden', visible > 0);
   };
+
+  chips?.querySelectorAll('[data-faq-chip]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeChip = btn.dataset.faqChip || 'all';
+      chips.querySelectorAll('[data-faq-chip]').forEach((el) => {
+        const on = el === btn;
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      filterTiles();
+    });
+  });
+
   if (search) {
     const unlock = () => search.removeAttribute('readonly');
     search.addEventListener('focus', unlock);
@@ -11621,6 +11759,7 @@ async function renderFaq() {
     setTimeout(scrub, 800);
   }
   search?.addEventListener('input', filterTiles);
+  filterTiles();
 
   const onEsc = (e) => {
     if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeFaq();
