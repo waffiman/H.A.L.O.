@@ -15829,6 +15829,10 @@ window.HaloSetupGuide = {
     const user = String(username || '').trim();
     const pass = String(password || '');
     if (!user || !pass) throw new Error('Enter email/phone and password.');
+    if (window.__haloLiGuideLoginBusy) {
+      throw new Error('Sign in already in progress…');
+    }
+    window.__haloLiGuideLoginBusy = true;
     linkedInChallengeAlerted = false;
     linkedInCaptchaUserChecked = false;
     linkedInLoginPollGen += 1;
@@ -15846,18 +15850,30 @@ window.HaloSetupGuide = {
       loadingBtn.classList.add('is-loading');
     }
     if (statusEl) statusEl.textContent = 'Starting remote Chromium…';
-    const res = await api('/api/linkedin/session/login', {
-      method: 'POST',
-      body: JSON.stringify({ username: user, password: pass }),
-    });
-    linkedInActiveRepairToken = res.token || '';
-    if (statusEl) statusEl.textContent = 'Signing in on remote Chromium…';
-    const fallback = document.getElementById('li-captcha-repair-fallback');
-    if (fallback && linkedInActiveRepairToken) {
-      fallback.href = `/repair.html?token=${encodeURIComponent(linkedInActiveRepairToken)}`;
+    try {
+      const res = await api('/api/linkedin/session/login', {
+        method: 'POST',
+        body: JSON.stringify({ username: user, password: pass }),
+      });
+      linkedInActiveRepairToken = res.token || '';
+      if (statusEl) statusEl.textContent = 'Signing in on remote Chromium…';
+      const fallback = document.getElementById('li-captcha-repair-fallback');
+      if (fallback && linkedInActiveRepairToken) {
+        fallback.href = `/repair.html?token=${encodeURIComponent(linkedInActiveRepairToken)}`;
+      }
+      pollLinkedInLogin(res.token, { statusEl, loadingBtn, bannerEl: null, repairLink: null }, { fromGuide: true });
+      return { token: res.token || '' };
+    } catch (err) {
+      const raw = String(err?.message || err || '');
+      if (/Invalid repair token/i.test(raw)) {
+        const tip = 'Sign-in did not start — press Sign in again.';
+        if (statusEl) statusEl.textContent = tip;
+        throw new Error(tip);
+      }
+      throw err;
+    } finally {
+      window.__haloLiGuideLoginBusy = false;
     }
-    pollLinkedInLogin(res.token, { statusEl, loadingBtn, bannerEl: null, repairLink: null }, { fromGuide: true });
-    return { token: res.token || '' };
   },
   /** After soft-dock from setup guide — land on the channel connect UI. */
   focusConnect(channelId, method) {

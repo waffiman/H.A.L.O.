@@ -605,6 +605,9 @@ export function assertSingleAutomation(root = hostAppRoot()) {
   }
 }
 
+/** Serialize Sign in — parallel POSTs from the guide were minting token B while worker A still held token A. */
+let linkedInLoginBusy = false;
+
 /**
  * Dashboard LinkedIn Session tile: start remote Chromium login with email/password.
  * @param {string} username
@@ -616,7 +619,16 @@ export function startDashboardLinkedInLogin(username, password, workspaceId = 'd
   const pass = String(password || '');
   const ws = String(workspaceId || waffiWorkspaceId()).trim() || waffiWorkspaceId();
   if (!user || !pass) throw new Error('Email/phone and password are required');
+  if (linkedInLoginBusy) throw new Error('Sign in already in progress — wait a moment and try again.');
+  linkedInLoginBusy = true;
+  try {
+    return startDashboardLinkedInLoginUnlocked(user, pass, ws);
+  } finally {
+    linkedInLoginBusy = false;
+  }
+}
 
+function startDashboardLinkedInLoginUnlocked(user, pass, ws) {
   // Always hard-stop any prior Stage R (reload / second Sign in must never see "Stage R busy").
   forceStopStageR('new_signin');
   clearResumePlan();
@@ -625,7 +637,10 @@ export function startDashboardLinkedInLogin(username, password, workspaceId = 'd
   const preempt = preemptForStageR();
 
   const link = ensureActiveRepairLink('dashboard_login', { forceFresh: true });
+  const token = link.token;
+  // Re-assert token on every write — preempt/sweep must not leave a null token for the worker.
   writeRepairState({
+    token,
     status: 'awaiting_user',
     lastSignInError: null,
     error: null,
@@ -645,13 +660,14 @@ export function startDashboardLinkedInLogin(username, password, workspaceId = 'd
     workspaceId: ws,
     preemptedOwner: preempt.preemptedOwner,
   });
-  const started = startRepairWorkerSync(link.token, ws);
-  appendRepairInput(link.token, { type: 'signin', username: user, password: pass });
+  // Credentials before Chromium so a fast worker never races an empty input log.
+  appendRepairInput(token, { type: 'signin', username: user, password: pass });
+  const started = startRepairWorkerSync(token, ws);
   return {
     ok: true,
-    token: link.token,
+    token,
     url: link.url,
-    repairUrl: link.repairUrl || repairRemoteUrlForToken(link.token),
+    repairUrl: link.repairUrl || repairRemoteUrlForToken(token),
     reused: false,
     started,
     workspaceId: ws,
@@ -661,8 +677,18 @@ export function startDashboardLinkedInLogin(username, password, workspaceId = 'd
 }
 
 export function startRepairWorkerSync(token, workspaceId = 'default') {
-  const st = readRepairState();
-  if (!st || st.token !== token) throw new Error('Invalid repair token');
+  const want = String(token || '');
+  let st = readRepairState();
+  if (!want || !st?.token || st.token !== want) {
+    // Last chance: re-pin the caller's token (parallel Sign in / sweep race).
+    if (want) {
+      writeRepairState({ token: want, status: st?.status || 'starting', error: null });
+      st = readRepairState();
+    }
+  }
+  if (!want || !st?.token || st.token !== want) {
+    throw new Error('Invalid repair token');
+  }
   const containerUp = repairContainerRunning();
   // Repair page opens while dashboard already holds Stage R — must not throw.
   if ((st.status === 'running' || st.status === 'starting' || st.status === 'awaiting_user') && containerUp) {
@@ -671,7 +697,14 @@ export function startRepairWorkerSync(token, workspaceId = 'default') {
   // R preempts any leftover A/B lock / agent (idempotent if already preempted).
   preemptForStageR();
   const ws = String(workspaceId || st.workspaceId || waffiWorkspaceId()).trim() || waffiWorkspaceId();
-  writeRepairState({ status: 'starting', error: null, containerId: null, workspaceId: ws });
+  // Pin token again after preempt/sweep so the worker never boots against token:null.
+  writeRepairState({
+    token: want,
+    status: 'starting',
+    error: null,
+    containerId: null,
+    workspaceId: ws,
+  });
 
   const root = hostAppRoot();
   const name = 'linkedin-repair';
@@ -716,7 +749,7 @@ export function startRepairWorkerSync(token, workspaceId = 'default') {
     '--env-file',
     path.join(root, '.env'),
     '-e',
-    `REPAIR_TOKEN=${token}`,
+    `REPAIR_TOKEN=${want}`,
     '-e',
     'REPAIR_MODE=1',
     // Dashboard email/password login always starts clean — never reuse a dead repair jar.
@@ -745,8 +778,20 @@ export function startRepairWorkerSync(token, workspaceId = 'default') {
   );
 
   try {
+    // Final pin on the host path the worker bind-mounts, then start Chromium.
+    writeRepairState(
+      {
+        token: want,
+        status: 'starting',
+        error: null,
+        containerId: null,
+        workspaceId: ws,
+      },
+      root
+    );
     const id = execFileSync('docker', args, { encoding: 'utf8' }).trim();
     writeRepairState({
+      token: want,
       status: 'running',
       containerId: id,
       startedAt: new Date().toISOString(),
@@ -754,14 +799,21 @@ export function startRepairWorkerSync(token, workspaceId = 'default') {
     });
     return { ok: true, containerId: id, workspaceId: ws };
   } catch (e) {
-    writeRepairState({ status: 'error', error: String(e.message || e) });
+    writeRepairState({ status: 'error', error: String(e.message || e), token: want });
     throw e;
   }
 }
 
 export function appendRepairInput(token, event) {
-  const st = readRepairState();
-  if (!st || st.token !== token) throw new Error('Invalid repair token');
+  const want = String(token || '');
+  let st = readRepairState();
+  if (!want || !st?.token || st.token !== want) {
+    if (want) {
+      writeRepairState({ token: want });
+      st = readRepairState();
+    }
+  }
+  if (!want || !st?.token || st.token !== want) throw new Error('Invalid repair token');
   fs.appendFileSync(repairInputPath(), `${JSON.stringify({ ...event, at: new Date().toISOString() })}\n`);
   return { ok: true };
 }

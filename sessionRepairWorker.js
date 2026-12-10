@@ -2057,8 +2057,26 @@ async function captureFrame(page, forcedMode, opts = {}) {
 }
 
 async function runRepair() {
-  const st = readState();
+  // Dashboard may still be pinning session_repair.json when docker run returns — wait briefly.
+  let st = readState();
   if (!TOKEN || !st?.token || st.token !== TOKEN) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 5000) {
+      await new Promise((r) => setTimeout(r, 100));
+      st = readState();
+      if (TOKEN && st?.token === TOKEN) break;
+    }
+  }
+  if (!TOKEN || !st?.token || st.token !== TOKEN) {
+    console.error(
+      'token mismatch',
+      'env=',
+      String(TOKEN || '').slice(0, 12),
+      'file=',
+      String(st?.token || '').slice(0, 12),
+      'status=',
+      st?.status || null
+    );
     writeState({ status: 'error', error: 'token mismatch' });
     process.exit(1);
   }
