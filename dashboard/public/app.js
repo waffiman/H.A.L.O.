@@ -11631,14 +11631,13 @@ async function renderFaq() {
   }
 
   const tileHtml = (t) => {
-    const meta = faqCatMeta(t.cat);
     const setup = !!t.openSetup;
     return `<button type="button" class="faq-tile${setup ? ' is-setup' : ''}" role="listitem" data-faq-id="${escapeAttr(t.id)}" data-faq-cat="${escapeAttr(t.cat)}" data-faq-keys="${escapeAttr(`${t.cat} ${t.q} ${t.short} ${t.keywords || ''}`)}" title="${escapeAttr(t.short || t.q)}" aria-haspopup="${setup ? 'false' : 'dialog'}">
-      <span class="faq-tile-ico faq-tone-${escapeAttr(meta.tone)}" aria-hidden="true">${meta.ico}</span>
       <span class="faq-tile-copy">
         <span class="faq-tile-q">${escapeHtml(t.q)}</span>
+        ${setup ? '<span class="faq-tile-badge">Guide</span>' : ''}
       </span>
-      <span class="faq-tile-go" aria-hidden="true">${setup ? 'Open' : ''}<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="faq-tile-go" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>`;
   };
 
@@ -11647,10 +11646,7 @@ async function renderFaq() {
     chips.innerHTML =
       `<button type="button" class="faq-chip is-active" data-faq-chip="all" role="tab" aria-selected="true">All</button>` +
       cats
-        .map((cat) => {
-          const meta = faqCatMeta(cat);
-          return `<button type="button" class="faq-chip" data-faq-chip="${escapeAttr(cat)}" role="tab" aria-selected="false"><span class="faq-chip-ico faq-tone-${escapeAttr(meta.tone)}" aria-hidden="true">${meta.ico}</span><span>${escapeHtml(cat)}</span></button>`;
-        })
+        .map((cat) => `<button type="button" class="faq-chip" data-faq-chip="${escapeAttr(cat)}" role="tab" aria-selected="false">${escapeHtml(cat)}</button>`)
         .join('');
   }
 

@@ -10653,81 +10653,66 @@ html[data-theme="light"] .account-menu-sep {
 .faq-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   margin: 0;
-  padding: 7px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  background: transparent;
   color: var(--ink-secondary);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--transition), background var(--transition), color var(--transition), transform 0.12s ease;
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
 }
-.faq-chip-ico {
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-}
-.faq-chip-ico svg { width: 12px; height: 12px; }
 .faq-chip:hover {
   color: var(--ink);
   border-color: rgba(255, 255, 255, 0.16);
-  transform: translateY(-1px);
 }
 .faq-chip.is-active {
   color: var(--ink);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-  background: rgba(32, 248, 136, 0.1);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: rgba(32, 248, 136, 0.08);
 }
 .faq-sections {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 .faq-section.hidden { display: none; }
 .faq-section-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 10px;
+  gap: 8px;
+  margin: 0 0 8px;
 }
 .faq-section-ico,
-.faq-tile-ico,
 .faq-modal-ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
   border: 1px solid transparent;
 }
+.faq-section-ico svg,
+.faq-modal-ico svg {
+  width: 15px;
+  height: 15px;
+}
 .faq-section-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 .faq-section-count {
   margin-left: auto;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .faq-empty {
   text-align: center;
@@ -10737,62 +10722,66 @@ html[data-theme="light"] .account-menu-sep {
 .faq-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 .faq-tile {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-align: left;
-  min-height: 72px;
-  padding: 12px 12px 12px 12px;
-  border-radius: 14px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: var(--panel);
   color: var(--ink);
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 .faq-tile.hidden { display: none; }
 .faq-tile:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  transform: translateY(-1px);
-  background: color-mix(in srgb, var(--panel) 88%, #fff 4%);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  border-color: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--panel) 90%, #fff 4%);
 }
 .faq-tile.is-setup {
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
-  background:
-    linear-gradient(135deg, rgba(32, 248, 136, 0.1), transparent 58%),
-    var(--panel);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
 }
 .faq-tile-copy {
   min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: 4px;
 }
 .faq-tile-q {
   font-size: 0.9rem;
-  font-weight: 650;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.faq-tile-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
 .faq-tile-go {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  opacity: 0.35;
   flex: 0 0 auto;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
-.faq-tile:hover .faq-tile-go { color: var(--accent); }
+.faq-tile:hover .faq-tile-go {
+  opacity: 0.9;
+  color: var(--accent);
+}
 .faq-tone-start { color: #20f888; background: rgba(32, 248, 136, 0.12); border-color: rgba(32, 248, 136, 0.18); }
 .faq-tone-crm { color: #7dd3fc; background: rgba(125, 211, 252, 0.12); border-color: rgba(125, 211, 252, 0.18); }
 .faq-tone-linkedin { color: #70b5f9; background: rgba(10, 102, 194, 0.22); border-color: rgba(112, 181, 249, 0.22); }
