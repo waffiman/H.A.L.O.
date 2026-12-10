@@ -1,28 +1,42 @@
 const ICONS = {
-  dashboard: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 12 L17.2 8.2" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/><circle cx="12" cy="12" r="1.55" fill="currentColor"/><path d="M6.2 15.8 A7.2 7.2 0 0 1 17.8 15.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/><path d="M7.1 14.6 A5.8 5.8 0 0 1 12 7.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  crm: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>',
+  /* Primary nav — Cursor-like thin outline strokes (same box as social brand fills) */
+  dashboard:
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 10.2 12 4.2l7.5 6V19a1.6 1.6 0 0 1-1.6 1.6h-3.7v-5.2h-4.4V20.6H6.1A1.6 1.6 0 0 1 4.5 19v-8.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  crm: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M5.4 18.8c1.15-2.7 3.3-4.05 6.6-4.05s5.45 1.35 6.6 4.05" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  messages:
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7.2A2.2 2.2 0 0 1 7.2 5h9.6A2.2 2.2 0 0 1 19 7.2v6.1A2.2 2.2 0 0 1 16.8 15.5H11l-3.4 2.7a.7.7 0 0 1-1.12-.56V15.5H7.2A2.2 2.2 0 0 1 5 13.3V7.2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="2.5" fill="#0A66C2"/><path fill="#fff" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>',
   email: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4caf50" d="M45 16.2 35 23.7V40h7c1.7 0 3-1.3 3-3V16.2z"/><path fill="#1e88e5" d="M3 16.2 13 23.7V40H6c-1.7 0-3-1.3-3-3V16.2z"/><path fill="#e53935" d="m35 11.2-11 8.25-11-8.25L12 17l1 6.7L24 32l11-8.3 1-6.5z"/><path fill="#c62828" d="M3 12.3V16.2l10 7.5V11.2L9.9 8.9C9.1 8.3 8.2 8 7.3 8 4.9 8 3 9.9 3 12.3z"/><path fill="#fbc02d" d="M45 12.3V16.2l-10 7.5V11.2l3.1-2.3c.8-.6 1.7-.9 2.6-.9 2.4 0 4.3 1.9 4.3 4.3z"/></svg>',
+  /** Fluent Outlook mark — real asset (SVG redraws looked crooked). */
+  outlook: '<img src="/outlook-icon.png" alt="" class="outlook-btn-icon" width="36" height="36" decoding="async" />',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#E7E9EA" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>',
   telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#26A5E4" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
   whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2zm0 1.82c4.46 0 8.09 3.63 8.09 8.09 0 4.46-3.63 8.09-8.09 8.09-1.42 0-2.81-.37-4.02-1.07l-.29-.17-3.12.82.83-3.04-.19-.31a8.04 8.04 0 0 1-1.21-4.32c0-4.46 3.63-8.09 8.09-8.09zm4.58 10.47c-.06-.1-.22-.16-.46-.28-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.41-1.33-1.65-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.48-.4-.41-.54-.42h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igGradNav" cx="0.3" cy="1.07" r="1.2"><stop offset="0" stop-color="#fdf497"/><stop offset="0.45" stop-color="#fd5949"/><stop offset="0.6" stop-color="#d6249f"/><stop offset="0.9" stop-color="#285AEB"/></radialGradient></defs><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="url(#igGradNav)"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.5" fill="#fff"/></svg>',
   deepResearch: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="M16.2 16.2 21 21" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.2 11h5.6M11 8.2v5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></svg>',
-  channels: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>',
+  channels: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.2 10.2h3.1l9.4-5.1v13.8l-9.4-5.1H4.2a1.5 1.5 0 0 1-1.5-1.5v-2.1c0-.83.67-1.5 1.5-1.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 13.8v2.6a2.15 2.15 0 0 0 4.1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 9.4c1.15.85 1.15 4.35 0 5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.2-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.3 4.2-4.1 5.6l6.2 5.2C40.2 35.8 44 30.4 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>',
+  /** Real Gmail mark (envelope M) — not the Google "G". */
+  gmail: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4caf50" d="M45 16.2 35 23.7V40h7c1.7 0 3-1.3 3-3V16.2z"/><path fill="#1e88e5" d="M3 16.2 13 23.7V40H6c-1.7 0-3-1.3-3-3V16.2z"/><path fill="#e53935" d="m35 11.2-11 8.25-11-8.25L12 17l1 6.7L24 32l11-8.3 1-6.5z"/><path fill="#c62828" d="M3 12.3V16.2l10 7.5V11.2L9.9 8.9C9.1 8.3 8.2 8 7.3 8 4.9 8 3 9.9 3 12.3z"/><path fill="#fbc02d" d="M45 12.3V16.2l-10 7.5V11.2l3.1-2.3c.8-.6 1.7-.9 2.6-.9 2.4 0 4.3 1.9 4.3 4.3z"/></svg>',
   chrome: '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="haloChromeRed" x1="3.2173" y1="15" x2="44.7812" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d93025"/><stop offset="1" stop-color="#ea4335"/></linearGradient><linearGradient id="haloChromeYellow" x1="20.7219" y1="47.6791" x2="41.5039" y2="11.6837" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fcc934"/><stop offset="1" stop-color="#fbbc04"/></linearGradient><linearGradient id="haloChromeGreen" x1="26.5981" y1="46.5015" x2="5.8161" y2="10.506" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1e8e3e"/><stop offset="1" stop-color="#34a853"/></linearGradient></defs><circle cx="24" cy="24" r="12" fill="#fff"/><path d="M24,12H44.7812a23.9939,23.9939,0,0,0-41.5639.0029L13.6079,30l.0093-.0024A11.9852,11.9852,0,0,1,24,12Z" fill="url(#haloChromeRed)"/><circle cx="24" cy="24" r="9.5" fill="#1a73e8"/><path d="M34.3913,30.0029,24.0007,48A23.994,23.994,0,0,0,44.78,12.0031H23.9989l-.0025.0093A11.985,11.985,0,0,1,34.3913,30.0029Z" fill="url(#haloChromeYellow)"/><path d="M13.6086,30.0031,3.218,12.006A23.994,23.994,0,0,0,24.0025,48L34.3931,30.0029l-.0067-.0068a11.9852,11.9852,0,0,1-20.7778.007Z" fill="url(#haloChromeGreen)"/></svg>',
-  integrations: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>',
+  integrations: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.2" cy="14.5" r="3.3" stroke="currentColor" stroke-width="1.5"/><path d="M11.1 12.2 19.2 4.1M16.4 4.2h2.9v2.9M14.7 7.1l2.2 2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   profile: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.24l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.1.54 0 .68-.24l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>',
   billing: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>',
-  general: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="9" r="3.1" fill="currentColor"/><path fill="currentColor" d="M6.4 18.1c1.45-2.35 3.35-3.45 5.6-3.45s4.15 1.1 5.6 3.45C16 19.15 14.1 19.75 12 19.75s-4-.6-5.6-1.65z"/></svg>',
+  general: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.2 13.05c.05-.34.08-.7.08-1.05s-.03-.71-.08-1.05l1.72-1.34a.42.42 0 0 0 .1-.54l-1.63-2.82a.42.42 0 0 0-.51-.19l-2.03.81a7.1 7.1 0 0 0-1.38-.8l-.3-2.15A.42.42 0 0 0 14.7 3h-3.4a.42.42 0 0 0-.41.36l-.3 2.15c-.5.2-.96.47-1.38.8l-2.03-.81a.42.42 0 0 0-.51.19L5 8.57a.42.42 0 0 0 .1.54l1.72 1.34c-.05.34-.08.7-.08 1.05s.03.71.08 1.05L5.1 14.89a.42.42 0 0 0-.1.54l1.63 2.82c.12.2.36.29.57.2l2.03-.81c.42.33.88.6 1.38.8l.3 2.15c.04.2.21.36.41.36h3.4c.2 0 .37-.16.41-.36l.3-2.15c.5-.2.96-.47 1.38-.8l2.03.81c.21.09.45 0 .57-.2l1.63-2.82a.42.42 0 0 0-.1-.54l-1.72-1.34Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/></svg>',
   admin: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 3.18 6 2.67v4.6c0 3.9-2.5 7.54-6 8.86-3.5-1.32-6-4.96-6-8.86v-4.6l6-2.67zM11 7v2h2V7h-2zm0 4v6h2v-6h-2z"/></svg>',
-  brain: '<svg class="nav-brain-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.142 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.142 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M14 15a2 2 0 0 0-4-.01"/><path d="M9.5 9.5c.5-.5 1.2-.8 2-.8"/><path d="M14.5 9.5c-.5-.5-1.2-.8-2-.8"/></svg>',
+  // Same robot mark as HALO_MSG_BOT_ICON (under automation bubbles).
+  brain: '<svg class="nav-brain-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v3"/><rect x="5" y="6" width="14" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.2" y="10.2" width="2.4" height="4.2" rx="0.4" fill="currentColor"/><rect x="13.4" y="10.2" width="2.4" height="4.2" rx="0.4" fill="currentColor"/></svg>',
   /** Transparent-bg Notion mark (from user asset); inverted via CSS on dark UI */
   notionImg: '<img src="/notion-icon.png" alt="" class="notion-btn-icon" width="14" height="14" />',
   supabase: '<svg class="supabase-btn-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M13.4 2.1c.4-.7 1.5-.4 1.5.4v7.2h6.2c.8 0 1.2 1 .6 1.5l-10.1 10.7c-.4.5-1.3.1-1.2-.5l1.1-7h-6.3c-.8 0-1.2-1-.6-1.5L13.4 2.1z"/></svg>',
   faq: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>',
 };
-const LEADS_PER_CYCLE_LABEL = 'Connection invites per Stage A';
+/** LinkedIn Stage A invite budget (dashboard + LinkedIn page). */
+const LEADS_PER_CYCLE_LABEL = 'New invites per Stage A';
+/** X / Instagram Stage A acquisition budget — same wording on every channel page. */
+const NEW_LEADS_PER_STAGE_A_LABEL = 'New leads per Stage A';
+const EXPIRE_IF_NOT_ACCEPTED_LABEL = 'Expire if not accepted';
+const DAYS_TO_WAIT_LABEL = 'Days to wait';
 /** Listing URL from the Chrome Web Store developer console (unlisted items are not searchable). */
 const HALO_CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/halo-session-sync/cgbjcifpmebahlljeahogglleianiemh';
 
@@ -47,15 +61,60 @@ function isMobileBrowser() {
 
 function openHaloExtension(platform) {
   const p = String(platform || '').trim() || null;
+  const ver = String(document.documentElement.dataset.haloExtVersion || '').trim();
+  const extId = String(document.documentElement.dataset.haloExtId || '').trim();
+
+  if (!haloExtensionInstalled()) {
+    toast('Install HALO Session Sync first, then click Extension again.', true);
+    return;
+  }
+
+  // Store 1.4.4 (and anything < 1.5.3) cannot open the separate OS window / report results.
+  if (!ver || !extVersionAtLeast(ver, '1.5.3')) {
+    toast(
+      `This page is controlled by HALO v${ver || '?'} (Chrome Web Store). Remove it in chrome://extensions, then Load unpacked → extensions/halo-session-sync (must show 1.5.3). Keep only ONE HALO enabled.`,
+      true
+    );
+    return;
+  }
+
+  let settled = false;
+  const finish = (ok, message, isErr = !ok) => {
+    if (settled) return;
+    settled = true;
+    toast(message, isErr);
+  };
+
+  const onResult = (ev) => {
+    document.removeEventListener('halo-open-extension-result', onResult);
+    const d = ev?.detail || {};
+    if (!d.ok) {
+      finish(
+        false,
+        d.error ||
+          `HALO bridge failed (page v${ver || '?'}, id ${extId.slice(0, 8) || '?'}). Reload extension.`
+      );
+      return;
+    }
+    const via = d.res?.via || '?';
+    const bg = d.res?.bgVersion || d.version || ver || '?';
+    finish(true, `HALO v${bg} opened (${via}). Sign in there if needed — ✓ appears here automatically.`);
+  };
+  document.addEventListener('halo-open-extension-result', onResult);
+  setTimeout(() => {
+    document.removeEventListener('halo-open-extension-result', onResult);
+    if (!settled) {
+      finish(
+        false,
+        `No response from HALO v${ver || '?'}. chrome://extensions → remove duplicates → Reload 1.5.3.`
+      );
+    }
+  }, 3500);
+
   try {
     document.dispatchEvent(new CustomEvent('halo-open-extension', { detail: { platform: p } }));
   } catch {
-    /* ignore */
-  }
-  try {
-    window.postMessage({ type: 'halo-open-extension', platform: p, source: 'halo-dashboard' }, '*');
-  } catch {
-    /* ignore */
+    finish(false, 'Could not signal HALO extension — Reload it in chrome://extensions');
   }
 }
 
@@ -81,15 +140,15 @@ function bindExtensionPromo(platform) {
   if (!btn) return;
   btn.onclick = () => {
     const ver = document.documentElement.dataset.haloExtVersion || '';
-    if (ver && !extVersionAtLeast(ver, '1.3.8')) {
+    if (ver && !extVersionAtLeast(ver, '1.4.5')) {
       toast(
-        `Dashboard sees HALO v${ver}. Upload 1.3.8 zip to the same Chrome Web Store listing (in-place update), or Reload the unpacked build until Version is 1.3.8.`,
+        `Dashboard sees HALO v${ver}. Update to 1.4.5+ (Chrome Web Store in-place, or Reload unpacked) for Sync → restore the exact HALO page.`,
         true
       );
       return;
     }
     openHaloExtension(platform);
-    toast('Look for the HALO icon (green dot) in the toolbar — or a small window top-right. Pin it via the puzzle menu.');
+    toast('A HALO window opens on top — sign in on the network if needed; session syncs automatically.');
   };
 }
 
@@ -100,102 +159,242 @@ function extensionPromoCard(opts = {}) {
   const store = String(HALO_CHROME_STORE_URL || '').trim();
   const platform = String(opts.platform || '').trim();
   const ver = document.documentElement.dataset.haloExtVersion || '';
-  const stale = installed && ver && !extVersionAtLeast(ver, '1.3.8');
+  const stale = installed && ver && !extVersionAtLeast(ver, '1.4.5');
   const cta = installed
-    ? `<div class="li-ext-actions">
-        <button type="button" class="btn primary" id="halo-ext-open"${platform ? ` data-ext-platform="${escapeAttr(platform)}"` : ''}>Open extension</button>
-        <p class="li-ext-thanks muted">${stale
-          ? `Detected v${escapeHtml(ver)} — Instagram needs 1.3.8. Update the same Chrome Web Store listing (upload new zip — overwrites in place), then check Version on chrome://extensions.`
-          : `Installed${ver ? ` · v${escapeHtml(ver)}` : ''}. Chrome may open a top-right window (toolbar popup is blocked from web pages).`}</p>
+    ? `<div class="ch-ext-actions">
+        <button type="button" class="btn outline-accent" id="halo-ext-open"${platform ? ` data-ext-platform="${escapeAttr(platform)}"` : ''}>Open extension</button>
+        ${stale ? `<p class="muted ch-ext-note">Update to v1.4.5+ (Chrome Web Store), then reload.</p>` : ''}
       </div>`
     : store
       ? `<a class="g-store-btn" href="${escapeAttr(store)}" target="_blank" rel="noopener noreferrer">${ICONS.chrome}<span>Add to Chrome</span></a>`
       : `<a class="g-store-btn" href="https://chromewebstore.google.com/search/HALO%20Session%20Sync" target="_blank" rel="noopener noreferrer">${ICONS.chrome}<span>Add to Chrome</span></a>`;
-  return `<div class="card li-ext-card" id="halo-ext-card">
-    <div class="li-ext-row">
+  return `<div class="card ch-card ch-ext-card" id="halo-ext-card">
+    <div class="ch-card-head">
       <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.google}</span>
-      <div>
+      <div class="ch-card-head-text">
         <h3>HALO Session Sync</h3>
-        <p class="muted card-lead">${installed
-          ? stale
-            ? 'An older HALO build is still active in this browser. Disable it before syncing Instagram.'
-            : 'Extension detected. Open it (or click the toolbar icon) to sync this channel.'
-          : 'Sync this channel from Chrome in one click. Password sign-in stays available.'}</p>
+        ${stale ? `<p class="muted ch-meta">Older build detected — update before syncing.</p>` : ''}
       </div>
     </div>
     ${cta}
+    <p class="muted ch-trust-note">
+      Sync sends session cookies to <strong>your</strong> cabinet only.
+      See
+      <a href="/extension-privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>.
+    </p>
   </div>`;
 }
 
+function channelTrustStripHtml(platform) {
+  const key = String(platform || '').toLowerCase();
+  const privacy =
+    '<a class="ch-trust-privacy" href="/extension-privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>';
+  let copy = '';
+  if (key === 'x') {
+    copy = `X sessions stay on your cabinet VPS after Sync or Sign in. HALO never sells them. Support Help can open the extension and read status — it cannot log in or write cookies for you. See ${privacy}.`;
+  } else if (key === 'instagram') {
+    copy = `Instagram sessions stay on your cabinet VPS after Sync. HALO never sells them. Support Help can open the extension and read status — it cannot log in or write cookies for you. See ${privacy}.`;
+  } else if (key === 'linkedin') {
+    copy = `LinkedIn sessions stay on your cabinet VPS after Sync or Sign in. HALO never sells them. Support Help can open the extension and read status — it cannot log in or write cookies for you. See ${privacy}.`;
+  } else if (key === 'telegram') {
+    copy = `Telegram sessions stay on your cabinet after phone login. HALO never sells them — Disconnect clears the saved session for this cabinet. See ${privacy}.`;
+  } else if (key === 'whatsapp') {
+    copy = `WhatsApp sessions stay on your cabinet after QR or linking code. HALO never sells them — Disconnect clears the saved session for this cabinet. See ${privacy}.`;
+  } else if (key === 'gmail') {
+    copy = `Gmail OAuth tokens stay on your cabinet. HALO never sells mailbox access — Disconnect revokes the link for this cabinet. See ${privacy}.`;
+  } else if (key === 'outlook') {
+    copy = `Outlook OAuth tokens stay on your cabinet. HALO never sells mailbox access — Disconnect revokes the link for this cabinet. See ${privacy}.`;
+  } else if (key === 'email') {
+    copy = `Email OAuth tokens (Gmail / Outlook) stay on your cabinet. HALO never sells mailbox access — Disconnect revokes the link for this cabinet. See ${privacy}.`;
+  } else {
+    copy = `Sessions for this channel stay on your cabinet. HALO never sells them. See ${privacy}.`;
+  }
+  return `<div class="ch-trust-strip card" role="note">
+    <p class="ch-trust-copy">${copy}</p>
+  </div>`;
+}
+
+function bindChannelTrustStrip() {
+  /* Trust copy is static; Pause outreach removed in favor of Disconnect. */
+}
+
+/** True when the cabinet has connected/synced this channel at least once. */
+function channelToggleCanArm(channelKey) {
+  const key = String(channelKey || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^ch-/, '');
+  if (key === 'email' || key === 'gmail' || key === 'outlook') {
+    return channelNavWasBound('gmail') || channelNavWasBound('outlook') || channelNavWasBound('email');
+  }
+  return channelNavWasBound(key);
+}
+
+function chChannelToggle({ switchId, enabled, title = 'Enable channel', channelKey = '' }) {
+  const key = String(channelKey || switchId || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^ch-/, '');
+  const canArm = channelToggleCanArm(key);
+  const on = !!enabled && canArm;
+  const tip = canArm
+    ? title
+    : 'Connect this channel first — toggle stays off until a session is linked';
+  return `<div class="ch-toggle${canArm ? '' : ' is-locked'}">
+    <span class="ch-toggle-meta">
+      <span class="ch-toggle-label">Channel</span>
+      ${on ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
+    </span>
+    ${switchEl(switchId, on, tip, { disabled: !canArm })}
+  </div>`;
+}
+
+/** Show Disconnect when a session/OAuth is linked (even if channel toggle is paused). */
+function channelHasLinkedSession(id, s = settings) {
+  const key = String(id || '').toLowerCase();
+  if (key === 'linkedin') {
+    return Boolean(s?.cookies?.present || s?.linkedinSessionOk || s?.session?.ok);
+  }
+  if (key === 'x') return xSessionOkFromSettings(s) || Boolean(s?.x?.cookies?.present || s?.xCookies?.present);
+  if (key === 'instagram') {
+    return igSessionOkFromSettings(s) || Boolean(s?.instagram?.cookies?.present || s?.igCookies?.present);
+  }
+  if (key === 'telegram') return Boolean(s?.telegram?.sessionOk || s?.tgSessionOk);
+  if (key === 'whatsapp') return Boolean(s?.whatsapp?.sessionOk || s?.waSessionOk);
+  if (key === 'gmail') return Boolean(s?.gmail?.connected);
+  if (key === 'outlook') return Boolean(s?.outlook?.connected);
+  if (key === 'email') return Boolean(s?.gmail?.connected || s?.outlook?.connected);
+  return channelToggleCanArm(key);
+}
+
+function chHeadActions({ switchId, enabled, title, channelKey }) {
+  const toggle = chChannelToggle({ switchId, enabled, title, channelKey });
+  return `<div class="ch-head-actions">${toggle}</div>`;
+}
+
+/** Bottom-of-page destructive actions (Disconnect) — keep out of the session card head. */
+function chDangerZoneHtml(items) {
+  const list = (Array.isArray(items) ? items : [items]).filter(
+    (it) => it && it.show !== false && it.disconnectId && it.channelId
+  );
+  if (!list.length) return '';
+  const actions = list
+    .map((it) => {
+      const label = String(it.label || it.channelId || 'channel');
+      return `<button type="button" class="btn danger ch-disconnect-btn" id="${escapeAttr(it.disconnectId)}">Disconnect ${escapeHtml(label)}</button>`;
+    })
+    .join('');
+  return `<section class="card ch-danger-zone" aria-label="Danger zone">
+    <div class="ch-danger-zone-copy">
+      <h3>Danger zone</h3>
+      <p class="muted">Disconnect clears the saved session. You can reconnect later.</p>
+    </div>
+    <div class="ch-danger-zone-actions">${actions}</div>
+  </section>`;
+}
+
+function bindChannelDisconnect(btnId, channelId, onDone) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.onclick = async () => {
+    const raw = String(channelId || 'channel');
+    const label =
+      raw === 'x'
+        ? 'X'
+        : raw === 'email'
+          ? 'Email'
+          : `${raw[0].toUpperCase()}${raw.slice(1)}`;
+    if (!window.confirm(`Disconnect ${label}? This clears the saved session for this cabinet.`)) return;
+    btn.disabled = true;
+    try {
+      await api(`/api/channels/${encodeURIComponent(raw)}/disconnect`, {
+        method: 'POST',
+        body: '{}',
+      });
+      const data = await api('/api/settings');
+      settings = data.settings || settings;
+      toast(`${label} disconnected`);
+      renderNav();
+      if (typeof onDone === 'function') onDone();
+      else render();
+    } catch (e) {
+      toast(e.message || 'Disconnect failed', true);
+      btn.disabled = false;
+    }
+  };
+}
+
+function chSessionMeta(parts) {
+  const line = (parts || []).map((p) => String(p || '').trim()).filter(Boolean).join(' · ');
+  return line ? `<p class="muted ch-meta">${line}</p>` : '';
+}
+
+function chQuotaField({ id, value, min = 0, max = 20, disabled = false, label = NEW_LEADS_PER_STAGE_A_LABEL, title = '' }) {
+  return `<label class="field ch-quota-field" title="${escapeAttr(title || label)}">
+    <span class="field-label">${escapeHtml(label)}</span>
+    <input type="number" id="${escapeAttr(id)}" min="${min}" max="${max}" step="1" value="${escapeAttr(value)}" ${disabled ? 'disabled' : ''} />
+  </label>`;
+}
+
+function chExpireBlock({ switchId, enabled, daysId, daysValue, daysDisabled = false }) {
+  return `<div class="ch-expire">
+    <div class="ch-row">
+      <span class="ch-row-label">${escapeHtml(EXPIRE_IF_NOT_ACCEPTED_LABEL)}</span>
+      ${switchEl(switchId, !!enabled, EXPIRE_IF_NOT_ACCEPTED_LABEL)}
+    </div>
+    <label class="field ch-quota-field" title="${escapeAttr(DAYS_TO_WAIT_LABEL)}">
+      <span class="field-label">${escapeHtml(DAYS_TO_WAIT_LABEL)}</span>
+      <input type="number" id="${escapeAttr(daysId)}" min="1" max="365" step="1" value="${escapeAttr(daysValue)}" ${daysDisabled ? 'disabled' : ''} />
+    </label>
+  </div>`;
+}
+
+/** Same grouping as lead Contact tab (Social / Messengers / Email). */
 const CHANNEL_DEFS = [
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    kind: 'full',
-    kindLabel: 'Find + contact',
-    ready: true,
-  },
-  {
-    id: 'x',
-    label: 'X',
-    kind: 'full',
-    kindLabel: 'Find + contact',
-    ready: true,
-  },
-  {
-    id: 'instagram',
-    label: 'Instagram',
-    kind: 'full',
-    kindLabel: 'Find + contact',
-    ready: true,
-  },
-  {
-    id: 'email',
-    label: 'Email',
-    kind: 'contact',
-    kindLabel: 'Contact only',
-    ready: true,
-  },
-  {
-    id: 'telegram',
-    label: 'Telegram',
-    kind: 'contact',
-    kindLabel: 'Contact only',
-    ready: true,
-  },
-  {
-    id: 'whatsapp',
-    label: 'WhatsApp',
-    kind: 'contact',
-    kindLabel: 'Contact only',
-    ready: true,
-  },
+  { id: 'linkedin', label: 'LinkedIn', group: 'social', groupLabel: 'Social', ready: true },
+  { id: 'instagram', label: 'Instagram', group: 'social', groupLabel: 'Social', ready: true },
+  { id: 'x', label: 'X', group: 'social', groupLabel: 'Social', ready: true },
+  { id: 'telegram', label: 'Telegram', group: 'messengers', groupLabel: 'Messengers', ready: true },
+  { id: 'whatsapp', label: 'WhatsApp', group: 'messengers', groupLabel: 'Messengers', ready: true },
+  { id: 'gmail', label: 'Gmail', group: 'email', groupLabel: 'Email', ready: true },
+  { id: 'outlook', label: 'Outlook', group: 'email', groupLabel: 'Email', ready: true },
+];
+const CHANNEL_PAGE_GROUPS = [
+  { id: 'social', label: 'Social' },
+  { id: 'messengers', label: 'Messengers' },
+  { id: 'email', label: 'Email' },
 ];
 
 const NAV = [
-  { id: 'dashboard', label: 'Dashboard', title: 'Overview, stages, channels' },
-  { id: 'crm', label: 'CRM', title: 'Pipeline, leads, and CRM backend' },
+  { id: 'dashboard', label: 'Dashboard', title: 'Overview, network, channels' },
+  { id: 'crm', label: 'Network', title: 'Pipeline, leads, and Network backend' },
+  { id: 'messages', label: 'Messages', title: 'All lead conversations' },
   { id: 'channels', label: 'Channels', title: 'All communication channels' },
   { id: 'linkedin', label: 'LinkedIn', title: 'LinkedIn channel settings and session', channel: true },
   { id: 'instagram', label: 'Instagram', title: 'Instagram channel session', channel: true },
-  { id: 'email', label: 'Email', title: 'Email channel — connect Gmail', channel: true },
+  { id: 'gmail', label: 'Gmail', title: 'Gmail — connect Google mailbox', channel: true },
+  { id: 'outlook', label: 'Outlook', title: 'Outlook — connect Microsoft mailbox', channel: true },
   { id: 'x', label: 'X', title: 'X channel session', channel: true },
   { id: 'telegram', label: 'Telegram', title: 'Telegram Web session', channel: true },
   { id: 'whatsapp', label: 'WhatsApp', title: 'WhatsApp Web session', channel: true },
   { id: 'profile', label: 'Settings', title: 'Account, billing, and integrations' },
-  { id: 'brain', label: 'Brain', title: 'Sales Brain — master prompt and strategy analysis' },
+  { id: 'brain', label: 'Agent', title: 'Agent — outreach assistant for prompts, ICP, and strategy' },
   { id: 'faq', label: 'FAQ', title: 'Setup guide and quick answers' },
 ];
 
-const RECENT_CHANNELS_KEY = 'halo_recent_channels';
-const RECENT_CHANNELS_MAX = 5;
+const CHANNEL_ORDER_KEY = 'halo_channel_nav_order';
+const RECENT_CHANNELS_KEY = 'halo_recent_channels'; // legacy seed for first order migrate
 const CHANNELS_COLLAPSED_KEY = 'halo_channels_collapsed';
+const MASTER_HELP_CMD = '/help me write';
 
 function readChannelsCollapsed() {
   try {
-    return localStorage.getItem(CHANNELS_COLLAPSED_KEY) === '1';
+    const v = localStorage.getItem(CHANNELS_COLLAPSED_KEY);
+    // Default: hide inactive (never-connected / toggled off) channels.
+    if (v === null || v === '') return true;
+    return v === '1';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -207,27 +406,301 @@ function writeChannelsCollapsed(on) {
   }
 }
 
-function readRecentChannels() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(RECENT_CHANNELS_KEY) || '[]');
-    const allowed = new Set(CHANNEL_DEFS.map((c) => c.id));
-    return (Array.isArray(raw) ? raw : [])
-      .map((id) => String(id || ''))
-      .filter((id) => allowed.has(id))
-      .slice(0, RECENT_CHANNELS_MAX);
-  } catch {
-    return [];
-  }
+function defaultChannelOrder() {
+  return CHANNEL_DEFS.map((c) => c.id);
 }
 
-function touchRecentChannel(id) {
-  if (!CHANNEL_DEFS.some((c) => c.id === id)) return;
-  const next = [id, ...readRecentChannels().filter((x) => x !== id)].slice(0, RECENT_CHANNELS_MAX);
+/** All channels for sidebar under Channels — persisted local order (priority later). */
+function migrateEmailChannelId(id) {
+  // Legacy umbrella "email" → Gmail + Outlook tiles.
+  if (id === 'email') return ['gmail', 'outlook'];
+  return [id];
+}
+
+function readChannelNavOrder() {
+  const allowed = CHANNEL_DEFS.map((c) => c.id);
+  const allowSet = new Set(allowed);
   try {
-    localStorage.setItem(RECENT_CHANNELS_KEY, JSON.stringify(next));
+    const raw = JSON.parse(localStorage.getItem(CHANNEL_ORDER_KEY) || 'null');
+    if (Array.isArray(raw) && raw.length) {
+      const cleaned = [];
+      for (const id of raw.map((x) => String(x || ''))) {
+        for (const next of migrateEmailChannelId(id)) {
+          if (allowSet.has(next) && !cleaned.includes(next)) cleaned.push(next);
+        }
+      }
+      for (const id of allowed) if (!cleaned.includes(id)) cleaned.push(id);
+      return cleaned;
+    }
+  } catch {
+    /* fall through */
+  }
+  // One-time migrate: prefer former "recent" order, then fill the rest.
+  try {
+    const recent = JSON.parse(localStorage.getItem(RECENT_CHANNELS_KEY) || '[]');
+    if (Array.isArray(recent) && recent.length) {
+      const cleaned = [];
+      for (const id of recent.map((x) => String(x || ''))) {
+        for (const next of migrateEmailChannelId(id)) {
+          if (allowSet.has(next) && !cleaned.includes(next)) cleaned.push(next);
+        }
+      }
+      for (const id of allowed) if (!cleaned.includes(id)) cleaned.push(id);
+      writeChannelNavOrder(cleaned);
+      return cleaned;
+    }
+  } catch {
+    /* ignore */
+  }
+  return defaultChannelOrder();
+}
+
+function writeChannelNavOrder(ids) {
+  const allowSet = new Set(CHANNEL_DEFS.map((c) => c.id));
+  const next = (Array.isArray(ids) ? ids : [])
+    .map((id) => String(id || ''))
+    .filter((id) => allowSet.has(id));
+  for (const id of defaultChannelOrder()) if (!next.includes(id)) next.push(id);
+  try {
+    localStorage.setItem(CHANNEL_ORDER_KEY, JSON.stringify(next));
   } catch {
     /* ignore quota */
   }
+  return next;
+}
+
+/** Prefer server CHANNEL_CONTACT_ORDER once settings load; seed localStorage. */
+function syncChannelOrderFromSettings(s) {
+  const raw = s?.channelContactOrder;
+  if (!Array.isArray(raw) || !raw.length) return;
+  writeChannelNavOrder(raw);
+}
+
+async function persistChannelNavOrderToServer(ids) {
+  const next = writeChannelNavOrder(ids);
+  try {
+    const data = await api('/api/settings', {
+      method: 'POST',
+      body: JSON.stringify({ channelContactOrder: next }),
+    });
+    if (data?.settings) settings = data.settings;
+  } catch (e) {
+    console.warn('channelContactOrder save failed', e?.message || e);
+  }
+}
+
+function touchRecentChannel(_id) {
+  /* no-op — sidebar lists all channels; order is drag-and-drop */
+}
+
+function navDragGripHtml() {
+  return `<span class="nav-drag-grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16" width="10" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="3" r="1.35"/><circle cx="7" cy="3" r="1.35"/><circle cx="3" cy="8" r="1.35"/><circle cx="7" cy="8" r="1.35"/><circle cx="3" cy="13" r="1.35"/><circle cx="7" cy="13" r="1.35"/></svg></span>`;
+}
+
+/** Priority 1 (top) → green; lower ranks fade linearly toward slate. */
+function channelPriorityColor(rank, total) {
+  const t = total <= 1 ? 0 : Math.max(0, Math.min(1, (rank - 1) / (total - 1)));
+  const a = [32, 248, 136]; // logo mint #20f888
+  const b = [100, 116, 139]; // #64748b
+  const r = Math.round(a[0] + (b[0] - a[0]) * t);
+  const g = Math.round(a[1] + (b[1] - a[1]) * t);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+  return `rgb(${r},${g},${bl})`;
+}
+
+function channelNavHasProblem(id) {
+  // Only for channels that were bound — never-connected is inactive, not "problem".
+  if (id === 'linkedin') {
+    if (!settings?.cookies?.present) return false;
+    return settings?.linkedinSessionOk === false;
+  }
+  if (id === 'x') {
+    if (!(settings?.xCookies?.present || settings?.x?.cookies?.present)) return false;
+    return settings?.x?.needsPasscode === true || settings?.xSessionOk === false;
+  }
+  if (id === 'instagram') {
+    if (!(settings?.igCookies?.present || settings?.instagram?.cookies?.present)) return false;
+    return settings?.igSessionOk === false;
+  }
+  if (id === 'telegram') {
+    if (!channelNavWasBound('telegram')) return false;
+    return settings?.tgSessionOk === false || settings?.telegram?.sessionOk === false;
+  }
+  if (id === 'whatsapp') {
+    if (!channelNavWasBound('whatsapp')) return false;
+    return settings?.waSessionOk === false || settings?.whatsapp?.sessionOk === false;
+  }
+  return false;
+}
+
+/** Cabinet toggle — LinkedIn defaults on; others opt-in. */
+function channelNavIsEnabled(id) {
+  const ch = settings?.channels || {};
+  if (id === 'linkedin') return ch.linkedin !== false;
+  if (id === 'x') return ch.x === true;
+  if (id === 'instagram') return ch.instagram === true;
+  if (id === 'email' || id === 'gmail' || id === 'outlook') return ch.email === true;
+  if (id === 'telegram') return ch.telegram === true;
+  if (id === 'whatsapp') return ch.whatsapp === true;
+  return false;
+}
+
+/** Ever bound (cookies / OAuth / session jar) — even if currently broken. */
+function channelNavWasBound(id) {
+  const s = settings || {};
+  if (id === 'linkedin') return Boolean(s.cookies?.present);
+  if (id === 'x') return Boolean(s.xCookies?.present || s.x?.cookies?.present);
+  if (id === 'instagram') return Boolean(s.igCookies?.present || s.instagram?.cookies?.present);
+  if (id === 'gmail') return Boolean(s.gmail?.connected);
+  if (id === 'outlook') return Boolean(s.outlook?.connected);
+  if (id === 'email') return Boolean(s.gmail?.connected || s.outlook?.connected);
+  if (id === 'telegram') {
+    return Boolean(
+      s.telegram?.sessionOk ||
+        s.tgSessionOk ||
+        s.telegram?.status ||
+        s.telegram?.needsCookieRepair
+    );
+  }
+  if (id === 'whatsapp') {
+    return Boolean(
+      s.whatsapp?.sessionOk ||
+        s.waSessionOk ||
+        s.whatsapp?.status ||
+        s.whatsapp?.needsCookieRepair
+    );
+  }
+  return false;
+}
+
+/**
+ * Active = channel toggle ON **and** session/OAuth linked at least once.
+ * Never-connected channels stay inactive (toggle locked off) until Connect succeeds.
+ * Problem ≠ inactive: bound-but-broken stays in the active list with !.
+ */
+function channelNavIsActive(id) {
+  return channelNavIsEnabled(id) && channelToggleCanArm(id);
+}
+
+function channelNavProblemTitle(id) {
+  if (id === 'linkedin') return 'LinkedIn session inactive';
+  if (id === 'x') {
+    if (settings?.x?.needsPasscode) return 'X chat passcode needed';
+    return 'X session inactive';
+  }
+  if (id === 'instagram') return 'Instagram session inactive';
+  if (id === 'telegram') return 'Telegram session inactive';
+  if (id === 'whatsapp') return 'WhatsApp session inactive';
+  return 'Channel needs attention';
+}
+
+/** Compact signature so live-log can refresh sidebar ! badges without a full settings reload. */
+function channelHealthSignature(s = settings) {
+  if (!s) return '';
+  return [
+    s.linkedinSessionOk === true ? '1' : '0',
+    s.cookies?.present ? '1' : '0',
+    s.xSessionOk === true ? '1' : '0',
+    s.xCookies?.present || s.x?.cookies?.present ? '1' : '0',
+    s.x?.needsPasscode ? '1' : '0',
+    s.igSessionOk === true ? '1' : '0',
+    s.igCookies?.present || s.instagram?.cookies?.present ? '1' : '0',
+    s.tgSessionOk === true || s.telegram?.sessionOk === true ? '1' : '0',
+    s.waSessionOk === true || s.whatsapp?.sessionOk === true ? '1' : '0',
+  ].join('|');
+}
+
+/** Apply /api/agent/live-log `channels` snapshot into in-memory settings. Returns true if nav should redraw. */
+function applyChannelHealthFromLive(ch) {
+  if (!ch || !settings) return false;
+  const prev = channelHealthSignature(settings);
+  settings.linkedinSessionOk = ch.linkedinSessionOk === true;
+  settings.cookies = { ...(settings.cookies || {}), present: Boolean(ch.cookies?.present) };
+  settings.session = {
+    ...(settings.session || {}),
+    ok: ch.linkedinSessionOk === true,
+    needsCookieRepair: ch.linkedinSessionOk !== true,
+  };
+  settings.xSessionOk = ch.xSessionOk === true;
+  settings.xCookies = { ...(settings.xCookies || {}), present: Boolean(ch.xCookies?.present) };
+  settings.x = {
+    ...(settings.x || {}),
+    sessionOk: ch.xSessionOk === true,
+    needsPasscode: Boolean(ch.xNeedsPasscode),
+    cookies: { ...(settings.x?.cookies || {}), present: Boolean(ch.xCookies?.present) },
+    needsCookieRepair: ch.xSessionOk !== true,
+  };
+  settings.igSessionOk = ch.igSessionOk === true;
+  settings.igCookies = { ...(settings.igCookies || {}), present: Boolean(ch.igCookies?.present) };
+  settings.instagram = {
+    ...(settings.instagram || {}),
+    sessionOk: ch.igSessionOk === true,
+    cookies: { ...(settings.instagram?.cookies || {}), present: Boolean(ch.igCookies?.present) },
+    needsCookieRepair: ch.igSessionOk !== true,
+  };
+  settings.tgSessionOk = ch.tgSessionOk === true;
+  settings.telegram = {
+    ...(settings.telegram || {}),
+    ...(ch.telegram || {}),
+    sessionOk: ch.tgSessionOk === true || ch.telegram?.sessionOk === true,
+  };
+  settings.waSessionOk = ch.waSessionOk === true;
+  settings.whatsapp = {
+    ...(settings.whatsapp || {}),
+    ...(ch.whatsapp || {}),
+    sessionOk: ch.waSessionOk === true || ch.whatsapp?.sessionOk === true,
+  };
+  return channelHealthSignature(settings) !== prev;
+}
+
+function navPriorityBadgeHtml(rank, total) {
+  const color = channelPriorityColor(rank, total);
+  return `<span class="nav-prio-badge" style="--prio-color:${color}" title="Contact priority ${rank} of ${total}" aria-label="Priority ${rank}">${rank}</span>`;
+}
+
+/** Problem channels: ! replaces the priority number square (skipped in ranking). */
+function navPriorityProblemBadgeHtml(title) {
+  return `<span class="nav-prio-badge nav-prio-badge-problem" title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}">!</span>`;
+}
+
+function refreshChannelPriorityBadges(groupEl) {
+  const group = groupEl || navEl?.querySelector('.nav-group-channels');
+  if (!group) return;
+  const rows = [...group.querySelectorAll('.nav-channel-row[data-channel-id]')];
+  const activeRows = rows.filter((row) => channelNavIsActive(row.dataset.channelId));
+  const healthy = activeRows.filter((row) => !channelNavHasProblem(row.dataset.channelId));
+  const total = healthy.length;
+  let healthyRank = 0;
+  rows.forEach((row) => {
+    const id = row.dataset.channelId;
+    const inactive = !channelNavIsActive(id);
+    const problem = !inactive && channelNavHasProblem(id);
+    let badge = row.querySelector('.nav-prio-badge');
+    if (inactive) {
+      badge?.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'nav-prio-badge';
+      row.appendChild(badge);
+    }
+    if (problem) {
+      badge.className = 'nav-prio-badge nav-prio-badge-problem';
+      badge.textContent = '!';
+      badge.style.removeProperty('--prio-color');
+      const title = channelNavProblemTitle(id);
+      badge.title = title;
+      badge.setAttribute('aria-label', title);
+      return;
+    }
+    healthyRank += 1;
+    badge.className = 'nav-prio-badge';
+    badge.textContent = String(healthyRank);
+    badge.style.setProperty('--prio-color', channelPriorityColor(healthyRank, Math.max(1, total)));
+    badge.title = `Contact priority ${healthyRank} of ${total}`;
+    badge.setAttribute('aria-label', `Priority ${healthyRank}`);
+  });
 }
 
 let settings = null;
@@ -235,8 +708,71 @@ let counts = null;
 let page = 'dashboard';
 /** @type {{ email?: string, workspaceId?: string, role?: string, displayName?: string, userUnreadSupport?: boolean } | null} */
 let haloMe = null;
-/** Working copy of Book-a-call weekly schedule (Sales Brain). */
+/** Working copy of Book-a-meeting weekly schedule (Sales Brain). */
 let brainBookingDraft = null;
+/** Brain Outcome catalog (mirrors outcomePolicy.js). */
+const BRAIN_OUTCOMES = [
+  {
+    id: 'meeting',
+    label: 'Book a meeting',
+    oneLiner: 'Get the lead to agree on a specific time to talk (demo, screen, or partner call).',
+    icon: 'meeting',
+  },
+  {
+    id: 'conversion',
+    label: 'Get a yes',
+    oneLiner: 'Get an explicit yes to your action — buy, renew, RSVP, join waitlist, or accept an offer.',
+    icon: 'conversion',
+  },
+  {
+    id: 'qualification',
+    label: 'Qualify the lead',
+    oneLiner: 'Collect the answers you need to decide if they are a fit before you go further.',
+    icon: 'qualification',
+  },
+  {
+    id: 'insight',
+    label: 'Learn from them',
+    oneLiner: 'Get a real answer to your research or feedback question, not just a polite reply.',
+    icon: 'insight',
+  },
+  {
+    id: 'introduction',
+    label: 'Get an intro',
+    oneLiner: 'Get a concrete introduction, referral, or mention to a specific person or channel.',
+    icon: 'introduction',
+  },
+  {
+    id: 'custom',
+    label: 'Custom',
+    oneLiner: 'Build your own Active / Lost rules with condition blocks.',
+    icon: 'custom',
+  },
+];
+const OUTCOME_LEGACY = {
+  book_a_call: 'meeting',
+  purchase: 'conversion',
+  qualify: 'qualification',
+  referral: 'introduction',
+};
+const CUSTOM_BLOCK_TYPE_OPTS = [
+  { id: 'after_first_outbound', label: 'After 1st message is sent (by us)' },
+  { id: 'after_first_inbound', label: 'After 1st reply received (from lead)' },
+  { id: 'after_nth_outbound', label: 'After N messages sent by us' },
+  { id: 'after_nth_inbound', label: 'After N replies from lead' },
+  { id: 'message_contains', label: 'Message contains…' },
+  { id: 'no_reply_within', label: 'No reply within X days' },
+  { id: 'llm_condition', label: 'AI judges…' },
+];
+const CLIENT_SILHOUETTE_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+function normalizeBrainOutcomeId(raw) {
+  const s = String(raw || '').trim();
+  if (OUTCOME_LEGACY[s]) return OUTCOME_LEGACY[s];
+  if (BRAIN_OUTCOMES.some((o) => o.id === s)) return s;
+  return '';
+}
 const BOOKING_WEEK_DAYS = [
   { id: 'mon', label: 'Monday' },
   { id: 'tue', label: 'Tuesday' },
@@ -638,6 +1174,12 @@ let crmKanbanTotals = {};
 let crmLoading = false;
 let crmDrawerLead = null;
 let crmDrawerTab = 'identity';
+/** Messages inbox (Telegram-style). */
+let messagesLeads = [];
+let messagesSelectedId = '';
+let messagesLead = null;
+let messagesQuery = '';
+let messagesLoading = false;
 let crmSelectedIds = new Set();
 let crmKanbanDragId = null;
 let crmCardProps = loadCrmCardProps();
@@ -648,6 +1190,8 @@ let crmSettingsPanel = 'root';
 let notifyOpen = false;
 let notifications = { items: [], unread: 0 };
 let linkedInLoginPoll = null;
+/** Bumped on every new Sign in / poll start so in-flight status calls with a dead token are ignored. */
+let linkedInLoginPollGen = 0;
 
 const view = document.getElementById('view');
 const titleEl = document.getElementById('page-title');
@@ -655,29 +1199,54 @@ const subtitleEl = document.getElementById('page-subtitle');
 const navEl = document.getElementById('nav');
 const navBrainSlot = document.getElementById('nav-brain-slot');
 const toastEl = document.getElementById('toast');
-const bellBadge = document.getElementById('bell-badge');
+const bellBadge = document.getElementById('account-badge');
+const accountMenuBellBadge = document.getElementById('account-menu-bell-badge');
 const notifyPanel = document.getElementById('notify-panel');
 const notifyBackdrop = document.getElementById('notify-backdrop');
 const notifyList = document.getElementById('notify-list');
 const topActions = document.querySelector('.top-actions');
 
-function toast(msg, err = false, ms = 3200) {
-  toastEl.textContent = msg;
-  toastEl.classList.remove('err', 'warn', 'sticky');
-  toastEl.classList.toggle('err', !!err);
+function paintToast(msg, kind = '') {
+  if (!toastEl) return;
+  const text = String(msg || '');
+  const msgEl = toastEl.querySelector('.toast-msg');
+  if (msgEl) msgEl.textContent = text;
+  else toastEl.textContent = text;
+  toastEl.classList.remove('err', 'warn', 'sticky', 'ok');
+  if (kind === 'err') toastEl.classList.add('err');
+  else if (kind === 'warn') toastEl.classList.add('warn');
+  else toastEl.classList.add('ok');
   toastEl.classList.remove('hidden');
+  toastEl.classList.remove('toast-out');
+  // retrigger enter animation
+  toastEl.classList.remove('toast-in');
+  void toastEl.offsetWidth;
+  toastEl.classList.add('toast-in');
+}
+
+function hideToast() {
+  if (!toastEl || toastEl.classList.contains('hidden')) return;
+  toastEl.classList.remove('toast-in');
+  toastEl.classList.add('toast-out');
+  clearTimeout(toast._hideAnim);
+  toast._hideAnim = setTimeout(() => {
+    toastEl.classList.add('hidden');
+    toastEl.classList.remove('toast-out');
+  }, 220);
+}
+
+function toast(msg, err = false, ms = 3200) {
+  paintToast(msg, err ? 'err' : 'ok');
   clearTimeout(toast._t);
-  if (ms > 0) toast._t = setTimeout(() => toastEl.classList.add('hidden'), ms);
+  if (ms > 0) toast._t = setTimeout(() => hideToast(), ms);
 }
 
 function toastWarn(msg, ms = 0) {
-  toastEl.textContent = msg;
-  toastEl.classList.remove('err', 'hidden');
-  toastEl.classList.add('warn');
+  paintToast(msg, 'warn');
   if (ms === 0) toastEl.classList.add('sticky');
   else toastEl.classList.remove('sticky');
   clearTimeout(toast._t);
-  if (ms > 0) toast._t = setTimeout(() => toastEl.classList.add('hidden'), ms);
+  if (ms > 0) toast._t = setTimeout(() => hideToast(), ms);
 }
 
 let linkedInChallengeAlerted = false;
@@ -714,11 +1283,11 @@ function stopLinkedInTitleAlert() {
 
 const LI_CHALLENGE_COPY = {
   app_approval: {
-    title: 'Action required: approve in LinkedIn app',
-    body: 'Open the LinkedIn app on your phone and tap Yes / Approve on the sign-in request. This page updates automatically — no need to sign in again.',
-    toast: 'Open LinkedIn app → tap Approve on the sign-in request',
+    title: 'Approve in the LinkedIn app',
+    body: 'Open LinkedIn on your phone and tap Approve. This closes automatically.',
+    toast: 'Approve the sign-in in your LinkedIn app',
     notifyTitle: 'LinkedIn sign-in waiting',
-    notifyBody: 'Tap Approve in your LinkedIn app now',
+    notifyBody: 'Tap Approve in your LinkedIn app',
   },
   pin: {
     title: 'Verification code needed',
@@ -777,11 +1346,11 @@ const LI_CHALLENGE_COPY = {
     notifyBody: 'Verify once in the LinkedIn app, or paste cookies after a verified personal login',
   },
   generic: {
-    title: 'LinkedIn verification needed',
-    body: 'Watch the popup for the next step (captcha, code, new email, or app approve). The live screenshot updates as LinkedIn changes screens.',
-    toast: 'LinkedIn verification — check the popup',
+    title: 'LinkedIn verification',
+    body: 'Complete the next step LinkedIn shows. This popup updates automatically.',
+    toast: 'Complete LinkedIn verification in the popup',
     notifyTitle: 'LinkedIn verification',
-    notifyBody: 'Complete the step shown in the H.A.L.O. popup',
+    notifyBody: 'Complete the step in the H.A.L.O. popup',
   },
 };
 
@@ -883,8 +1452,18 @@ function updateLinkedInChallengeModal(st) {
   const pinLabel = document.getElementById('li-modal-pin-label');
   const emailStatus = document.getElementById('li-modal-email-status');
   const fallback = document.getElementById('li-captcha-repair-fallback');
-  if (fallback && st.token) {
-    fallback.href = `/repair.html?token=${encodeURIComponent(st.token)}`;
+  const liveToken = st?.token || linkedInActiveRepairToken || '';
+  if (fallback) {
+    if (liveToken) {
+      fallback.href = `/repair.html?token=${encodeURIComponent(liveToken)}`;
+      fallback.onclick = null;
+    } else {
+      fallback.href = '#';
+      fallback.onclick = (ev) => {
+        ev.preventDefault();
+        toast('Sign-in session expired — press Sign in again.', true, 6000);
+      };
+    }
   }
 
   const showExtra = (which) => {
@@ -1078,15 +1657,14 @@ function ensureLinkedInCaptchaModalOnBody() {
               </div>
             </div>
             <div class="li-challenge-extra-block hidden" id="li-challenge-app-block">
-              <p class="li-challenge-status">Open the LinkedIn app on your phone and tap <strong>Yes / Approve</strong> on the sign-in request. Keep this popup open — H.A.L.O. continues automatically.</p>
+              <p class="li-challenge-status">Phone → LinkedIn → <strong>Approve</strong>. Keep this open.</p>
             </div>
             <div class="li-challenge-extra-block hidden" id="li-challenge-generic-block">
-              <p class="li-challenge-status">LinkedIn is still deciding the next step. Keep this popup open; it will update when captcha, code, email, or app approve appears.</p>
+              <p class="li-challenge-status">Waiting for LinkedIn’s next step…</p>
             </div>
           </div>
           <p class="muted li-captcha-fallback">
-            If something looks wrong,
-            <a id="li-captcha-repair-fallback" href="#" target="_blank" rel="noopener">open live screenshot</a>.
+            <a id="li-captcha-repair-fallback" href="#" target="_blank" rel="noopener">Open live screen</a>
           </p>
         </div>
       </div>`;
@@ -1420,9 +1998,9 @@ function sessionStatusDot(ok) {
   return `<span class="session-status-dot${live ? ' is-live' : ''}" title="${live ? 'Session active' : 'Session inactive'}" aria-label="${live ? 'Session active' : 'Session inactive'}"></span>`;
 }
 
-function switchEl(id, checked, title) {
-  return `<label class="switch" title="${escapeAttr(title || 'Toggle')}">
-    <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} />
+function switchEl(id, checked, title, { disabled = false } = {}) {
+  return `<label class="switch${disabled ? ' is-disabled' : ''}" title="${escapeAttr(title || 'Toggle')}">
+    <input type="checkbox" id="${escapeAttr(id)}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} />
     <span class="slider"></span>
   </label>`;
 }
@@ -1436,10 +2014,8 @@ function unitSelect(id, unit) {
 }
 
 const NAV_GROUPS = [
-  { label: 'Overview', ids: ['dashboard', 'crm'] },
-  { label: '', ids: ['channels'], recentChannels: true, hideLabel: true },
-  { label: 'Account', ids: ['profile'] },
-  { label: 'Help', ids: ['faq'] },
+  { label: '', ids: ['dashboard', 'crm', 'messages'], hideLabel: true },
+  { label: '', ids: ['channels'], allChannels: true, hideLabel: true },
 ];
 
 /** Public pricing cards (design). Stripe price IDs wired later. */
@@ -1453,7 +2029,7 @@ const HALO_BILLING_PLANS = [
     badge: '',
     features: [
       '1 LinkedIn seat',
-      'Up to 250 CRM leads',
+      'Up to 250 Network leads',
       'Stage A + Stage B',
       'Sales Brain + Book a call',
       'Shared Apify enrich',
@@ -1470,7 +2046,7 @@ const HALO_BILLING_PLANS = [
     popular: true,
     features: [
       'Everything in Starter',
-      'Up to 1,000 CRM leads',
+      'Up to 1,000 Network leads',
       'Higher Stage A cycle budget',
       'Priority support (chat)',
       'Strategy notes / Brain analysis',
@@ -1486,7 +2062,7 @@ const HALO_BILLING_PLANS = [
     badge: '',
     features: [
       'Everything in Growth',
-      'Up to 3,000 CRM leads',
+      'Up to 3,000 Network leads',
       'Priority enrich capacity',
       'Faster support SLA',
       'Onboarding call with WAFFi',
@@ -1494,12 +2070,317 @@ const HALO_BILLING_PLANS = [
     ],
   },
 ];
-function setPageHeader(title, subtitle = '') {
-  titleEl.textContent = title;
-  if (subtitleEl) {
-    subtitleEl.textContent = subtitle;
-    subtitleEl.style.display = subtitle ? 'block' : 'none';
+function setPageHeader(title, _subtitle = '') {
+  // Visible page titles removed from the topbar — keep a11y + browser tab only.
+  const label = String(title || 'H.A.L.O.').trim() || 'H.A.L.O.';
+  if (titleEl) {
+    titleEl.textContent = label;
+    titleEl.title = label;
   }
+  try {
+    document.title = `${label} — H.A.L.O.`;
+  } catch {
+    /* ignore */
+  }
+  if (subtitleEl) {
+    subtitleEl.textContent = '';
+    subtitleEl.hidden = true;
+    subtitleEl.classList.add('hidden');
+  }
+}
+
+/* ── Live automation terminal (sanitized agent log) ── */
+const liveTermLineEl = document.getElementById('halo-live-term-line');
+const liveTermRootEl = document.getElementById('halo-live-term');
+let liveTermSince = 0;
+let liveTermQueue = [];
+let liveTermBusy = false;
+let liveTermLastText = '';
+let liveTermTimer = null;
+/** @type {{ setState?: (s: string) => void, destroy?: () => void } | null} */
+let liveTermPixel = null;
+let liveTermGreeted = false;
+let liveTermPhase = 'waiting';
+let liveTermLastActivityAt = 0;
+let liveTermIdleShownAt = 0;
+let liveTermIdleIdx = 0;
+
+const LIVE_WAIT_COPY = {
+  paused: [
+    'Outreach is paused — hit Activate when you are ready',
+    'Paused — no stages run until you Activate again',
+  ],
+  busy: [
+    'Working now — hang tight',
+    'Browser is busy — your cabinet is next',
+    'Progress also lands in the notifications bell',
+  ],
+  waiting: [
+    'Between cycles — Stage A / B will run on schedule',
+    'Quiet for a moment — watching for the next window',
+    'All good — next activity appears here and in the bell',
+    'Tip: Activate nudges a run sooner if outreach is on',
+  ],
+};
+
+function conversationOutboundWho() {
+  const n = String(haloMe?.displayName || '').trim();
+  return n || 'H.A.L.O.';
+}
+
+function liveTermGreetingText() {
+  const name = String(haloMe?.displayName || '').trim();
+  const hour = new Date().getHours();
+  let hello = 'Good afternoon';
+  if (hour >= 5 && hour < 12) hello = 'Good morning';
+  else if (hour >= 12 && hour < 17) hello = 'Good afternoon';
+  else if (hour >= 17 && hour < 22) hello = 'Good evening';
+  else hello = 'Good night';
+  return name ? `${hello}, ${name}.` : `${hello}.`;
+}
+
+function setLiveTermPixelState(state) {
+  try {
+    liveTermPixel?.setState?.(state);
+  } catch {
+    /* ignore */
+  }
+}
+
+function mountLiveTermPixel() {
+  const logoEl = document.getElementById('halo-live-term-logo');
+  if (!logoEl || logoEl.dataset.pixelMounted === '1') return;
+  const mount =
+    typeof window.mountHaloTermMatrix === 'function'
+      ? window.mountHaloTermMatrix
+      : typeof window.mountHaloPixelLoader === 'function'
+        ? window.mountHaloPixelLoader
+        : null;
+  if (!mount) {
+    console.warn('[halo] mountHaloTermMatrix missing — check /haloTermMatrix.js');
+    return;
+  }
+  logoEl.dataset.pixelMounted = '1';
+  // Ambient 12×12 matrix — invisible until pixels light during typing
+  // 31 = 16×1px cells + 15×1px gaps — guarantees identical pixel squares
+  liveTermPixel = mount(logoEl, { size: 31, state: 'idle', gap: 1 });
+}
+
+function enqueueLiveTermLine(text) {
+  const t = String(text || '').trim();
+  if (!t || t === liveTermLastText) return;
+  if (liveTermQueue[liveTermQueue.length - 1] === t) return;
+  liveTermQueue.push(t);
+  if (liveTermQueue.length > 40) liveTermQueue.splice(0, liveTermQueue.length - 40);
+  void drainLiveTermQueue();
+}
+
+function liveTermCharDelay(text, index) {
+  const len = String(text || '').length;
+  // Smooth + slower typewriter; slight cadence so it does not feel mechanical
+  let base = len > 90 ? 22 : len > 55 ? 28 : 36;
+  if (liveTermQueue.length > 3) base = Math.max(16, base - 10);
+  else if (liveTermQueue.length > 1) base = Math.max(20, base - 6);
+  const ch = text[index] || '';
+  if (ch === ' ') return base + 10;
+  if (ch === ',' || ch === ';' || ch === ':') return base + 40;
+  if (ch === '.' || ch === '!' || ch === '?') return base + 70;
+  return base + Math.round(Math.sin(index / 3) * 4);
+}
+
+function setLiveTermPhaseUi(phase) {
+  liveTermPhase = phase || 'waiting';
+  if (!liveTermRootEl) return;
+  liveTermRootEl.classList.toggle('is-waiting', liveTermPhase === 'waiting' || liveTermPhase === 'busy');
+  liveTermRootEl.classList.toggle('is-paused', liveTermPhase === 'paused');
+  liveTermRootEl.classList.toggle('is-busy', liveTermPhase === 'busy');
+  liveTermRootEl.dataset.phase = liveTermPhase;
+}
+
+function pickLiveWaitCopy(phase, serverIdle) {
+  const key = LIVE_WAIT_COPY[phase] ? phase : 'waiting';
+  const pool = LIVE_WAIT_COPY[key] || LIVE_WAIT_COPY.waiting;
+  if (serverIdle && liveTermIdleIdx === 0) return serverIdle;
+  const msg = pool[liveTermIdleIdx % pool.length];
+  liveTermIdleIdx += 1;
+  return msg;
+}
+
+function maybeEnqueueIdleLine(phase, serverIdle) {
+  if (liveTermBusy || liveTermQueue.length) return;
+  const now = Date.now();
+  // Keep real activity on screen briefly before rotating wait copy
+  if (liveTermLastActivityAt && now - liveTermLastActivityAt < 12_000) return;
+  if (liveTermIdleShownAt && now - liveTermIdleShownAt < 16_000) return;
+  const text = pickLiveWaitCopy(phase, serverIdle);
+  if (!text || text === liveTermLastText) return;
+  liveTermIdleShownAt = now;
+  enqueueLiveTermLine(text);
+}
+
+async function drainLiveTermQueue() {
+  if (liveTermBusy || !liveTermLineEl) return;
+  const next = liveTermQueue.shift();
+  if (!next) return;
+  liveTermBusy = true;
+  setLiveTermPixelState('working');
+  const prev = liveTermLineEl.textContent || '';
+  if (prev && prev !== next) {
+    liveTermLineEl.classList.remove('is-typing');
+    liveTermLineEl.classList.add('is-escaping');
+    await new Promise((r) => setTimeout(r, 480));
+    liveTermLineEl.classList.remove('is-escaping');
+    liveTermLineEl.style.transform = '';
+  }
+  liveTermLineEl.textContent = '';
+  liveTermLineEl.classList.add('is-typing');
+  for (let i = 0; i < next.length; i++) {
+    liveTermLineEl.textContent = next.slice(0, i + 1);
+    await new Promise((r) => setTimeout(r, liveTermCharDelay(next, i)));
+    if (liveTermQueue.length > 3 && i > 28) {
+      liveTermLineEl.textContent = next;
+      break;
+    }
+  }
+  liveTermLineEl.classList.remove('is-typing');
+  liveTermLastText = next;
+  liveTermBusy = false;
+  if (liveTermQueue.length) {
+    void drainLiveTermQueue();
+  } else {
+    // Soft pulse while waiting / busy; resting glyph when paused or quiet
+    if (liveTermPhase === 'busy') setLiveTermPixelState('working');
+    else setLiveTermPixelState('idle');
+  }
+}
+
+/** Re-paint open channel page when session flips (extension Sync / repair) — no full reload. */
+function softRefreshOpenChannelPage() {
+  try {
+    if (page === 'linkedin') {
+      const ok =
+        settings?.session?.ok === true &&
+        !settings?.session?.needsCookieRepair &&
+        settings?.cookies?.present;
+      const showingLogin = Boolean(document.getElementById('li-session-form'));
+      const showingActive = Boolean(document.querySelector('.ch-page .li-session-active'));
+      if ((ok && showingLogin) || (!ok && showingActive && !showingLogin) || (ok && !showingActive)) {
+        renderLinkedIn();
+      }
+      return;
+    }
+    if (page === 'instagram') {
+      const ok = igSessionOkFromSettings(settings);
+      const showingLogin = Boolean(document.querySelector('.ch-page .ch-auth, .ch-page .ig-auth'));
+      const showingActive = Boolean(document.querySelector('.ch-page .li-session-active'));
+      if ((ok && showingLogin) || (!ok && showingActive) || (ok && !showingActive && showingLogin)) {
+        renderInstagram();
+      }
+      return;
+    }
+    if (page === 'x' || page === 'twitter') {
+      const ok =
+        settings?.xSessionOk === true ||
+        (settings?.x?.sessionOk === true && !settings?.x?.needsCookieRepair);
+      const showingLogin = Boolean(document.getElementById('x-session-form'));
+      const showingActive = Boolean(document.querySelector('.ch-page .li-session-active'));
+      if ((ok && showingLogin) || (!ok && showingActive) || (ok && !showingActive && showingLogin)) {
+        renderX();
+      }
+      return;
+    }
+    if (page === 'telegram') {
+      const ok = settings?.tgSessionOk === true || settings?.telegram?.sessionOk === true;
+      const showingLogin = Boolean(document.querySelector('.tg-login-card'));
+      if (ok && showingLogin) renderTelegram();
+      return;
+    }
+    if (page === 'whatsapp') {
+      const ok = settings?.waSessionOk === true || settings?.whatsapp?.sessionOk === true;
+      const showingLogin = Boolean(document.querySelector('.wa-page .tg-login-card, .wa-login-card'));
+      if (ok && showingLogin) renderWhatsApp();
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Poll open Messages / Conversation lead so delivery=failed|sent badges appear without reload. */
+async function pollOpenConversationDeliveries() {
+  const lead =
+    page === 'messages'
+      ? messagesLead
+      : page === 'crm' && crmDrawerLead && crmDrawerTab === 'conversation'
+        ? crmDrawerLead
+        : null;
+  if (!lead?.id) return;
+  const msgs = parseConversationNotes(lead.notes);
+  const hasQueued = msgs.some((m) => m.side === 'out' && m.delivery === 'queued');
+  if (!hasQueued) return;
+  try {
+    const data = await api(`/api/crm/leads/${encodeURIComponent(lead.id)}`);
+    const fresh = data?.lead;
+    if (!fresh?.id) return;
+    if (String(fresh.notes || '') === String(lead.notes || '')) return;
+    refreshConversationUi({ ...lead, ...fresh });
+  } catch {
+    /* ignore */
+  }
+}
+
+async function pollLiveTerminal() {
+  try {
+    const data = await api(`/api/agent/live-log?since=${liveTermSince}&limit=20`);
+    if (!data?.ok) return;
+    const lines = Array.isArray(data.lines) ? data.lines : [];
+    const phase = data.phase || (data.idle ? 'waiting' : 'quiet');
+    setLiveTermPhaseUi(phase);
+    let manualDeliveryTouch = false;
+    if (lines.length) {
+      liveTermLastActivityAt = Date.now();
+      liveTermIdleShownAt = 0;
+      for (const row of lines) {
+        enqueueLiveTermLine(row.text);
+        if (/Manual send (OK|FAILED)/i.test(String(row.text || ''))) manualDeliveryTouch = true;
+      }
+      liveTermSince = Number(data.nextSince) || liveTermSince + lines.length;
+    } else {
+      maybeEnqueueIdleLine(phase, data.idle);
+    }
+    // If file grew from zero / agent restarted, jump to end once when far behind
+    if (Number(data.total) > liveTermSince + 50) {
+      liveTermSince = Math.max(0, Number(data.total) - 5);
+    }
+    // Live sidebar channel ! badges — no full page reload required.
+    if (data.channels && applyChannelHealthFromLive(data.channels)) {
+      renderNav();
+      softRefreshOpenChannelPage();
+    } else if (data.channels) {
+      // Health unchanged but DOM may still show stale login after Sync.
+      softRefreshOpenChannelPage();
+    }
+    if (manualDeliveryTouch) {
+      await pollOpenConversationDeliveries();
+    } else {
+      void pollOpenConversationDeliveries();
+    }
+  } catch {
+    /* ignore transient */
+  }
+}
+
+function startLiveTerminal() {
+  if (liveTermTimer || !liveTermLineEl) return;
+  mountLiveTermPixel();
+  setLiveTermPhaseUi('waiting');
+  if (!liveTermGreeted) {
+    liveTermGreeted = true;
+    enqueueLiveTermLine(liveTermGreetingText());
+  }
+  void pollLiveTerminal();
+  liveTermTimer = setInterval(() => {
+    void pollLiveTerminal();
+  }, 2500);
 }
 
 function crmMetricClass(key) {
@@ -1578,7 +2459,7 @@ function buildCrmSnapshotDonut(counts = {}) {
           <div class="dash-donut-total-label" id="dash-donut-label">leads</div>
         </div>
       </div>
-      <div class="dash-donut-legend" aria-label="CRM legend">${legend}</div>
+      <div class="dash-donut-legend" aria-label="Network legend">${legend}</div>
     </div>`;
 }
 
@@ -1684,11 +2565,11 @@ function leadScoreColor(score) {
   if (n <= 4) return '#f97316';
   if (n <= 6) return '#eab308';
   if (n <= 8) return '#84cc16';
-  return '#22c55e';
+  return '#20f888';
 }
 
 function leadScoreTooltip(breakdown) {
-  if (!breakdown || typeof breakdown !== 'object') return 'ICP fit vs Client portrait (1–10)';
+  if (!breakdown || typeof breakdown !== 'object') return 'ICP fit vs Target Audience (1–10)';
   const line = (key, label) => {
     const b = breakdown[key];
     if (!b) return '';
@@ -1743,7 +2624,7 @@ function leadScoreGaugeHtml(score, breakdown, { always = false, compact = true }
       ${pointer}
       <div class="lead-score-ends"><span>1</span><span>10</span></div>
     </div>
-    ${!compact && !has ? '<p class="muted crm-drawer-hint">Filled after enrich vs Client portrait (Inspector).</p>' : ''}
+    ${!compact && !has ? '<p class="muted crm-drawer-hint">Filled after enrich vs Target Audience (Inspector).</p>' : ''}
   </div>`;
 }
 
@@ -1815,9 +2696,9 @@ function crmKanbanCardHtml(lead) {
       `<div class="crm-prop crm-prop-body"><span class="crm-prop-label">Body</span><span class="crm-prop-val">${bodyLine}</span></div>`
     );
   }
-  return `<div class="crm-kanban-card${props.length ? '' : ' crm-kanban-card-compact'}${isCrmPinned(lead.id) ? ' is-pinned' : ''}" draggable="true" data-lead-id="${escapeAttr(lead.id)}" data-lead-status="${escapeAttr(lead.status)}" title="Drag to move · click to open">
+  return `<div class="crm-kanban-card${props.length ? '' : ' crm-kanban-card-compact'}${isCrmPinned(lead.id) ? ' is-pinned' : ''}${leadHasAnyContact(lead) ? '' : ' is-no-contact'}" draggable="true" data-lead-id="${escapeAttr(lead.id)}" data-lead-status="${escapeAttr(lead.status)}" title="Drag to move · click to open">
     <div class="crm-kanban-card-top">
-      <div class="crm-kanban-card-name">${isCrmPinned(lead.id) ? '<span class="crm-pin-mark" title="Pinned" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M16 3a1 1 0 0 1 1 1v2.17l1.55.78a1 1 0 0 1 .45 1.34l-2.2 4.4V19a1 1 0 1 1-2 0v-2.31l-2.2-4.4a1 1 0 0 1 .45-1.34L15 6.17V4a1 1 0 0 1 1-1z"/></svg></span>' : ''}${escapeHtml(lead.name || 'Untitled')}</div>
+      <div class="crm-kanban-card-name">${crmLeadNameWarnHtml(lead)}${isCrmPinned(lead.id) ? '<span class="crm-pin-mark" title="Pinned" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="currentColor" d="M16 3a1 1 0 0 1 1 1v2.17l1.55.78a1 1 0 0 1 .45 1.34l-2.2 4.4V19a1 1 0 1 1-2 0v-2.31l-2.2-4.4a1 1 0 0 1 .45-1.34L15 6.17V4a1 1 0 0 1 1-1z"/></svg></span>' : ''}${escapeHtml(lead.name || 'Untitled')}</div>
       <div class="crm-card-menu">
         <button type="button" class="crm-card-menu-btn" data-crm-menu-toggle="${escapeAttr(lead.id)}" title="Lead actions" aria-label="Lead actions" aria-expanded="false">⋯</button>
         <div class="crm-card-menu-drop hidden" data-crm-menu-drop="${escapeAttr(lead.id)}" role="menu">
@@ -1982,19 +2863,28 @@ function crmSettingsPanelHtml(panel) {
   const filterN = crmActiveFilterCount();
   const sortLabel = `${crmFieldDef(crmSort.primary.field).label} (${crmSort.primary.dir === 'desc' ? '↓' : '↑'})`;
   const propsOn = CRM_CARD_PROP_DEFS.filter((p) => crmCardProps[p.id]).length;
+  const icoProps =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
+  const icoSort =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M5.5 8.5 8 6l2.5 2.5M16 19V5M13.5 15.5 16 18l2.5-2.5"/></svg>';
+  const icoFilter =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16l-5.5 7.2V19l-5 1.5v-7.3L4 6z"/></svg>';
   return `<div class="crm-settings-head crm-settings-head-root"><span>View settings</span></div>
     <div class="crm-settings-nav">
       <button type="button" class="crm-settings-nav-item" data-crm-settings-panel="properties">
+        <span class="crm-settings-nav-ico" aria-hidden="true">${icoProps}</span>
         <span class="crm-settings-nav-title">Properties</span>
         <span class="crm-settings-nav-meta muted">${propsOn} on card</span>
         <span class="crm-settings-chevron" aria-hidden="true">›</span>
       </button>
       <button type="button" class="crm-settings-nav-item" data-crm-settings-panel="sort">
+        <span class="crm-settings-nav-ico" aria-hidden="true">${icoSort}</span>
         <span class="crm-settings-nav-title">Sort</span>
         <span class="crm-settings-nav-meta muted">${escapeHtml(sortLabel)}</span>
         <span class="crm-settings-chevron" aria-hidden="true">›</span>
       </button>
       <button type="button" class="crm-settings-nav-item" data-crm-settings-panel="filter">
+        <span class="crm-settings-nav-ico" aria-hidden="true">${icoFilter}</span>
         <span class="crm-settings-nav-title">Filter</span>
         <span class="crm-settings-nav-meta muted">${filterN ? `${filterN} active` : 'None'}</span>
         <span class="crm-settings-chevron" aria-hidden="true">›</span>
@@ -2008,7 +2898,7 @@ function crmCardPropsMenuHtml() {
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.77 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.89 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.1.54 0 .68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5z"/></svg>
       ${crmSettingsBadgeHtml()}
     </button>
-    <div class="crm-props-dropdown hidden" id="crm-props-dropdown" role="dialog" aria-label="CRM view settings">
+    <div class="crm-props-dropdown hidden" id="crm-props-dropdown" role="dialog" aria-label="Network view settings">
       <div id="crm-settings-panel">${crmSettingsPanelHtml(crmSettingsPanel)}</div>
     </div>
   </div>`;
@@ -2020,6 +2910,7 @@ function paintCrmSettingsPanel(panel = crmSettingsPanel) {
   if (!el) return;
   el.innerHTML = crmSettingsPanelHtml(panel);
   bindCrmSettingsPanel();
+  polishUiSelects(el);
 }
 
 function bindCrmSettingsPanel() {
@@ -2088,6 +2979,7 @@ function bindCrmSettingsPanel() {
       oldVal?.remove();
       if (parent) parent.insertAdjacentHTML('beforeend', crmFilterValueInput(rule, idx));
       bindFilterRule(idx);
+      if (parent) polishUiSelects(parent);
     };
 
     const bindFilterRule = (idx) => {
@@ -2098,7 +2990,10 @@ function bindCrmSettingsPanel() {
         crmFilters[idx].op = ops[0]?.id || 'contains';
         crmFilters[idx].value = '';
         const opSel = document.querySelector(`[data-crm-filter-op="${idx}"]`);
-        if (opSel) opSel.innerHTML = crmFilterOpOptions(crmFilters[idx].field, crmFilters[idx].op);
+        if (opSel) {
+          opSel.innerHTML = crmFilterOpOptions(crmFilters[idx].field, crmFilters[idx].op);
+          polishUiSelects(opSel.closest('.halo-select')?.parentElement || opSel.parentElement);
+        }
         rebuildRuleValue(idx);
         persistFilters();
       });
@@ -2208,7 +3103,7 @@ function crmTableRowsHtml(leads) {
         <td class="crm-check-col" onclick="event.stopPropagation()">
           <input type="checkbox" class="crm-row-check" data-lead-id="${escapeAttr(lead.id)}"${crmSelectedIds.has(lead.id) ? ' checked' : ''} aria-label="Select lead" />
         </td>
-        <td><strong>${escapeHtml(lead.name || 'Untitled')}</strong></td>
+        <td><strong class="crm-table-name">${crmLeadNameWarnHtml(lead)}${escapeHtml(lead.name || 'Untitled')}</strong></td>
         <td class="crm-link-cell">${lead.url ? `<a href="${escapeAttr(lead.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(crmTextPreview(crmLinkLabel(lead.url), 48))}</a>` : '—'}</td>
         <td>${crmStatusBadge(lead.status)}</td>
         <td><span class="crm-ice-preview">${escapeHtml(crmTextPreview(lead.msg, 120) || '—')}</span></td>
@@ -2240,10 +3135,26 @@ function crmTableHtml() {
 }
 
 const CRM_DRAWER_TABS = [
-  { id: 'identity', label: 'Identity' },
-  { id: 'contact', label: 'Contact' },
-  { id: 'fit', label: 'Fit' },
-  { id: 'conversation', label: 'Conversation' },
+  {
+    id: 'identity',
+    label: 'General',
+    icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c1.6-3 3.9-4.5 6.5-4.5S16.9 16 18.5 19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 10.5h8M8 14h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 5.5h11A1.5 1.5 0 0 1 19 7v10.5a1.5 1.5 0 0 1-1.5 1.5H11l-3.2 2.2a.6.6 0 0 1-.95-.5V19H6.5A1.5 1.5 0 0 1 5 17.5V7A1.5 1.5 0 0 1 6.5 5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  },
+  {
+    id: 'fit',
+    label: 'Fit',
+    icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M4.5 14.5 12 7l7.5 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  },
+  {
+    id: 'conversation',
+    label: 'Conversation',
+    icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.5h14A1.5 1.5 0 0 1 20.5 8v7A1.5 1.5 0 0 1 19 16.5h-6.2L9.2 19.3a.55.55 0 0 1-.9-.45V16.5H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  },
 ];
 
 function crmDrawerMetric(label, value, extraStyle = '') {
@@ -2253,10 +3164,22 @@ function crmDrawerMetric(label, value, extraStyle = '') {
 }
 
 function linkKindFromUrl(url) {
+  let raw = String(url || '').trim();
+  if (!raw) return 'website';
+  // Bare hostnames ("linkedin.com/in/…") must parse as URLs or they fall through to website.
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(raw)) {
+    raw = `https://${raw}`;
+  }
   let host = '';
   try {
-    host = new URL(String(url || '').trim()).hostname.replace(/^www\./i, '').toLowerCase();
+    host = new URL(raw).hostname.replace(/^www\./i, '').toLowerCase();
   } catch {
+    const lower = String(url || '').toLowerCase();
+    if (lower.includes('linkedin.com')) return 'linkedin';
+    if (lower.includes('instagram.com')) return 'instagram';
+    if (lower.includes('x.com') || lower.includes('twitter.com')) return 'x';
+    if (lower.includes('t.me') || lower.includes('telegram.me')) return 'telegram';
+    if (lower.includes('wa.me') || lower.includes('whatsapp')) return 'whatsapp';
     return 'website';
   }
   if (host === 't.me' || host === 'telegram.me') return 'telegram';
@@ -2311,6 +3234,9 @@ const CHANNEL_MSG_ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor"/></svg>',
   email:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5L4 8V6l8 5 8-5v2z"/></svg>',
+  outlook: ICONS.outlook,
+  gmail:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5L4 8V6l8 5 8-5v2z"/></svg>',
   telegram:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
   whatsapp:
@@ -2322,6 +3248,8 @@ const CHANNEL_MSG_LABELS = {
   x: 'X',
   instagram: 'Instagram',
   email: 'Email',
+  outlook: 'Outlook',
+  gmail: 'Gmail',
   telegram: 'Telegram',
   whatsapp: 'WhatsApp',
 };
@@ -2337,40 +3265,11 @@ function inferNoteChannel(body) {
   if (/\bIG (?:message|DM|ice)\b/i.test(raw) || /\binstagram\b/i.test(raw.slice(0, 120))) return 'instagram';
   if (/\btelegram\b/i.test(raw.slice(0, 160))) return 'telegram';
   if (/\bwhatsapp\b|\bwa\b/i.test(raw.slice(0, 160))) return 'whatsapp';
-  if (/\bemail\b|\bgmail\b/i.test(raw.slice(0, 120))) return 'email';
+  if (/\boutlook\b/i.test(raw.slice(0, 120))) return 'outlook';
+  if (/\bgmail\b/i.test(raw.slice(0, 120))) return 'gmail';
+  if (/\bemail\b/i.test(raw.slice(0, 120))) return 'email';
   // Historical HALO notes were LinkedIn DMs
   return 'linkedin';
-}
-
-function parseConversationNotes(notes) {
-  const raw = String(notes || '').replace(/\r\n/g, '\n').trim();
-  if (!raw) return [];
-  const chunks = raw.split(/\n(?=\[\d{4}-\d{2}-\d{2}T[^\]]+\])/);
-  const messages = [];
-  for (const chunk of chunks) {
-    const header = chunk.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
-    if (!header) continue;
-    const at = header[1];
-    const body = header[2];
-    const channel = inferNoteChannel(body);
-    const hits = [];
-    const re = /inbound full:|outbound full:|full message:/gi;
-    let match;
-    while ((match = re.exec(body))) hits.push({ kind: match[0].toLowerCase(), index: match.index, len: match[0].length });
-    for (let i = 0; i < hits.length; i++) {
-      const start = hits[i].index + hits[i].len;
-      const end = i + 1 < hits.length ? hits[i + 1].index : body.length;
-      const text = body.slice(start, end).replace(/\s*\|\s*$/, '').trim();
-      if (!text) continue;
-      messages.push({
-        side: hits[i].kind.startsWith('inbound') ? 'in' : 'out',
-        at,
-        text,
-        channel,
-      });
-    }
-  }
-  return messages;
 }
 
 function chatTimeLabel(iso) {
@@ -2387,35 +3286,795 @@ function chatTimeLabel(iso) {
   }).format(d);
 }
 
-function conversationChatHtml(lead) {
+/** Messages list: today → HH:mm; older → DD/MM/YYYY. */
+function messagesListTimeLabel(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startMsg = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  if (startMsg === startToday) {
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mo}/${d.getFullYear()}`;
+}
+
+/** Keep CRM + Messages in-memory copies of the same lead in sync. */
+function syncLeadNotesEverywhere(lead) {
+  if (!lead?.id) return;
+  const id = lead.id;
+  const idx = crmLeads.findIndex((l) => l.id === id);
+  if (idx >= 0) crmLeads[idx] = { ...crmLeads[idx], ...lead };
+  if (crmKanban && typeof crmKanban === 'object') {
+    for (const st of CRM_STATUSES) {
+      const list = crmKanban[st] || [];
+      const i = list.findIndex((l) => l.id === id);
+      if (i >= 0) list[i] = { ...list[i], ...lead };
+    }
+  }
+  const mi = messagesLeads.findIndex((l) => l.id === id);
+  if (mi >= 0) messagesLeads[mi] = { ...messagesLeads[mi], ...lead };
+  if (messagesLead?.id === id) messagesLead = { ...messagesLead, ...lead };
+  if (crmDrawerLead?.id === id) crmDrawerLead = { ...crmDrawerLead, ...lead };
+}
+
+function conversationChannelHint(lead) {
+  const ch = String(lead?.contactChannel || '').trim().toLowerCase();
+  if (CHANNEL_MSG_LABELS[ch]) return CHANNEL_MSG_LABELS[ch];
+  const fromUrl = (() => {
+    try {
+      const u = String(lead?.url || '');
+      if (/linkedin\.com\/in\//i.test(u)) return 'LinkedIn';
+      if (/(?:x\.com|twitter\.com)\//i.test(u)) return 'X';
+      if (/instagram\.com\//i.test(u)) return 'Instagram';
+      if (/^mailto:/i.test(u) || lead?.email) return 'Email';
+    } catch {
+      /* ignore */
+    }
+    return '';
+  })();
+  return fromUrl || 'channel';
+}
+
+const CRM_LEAD_NO_CONTACT_ICON =
+  '<svg class="crm-lead-warn-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="crm-lead-warn-tri" fill="#f59e0b" d="M12 2.6 1.6 20.8c-.35.6.1 1.35.8 1.35h19.2c.7 0 1.15-.75.8-1.35L12 2.6z"/><path class="crm-lead-warn-bang" fill="#111827" d="M11.15 9.1h1.7v5.6h-1.7zm0 7h1.7V18h-1.7z"/></svg>';
+
+const HALO_MSG_FAIL_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+
+/** HALO automation badge (outgoing bubbles) — robot head with antenna. */
+const HALO_MSG_BOT_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v3"/><rect x="5" y="6" width="14" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.2" y="10.2" width="2.4" height="4.2" rx="0.4" fill="currentColor"/><rect x="13.4" y="10.2" width="2.4" height="4.2" rx="0.4" fill="currentColor"/></svg>';
+
+function parseConversationNotes(notes) {
+  const raw = String(notes || '').replace(/\r\n/g, '\n').trim();
+  if (!raw) return [];
+  const chunks = raw.split(/\n(?=\[\d{4}-\d{2}-\d{2}T[^\]]+\])/);
+  const messages = [];
+  const byQueue = new Map();
+  for (const chunk of chunks) {
+    const header = chunk.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+    if (!header) continue;
+    const at = header[1];
+    const body = header[2];
+    const channel = inferNoteChannel(body);
+    const deliveryMatch = body.match(/\bdelivery=(queued|sent|failed)\b/i);
+    const delivery = deliveryMatch ? deliveryMatch[1].toLowerCase() : '';
+    const queueMatch = body.match(/\bqueueId=([a-zA-Z0-9_-]+)\b/);
+    const queueId = queueMatch ? queueMatch[1] : '';
+    const reasonMatch = body.match(/\breason=([^|\n]+)/i);
+    const failReason = reasonMatch ? reasonMatch[1].trim() : '';
+    const modeMatch = body.match(/\bmode=([a-z0-9_]+)\b/i);
+    const mode = modeMatch ? modeMatch[1].toLowerCase() : '';
+    const hits = [];
+    const re = /inbound full:|outbound full:|full message:/gi;
+    let match;
+    while ((match = re.exec(body))) hits.push({ kind: match[0].toLowerCase(), index: match.index, len: match[0].length });
+    if (!hits.length && delivery === 'failed' && queueId && byQueue.has(queueId)) {
+      const prev = byQueue.get(queueId);
+      prev.delivery = 'failed';
+      prev.failed = true;
+      if (failReason) prev.failReason = failReason;
+      continue;
+    }
+    for (let i = 0; i < hits.length; i++) {
+      const start = hits[i].index + hits[i].len;
+      const end = i + 1 < hits.length ? hits[i + 1].index : body.length;
+      const text = body.slice(start, end).replace(/\s*\|\s*$/, '').trim();
+      if (!text) continue;
+      const side = hits[i].kind.startsWith('inbound') ? 'in' : 'out';
+      // Manual Conversation compose → mode=manual; Stage A/B / ice / reply → automation.
+      const automated = side === 'out' && mode !== 'manual';
+      const msg = {
+        side,
+        at,
+        text,
+        channel,
+        delivery: delivery || (side === 'out' ? 'sent' : ''),
+        failed: delivery === 'failed',
+        failReason: delivery === 'failed' ? failReason : '',
+        queueId,
+        mode,
+        automated,
+      };
+      if (queueId && side === 'out') {
+        const prev = byQueue.get(queueId);
+        if (prev) {
+          // Prefer richer later note (sent/failed with same text); drop duplicate bubble.
+          prev.delivery = msg.delivery || prev.delivery;
+          prev.failed = msg.failed || prev.failed;
+          prev.failReason = msg.failReason || prev.failReason;
+          prev.at = msg.at || prev.at;
+          prev.automated = msg.automated;
+          prev.mode = msg.mode || prev.mode;
+          if (msg.text && msg.text.length >= String(prev.text || '').length) prev.text = msg.text;
+          continue;
+        }
+        byQueue.set(queueId, msg);
+      }
+      messages.push(msg);
+    }
+  }
+  return messages;
+}
+
+/** Brand mark for Messages / Conversation channel picker (logos, not text). */
+function channelBrandIcon(ch) {
+  const id = String(ch || '').toLowerCase();
+  if (id === 'gmail') return ICONS.gmail || ICONS.google || CHANNEL_MSG_ICONS.email || '';
+  if (id === 'outlook') return ICONS.outlook || CHANNEL_MSG_ICONS.outlook || '';
+  if (id === 'email') return ICONS.email || CHANNEL_MSG_ICONS.email || '';
+  if (ICONS[id]) return ICONS[id];
+  return CHANNEL_MSG_ICONS[id] || '';
+}
+
+function conversationChannelPickerHtml(availableChannels, headChannel, channelSelectId) {
+  const channels = (availableChannels.length ? availableChannels : [headChannel]).filter((c) =>
+    CHANNEL_MSG_ICONS[c]
+  );
+  const current = channels.includes(headChannel) ? headChannel : channels[0] || headChannel;
+  const hasAlts = channels.length > 1;
+  const labelOf = (ch) => CHANNEL_MSG_LABELS[ch] || ch;
+  const options = channels
+    .map(
+      (ch) => `<button type="button" class="halo-chat-channel-option${ch === current ? ' is-active' : ''}" role="option" data-value="${escapeAttr(ch)}" title="${escapeAttr(labelOf(ch))}" aria-label="${escapeAttr(labelOf(ch))}" aria-selected="${ch === current ? 'true' : 'false'}">
+      <span class="halo-chat-channel-option-ico" aria-hidden="true">${channelBrandIcon(ch)}</span>
+    </button>`
+    )
+    .join('');
+  return `<div class="halo-chat-channel-picker${hasAlts ? ' has-alts' : ''}" data-halo-channel-picker>
+    <input type="hidden" id="${escapeAttr(channelSelectId)}" class="halo-chat-channel-select" value="${escapeAttr(current)}" />
+    <button type="button" class="halo-chat-head-channel" data-channel-trigger title="${escapeAttr(labelOf(current))}" aria-label="${escapeAttr(labelOf(current))}" aria-haspopup="${hasAlts ? 'listbox' : 'false'}" aria-expanded="false">
+      <span class="halo-chat-channel-current-ico" aria-hidden="true">${channelBrandIcon(current)}</span>
+    </button>
+    ${
+      hasAlts
+        ? `<button type="button" class="halo-chat-channel-caret" data-channel-caret title="Other channels" aria-label="Other channels" aria-haspopup="listbox" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="halo-chat-channel-menu" hidden role="listbox">${options}</div>`
+        : ''
+    }
+  </div>`;
+}
+
+function bindChatChannelPickers(scope = document) {
+  const root = scope || document;
+  root.querySelectorAll('[data-halo-channel-picker]').forEach((picker) => {
+    if (picker.dataset.bound === '1') return;
+    picker.dataset.bound = '1';
+    const hidden = picker.querySelector('.halo-chat-channel-select');
+    const trigger = picker.querySelector('[data-channel-trigger]');
+    const caret = picker.querySelector('[data-channel-caret]');
+    const menu = picker.querySelector('.halo-chat-channel-menu');
+    const ico = picker.querySelector('.halo-chat-channel-current-ico');
+    const hasAlts = picker.classList.contains('has-alts') && menu;
+
+    const setOpen = (open) => {
+      if (!hasAlts) return;
+      picker.classList.toggle('is-open', !!open);
+      if (menu) menu.hidden = !open;
+      trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      caret?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    const setChannel = (value) => {
+      const ch = String(value || '').trim();
+      if (!ch || !hidden) return;
+      hidden.value = ch;
+      if (ico) ico.innerHTML = channelBrandIcon(ch);
+      const label = CHANNEL_MSG_LABELS[ch] || ch;
+      if (trigger) {
+        trigger.title = label;
+        trigger.setAttribute('aria-label', label);
+      }
+      menu?.querySelectorAll('.halo-chat-channel-option').forEach((opt) => {
+        const on = opt.dataset.value === ch;
+        opt.classList.toggle('is-active', on);
+        opt.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    const toggle = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!hasAlts) return;
+      const willOpen = !picker.classList.contains('is-open');
+      // Close other menus first; never leave this picker stuck open.
+      closeAllSearchMenus(willOpen ? picker : null);
+      setOpen(willOpen);
+    };
+
+    trigger?.addEventListener('click', (e) => {
+      if (hasAlts) toggle(e);
+    });
+    caret?.addEventListener('click', toggle);
+    menu?.querySelectorAll('.halo-chat-channel-option').forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setChannel(opt.dataset.value || '');
+        setOpen(false);
+      });
+    });
+  });
+
+  if (!document._haloChannelPickerOutsideBound) {
+    document._haloChannelPickerOutsideBound = true;
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (e.target.closest('[data-halo-channel-picker]')) return;
+        document.querySelectorAll('.halo-chat-channel-picker.is-open').forEach((picker) => {
+          picker.classList.remove('is-open');
+          const menu = picker.querySelector('.halo-chat-channel-menu');
+          if (menu) menu.hidden = true;
+          picker.querySelector('[data-channel-trigger]')?.setAttribute('aria-expanded', 'false');
+          picker.querySelector('[data-channel-caret]')?.setAttribute('aria-expanded', 'false');
+        });
+      },
+      true
+    );
+  }
+}
+
+function conversationChatHtml(lead, opts = {}) {
   const messages = parseConversationNotes(lead?.notes);
   const name = String(lead?.name || 'Lead').trim() || 'Lead';
-  if (!messages.length) {
-    return `<div class="halo-chat halo-chat-empty">
-      <strong>${escapeHtml(name)}</strong>
-      <p>No messages yet. The ice-breaker appears here after it is sent.</p>
-    </div>`;
-  }
-  const bubbles = messages
-    .map((msg) => {
-      const who = msg.side === 'in' ? name : 'H.A.L.O.';
-      const when = chatTimeLabel(msg.at);
-      const ch = CHANNEL_MSG_ICONS[msg.channel] ? msg.channel : 'linkedin';
-      const chLabel = CHANNEL_MSG_LABELS[ch] || ch;
-      const chIcon = CHANNEL_MSG_ICONS[ch] || CHANNEL_MSG_ICONS.linkedin;
-      const whenHtml = when
-        ? `<span class="halo-msg-when"><span class="halo-msg-channel" title="${escapeAttr(chLabel)}" aria-label="${escapeAttr(chLabel)}">${chIcon}</span><time datetime="${escapeAttr(msg.at || '')}">${escapeHtml(when)}</time></span>`
-        : '';
-      return `<div class="halo-msg halo-msg-${msg.side}">
-        <div class="halo-msg-meta"><span class="halo-msg-who">${escapeHtml(who)}</span>${whenHtml}</div>
-        <div class="halo-msg-bubble">${escapeHtml(msg.text)}</div>
+  const channelLabel = conversationChannelHint(lead);
+  const headline = String(lead?.headline || '').trim();
+  const messagesMode = !!opts.messagesMode;
+  const availableChannels = (() => {
+    const list = leadContactChannelsOnCard(lead).filter((c) => CHANNEL_MSG_ICONS[c]);
+    if (list.length) return list;
+    // Thread already exists — allow compose on the channel used in notes.
+    for (const m of messages) {
+      let id = String(m.channel || '')
+        .trim()
+        .toLowerCase();
+      if (id === 'gmail' || id === 'outlook') id = 'email';
+      if (id === 'twitter') id = 'x';
+      if (CHANNEL_MSG_ICONS[id] && !list.includes(id)) list.push(id);
+    }
+    return list;
+  })();
+  const headChannel = (() => {
+    const raw = String(lead?.contactChannel || '').trim().toLowerCase();
+    const ch = raw === 'gmail' || raw === 'outlook' ? 'email' : raw === 'twitter' ? 'x' : raw;
+    if (CHANNEL_MSG_ICONS[ch] && availableChannels.includes(ch)) return ch;
+    if (availableChannels.length) return availableChannels[0];
+    const fromMsg = messages.find((m) => CHANNEL_MSG_ICONS[m.channel])?.channel;
+    if (fromMsg) return fromMsg === 'gmail' || fromMsg === 'outlook' ? 'email' : fromMsg;
+    const label = channelLabel.toLowerCase();
+    if (CHANNEL_MSG_ICONS[label]) return label;
+    return availableChannels[0] || 'linkedin';
+  })();
+  const composeId = opts.composeId || 'halo-chat-compose';
+  const inputId = opts.inputId || 'halo-chat-input';
+  const sendId = opts.sendId || 'halo-chat-send';
+  const channelSelectId = opts.channelSelectId || 'halo-chat-channel';
+  const bubbles = messages.length
+    ? messages
+        .map((msg) => {
+          const who = msg.side === 'in' ? name : conversationOutboundWho();
+          const when = chatTimeLabel(msg.at);
+          const failed = msg.side === 'out' && (msg.failed || msg.delivery === 'failed');
+          const failTitle = failed
+            ? escapeAttr(msg.failReason || 'Message was not delivered')
+            : '';
+          const failHtml = failed
+            ? `<span class="halo-msg-fail" title="${failTitle}" aria-label="Not delivered">${HALO_MSG_FAIL_ICON}</span>`
+            : '';
+          const botHtml =
+            msg.side === 'out' && msg.automated
+              ? `<span class="halo-msg-bot" title="Sent by HALO automation" aria-label="Sent by HALO automation">${HALO_MSG_BOT_ICON}</span>`
+              : '';
+          const avatar = `<span class="halo-msg-avatar" title="${escapeAttr(who)}" aria-label="${escapeAttr(who)}">${escapeHtml(messagesInitial(who))}</span>`;
+          const foot = `<div class="halo-msg-foot">${botHtml}${
+            when ? `<time datetime="${escapeAttr(msg.at || '')}">${escapeHtml(when)}</time>` : ''
+          }</div>`;
+          return `<div class="halo-msg halo-msg-${msg.side}${failed ? ' is-failed' : ''}">
+        <div class="halo-msg-main">
+          ${avatar}
+          <div class="halo-msg-stack">
+            <div class="halo-msg-row">${failHtml}<div class="halo-msg-bubble">${escapeHtml(msg.text)}</div></div>
+            ${foot}
+          </div>
+        </div>
       </div>`;
-    })
-    .join('');
-  return `<div class="halo-chat">
-    <div class="halo-chat-head">${escapeHtml(name)}<span>Conversation</span></div>
+        })
+        .join('')
+    : `<div class="halo-chat-empty-inline"><p>${
+        availableChannels.length
+          ? 'No messages yet. Pick a channel and write below.'
+          : 'No contact channels on this lead — add one on the Contact tab first.'
+      }</p></div>`;
+  const nameHtml = messagesMode
+    ? `<button type="button" class="halo-chat-head-name halo-chat-head-name-btn" data-open-lead-card="${escapeAttr(lead?.id || '')}" title="Open lead card">${escapeHtml(name)}</button>`
+    : `<div class="halo-chat-head-name">${escapeHtml(name)}</div>`;
+  const subHtml = messagesMode
+    ? headline
+      ? `<span class="halo-chat-head-sub">${escapeHtml(headline)}</span>`
+      : ''
+    : `<span class="halo-chat-head-sub">Manual send · any card channel</span>`;
+  const headTextClass = messagesMode && !headline ? ' is-name-only' : '';
+  const channelControl = availableChannels.length
+    ? conversationChannelPickerHtml(availableChannels, headChannel, channelSelectId)
+    : `<span class="halo-chat-head-channel is-disabled" title="No channel on card" aria-label="No channel">${channelBrandIcon('linkedin')}</span>`;
+  return `<div class="halo-chat" data-lead-id="${escapeAttr(lead?.id || '')}">
+    <div class="halo-chat-head">
+      <div class="halo-chat-head-text${headTextClass}">
+        ${nameHtml}
+        ${subHtml}
+      </div>
+      ${channelControl}
+    </div>
     <div class="halo-chat-thread">${bubbles}</div>
+    <form class="halo-chat-compose" id="${escapeAttr(composeId)}" autocomplete="off">
+      <textarea id="${escapeAttr(inputId)}" class="halo-chat-input" rows="1" maxlength="4000" placeholder="${availableChannels.length ? 'Message…' : 'Add a contact channel first…'}" aria-label="Message" ${availableChannels.length ? '' : 'disabled'}></textarea>
+      <button type="submit" class="halo-chat-send" id="${escapeAttr(sendId)}" title="Send" aria-label="Send" ${availableChannels.length ? '' : 'disabled'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4l-.1 6.8L15 12 3.3 13.8l.1 6.8z"/></svg>
+      </button>
+    </form>
   </div>`;
+}
+
+
+/** Equal contact fields on the lead card (visual). Backend still uses link/extra_links/email/messenger. */
+const LEAD_LINK_GROUPS = [
+  {
+    id: 'social',
+    label: 'Social',
+    channels: [
+      { id: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/…', inputType: 'url' },
+      { id: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/…', inputType: 'url' },
+      { id: 'x', label: 'X', placeholder: 'https://x.com/…', inputType: 'url' },
+    ],
+  },
+  {
+    id: 'messengers',
+    label: 'Messengers',
+    channels: [
+      { id: 'telegram', label: 'Telegram', placeholder: 'https://t.me/… or @handle', inputType: 'text' },
+      { id: 'whatsapp', label: 'WhatsApp', placeholder: 'https://wa.me/… or phone', inputType: 'text' },
+    ],
+  },
+  {
+    id: 'email',
+    label: 'Email',
+    channels: [
+      { id: 'gmail', label: 'Gmail', placeholder: 'name@gmail.com', inputType: 'email' },
+      { id: 'outlook', label: 'Outlook', placeholder: 'name@outlook.com', inputType: 'email' },
+    ],
+  },
+  {
+    id: 'website',
+    label: 'Website',
+    channels: [
+      { id: 'website', label: 'Website', placeholder: 'https://…', inputType: 'url', multi: true },
+    ],
+  },
+];
+
+function leadLinkChannelDef(channelId) {
+  for (const g of LEAD_LINK_GROUPS) {
+    for (const c of g.channels) {
+      if (c.id === channelId) return { ...c, group: g.id, groupLabel: g.label };
+    }
+  }
+  return {
+    id: 'website',
+    label: 'Website',
+    placeholder: 'https://…',
+    inputType: 'url',
+    multi: true,
+    group: 'website',
+    groupLabel: 'Website',
+  };
+}
+
+function leadLinkChannelIcon(channelId, value) {
+  if (channelId === 'outlook') return ICONS.outlook || ICONS.email;
+  if (channelId === 'gmail') return ICONS.gmail || ICONS.email;
+  if (channelId === 'email') return ICONS.email || linkKindIcon(value || 'mailto:x@y.z');
+  if (ICONS[channelId]) return ICONS[channelId];
+  return linkKindIcon(value || (channelId === 'website' ? 'https://example.com' : ''));
+}
+
+function classifyLeadLinkChannel(raw) {
+  const v = String(raw || '').trim();
+  if (!v) return 'website';
+  if (/^mailto:/i.test(v) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    const em = v.replace(/^mailto:/i, '');
+    if (/@(outlook|hotmail|live)\./i.test(em)) return 'outlook';
+    return 'gmail';
+  }
+  const kind = linkKindFromUrl(/^https?:\/\//i.test(v) || /^[a-z0-9.-]+\.[a-z]{2,}/i.test(v) ? v : '');
+  if (kind === 'linkedin' || kind === 'x' || kind === 'instagram' || kind === 'telegram' || kind === 'whatsapp') {
+    return kind;
+  }
+  if (v.startsWith('@') || /^t\.me\//i.test(v)) return 'telegram';
+  if (/^\+?\d[\d\s()-]{6,}$/.test(v)) return 'whatsapp';
+  return kind === 'website' ? 'website' : kind || 'website';
+}
+
+/** Flatten lead.url + extraLinks + email + messenger into equal visual rows. */
+function leadContactRowsFromLead(lead) {
+  const rows = [];
+  const seen = new Set();
+  const push = (channel, value) => {
+    const v = String(value || '').trim();
+    if (!v) return;
+    const key = `${channel}|${v.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    rows.push({ channel, value: v });
+  };
+
+  const url = String(lead?.url || '').trim();
+  if (url) {
+    if (/^mailto:/i.test(url)) push(classifyLeadLinkChannel(url), url.replace(/^mailto:/i, ''));
+    else push(classifyLeadLinkChannel(url), url);
+  }
+  for (const item of lead?.extraLinks || []) {
+    const u = String(item?.url || '').trim();
+    if (!u) continue;
+    const kind = String(item?.kind || '').trim() || classifyLeadLinkChannel(u);
+    if (kind === 'linkedin' || kind === 'x' || kind === 'instagram' || kind === 'telegram' || kind === 'whatsapp') {
+      push(kind, u);
+    } else {
+      push('website', u);
+    }
+  }
+  const email = String(lead?.email || '').trim();
+  if (email) push(classifyLeadLinkChannel(email), email);
+
+  const msgVal = String(lead?.messengerValue || '').trim();
+  if (msgVal) {
+    const app = String(lead?.messengerApp || '').toLowerCase();
+    let ch = 'telegram';
+    if (app === 'whatsapp' || app === 'telegram') ch = app;
+    else {
+      const k = classifyLeadLinkChannel(msgVal);
+      ch = k === 'whatsapp' ? 'whatsapp' : 'telegram';
+    }
+    push(ch, msgVal);
+  }
+  return rows;
+}
+
+/** Normalize Contact-tab channel id → outbound automation id. */
+function normalizeAutomationChannelId(raw) {
+  const id = String(raw || '')
+    .trim()
+    .toLowerCase();
+  if (!id) return '';
+  if (id === 'gmail' || id === 'outlook') return 'email';
+  if (id === 'phone') return 'whatsapp';
+  return id;
+}
+
+/**
+ * Channel HALO uses for automation on this card:
+ * sticky contact_channel, else the only present contact channel.
+ */
+function resolveLeadAutomationChannel(lead = {}, rows = null) {
+  const sticky = normalizeAutomationChannelId(lead?.contactChannel || lead?.contact_channel || '');
+  if (sticky) return sticky;
+  const present = new Set();
+  const list = Array.isArray(rows) ? rows : leadContactRowsFromLead(lead);
+  for (const r of list) {
+    const id = normalizeAutomationChannelId(r.channel || r);
+    if (id && ['linkedin', 'x', 'instagram', 'email', 'telegram', 'whatsapp'].includes(id)) {
+      present.add(id);
+    }
+  }
+  if (present.size === 1) return [...present][0];
+  return '';
+}
+
+function crmLinkFieldHtml(channelId, value = '', opts = {}) {
+  const def = leadLinkChannelDef(channelId);
+  const v = String(value || '');
+  const autoCh = normalizeAutomationChannelId(opts.automationChannel);
+  const fieldCh = normalizeAutomationChannelId(def.id);
+  const isAuto = Boolean(autoCh && fieldCh && autoCh === fieldCh);
+  const autoLabel = CHANNEL_MSG_LABELS[autoCh] || def.label || 'this channel';
+  const botBadge = isAuto
+    ? `<span class="crm-link-auto-badge" title="HALO writes on ${escapeAttr(autoLabel)}">${HALO_MSG_BOT_ICON}<span>HALO uses this channel</span></span>`
+    : '';
+  return `<div class="crm-link-field${isAuto ? ' is-automation' : ''}" data-channel="${escapeAttr(def.id)}" data-group="${escapeAttr(def.group)}">
+    <span class="crm-link-field-ico" title="${escapeAttr(def.label)}" aria-label="${escapeAttr(def.label)}">${leadLinkChannelIcon(def.id, v)}</span>
+    <input type="${escapeAttr(def.inputType || 'text')}" class="crm-link-field-input" data-channel="${escapeAttr(def.id)}" value="${escapeAttr(v)}" placeholder="${escapeAttr(def.placeholder || '')}" autocomplete="off" aria-label="${escapeAttr(def.label)}" />
+    <button type="button" class="crm-link-field-remove" title="Remove ${escapeAttr(def.label)}" aria-label="Remove ${escapeAttr(def.label)}">×</button>
+    ${botBadge}
+  </div>`;
+}
+
+function crmLinksSectionHtml(lead) {
+  const rows = leadContactRowsFromLead(lead);
+  const autoCh = resolveLeadAutomationChannel(lead, rows);
+  const byGroup = { social: [], messengers: [], email: [], website: [] };
+  for (const row of rows) {
+    const def = leadLinkChannelDef(row.channel);
+    const g = def.group in byGroup ? def.group : 'website';
+    byGroup[g].push(row);
+  }
+  const groupsHtml = LEAD_LINK_GROUPS.map((g) => {
+    const list = byGroup[g.id] || [];
+    const body = list.length
+      ? list.map((r) => crmLinkFieldHtml(r.channel, r.value, { automationChannel: autoCh })).join('')
+      : '';
+    return `<div class="crm-link-group${list.length ? '' : ' is-empty'}" data-link-group="${escapeAttr(g.id)}">
+      <div class="crm-link-group-title">${escapeHtml(g.label)}</div>
+      <div class="crm-link-group-rows">${body}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="crm-links-block crm-drawer-field-wide" id="crm-links-block">
+    <div class="crm-links-search-wrap">
+      <input type="search" id="crm-links-search" class="crm-links-search" placeholder="Add LinkedIn, Telegram, Gmail…" autocomplete="off" />
+      <div id="crm-links-picker" class="crm-links-picker" hidden role="listbox" aria-label="Add contact channel"></div>
+    </div>
+    <div id="crm-links-groups" class="crm-links-groups">${groupsHtml}</div>
+  </div>`;
+}
+
+function collectCrmLinkRowsFromDom() {
+  return [...document.querySelectorAll('#crm-links-groups .crm-link-field')].map((el) => ({
+    channel: String(el.dataset.channel || '').trim(),
+    group: String(el.dataset.group || '').trim(),
+    value: String(el.querySelector('.crm-link-field-input')?.value || '').trim(),
+  }));
+}
+
+function crmLinkRowsToBackendFields(rows) {
+  const order = Array.isArray(settings?.channelContactOrder) && settings.channelContactOrder.length
+    ? settings.channelContactOrder.map((x) => String(x).toLowerCase())
+    : ['linkedin', 'x', 'instagram', 'email', 'telegram', 'whatsapp'];
+  const rank = (ch) => {
+    const i = order.indexOf(ch === 'gmail' || ch === 'outlook' ? 'email' : ch);
+    return i < 0 ? 999 : i;
+  };
+
+  const social = [];
+  const websites = [];
+  let email = '';
+  let messengerApp = '';
+  let messengerValue = '';
+
+  for (const r of rows || []) {
+    const ch = String(r.channel || '').trim();
+    let v = String(r.value || '').trim();
+    if (!v) continue;
+    if (ch === 'gmail' || ch === 'outlook' || ch === 'email') {
+      v = v.replace(/^mailto:/i, '').trim();
+      if (!email && v) email = v.slice(0, 200);
+      continue;
+    }
+    if (ch === 'telegram' || ch === 'whatsapp') {
+      if (!messengerApp) {
+        messengerApp = ch;
+        messengerValue = v.slice(0, 300);
+      } else if (/^https?:\/\//i.test(v) || /^t\.me\//i.test(v) || /^wa\.me\//i.test(v)) {
+        websites.push(v);
+      }
+      continue;
+    }
+    if (ch === 'linkedin' || ch === 'x' || ch === 'instagram') {
+      social.push({ channel: ch, url: v });
+      continue;
+    }
+    websites.push(v);
+  }
+
+  social.sort((a, b) => rank(a.channel) - rank(b.channel));
+  const primary = social[0]?.url || '';
+  const extraUrls = [
+    ...social.slice(1).map((s) => s.url),
+    ...websites,
+  ]
+    .map((u) => String(u || '').trim())
+    .filter(Boolean)
+    .filter((u) => {
+      if (!primary) return true;
+      try {
+        const a = new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`);
+        const b = new URL(/^https?:\/\//i.test(primary) ? primary : `https://${primary}`);
+        const host = (h) => h.replace(/^www\./i, '').toLowerCase();
+        const path = (p) => p.replace(/\/$/, '').toLowerCase();
+        return !(host(a.hostname) === host(b.hostname) && path(a.pathname) === path(b.pathname));
+      } catch {
+        return u !== primary;
+      }
+    })
+    .slice(0, 12);
+
+  return {
+    url: primary,
+    email,
+    messengerApp,
+    messengerValue,
+    extraLinks: extraUrls.map((url) => ({ url })),
+  };
+}
+
+function renderCrmLinksPicker(query = '') {
+  const box = document.getElementById('crm-links-picker');
+  if (!box) return;
+  const q = String(query || '').trim().toLowerCase();
+  const present = new Set(
+    [...document.querySelectorAll('#crm-links-groups .crm-link-field')].map((el) => el.dataset.channel)
+  );
+  const parts = [];
+  for (const g of LEAD_LINK_GROUPS) {
+    const items = g.channels.filter((c) => {
+      if (q && !`${c.label} ${c.id} ${g.label}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (!items.length) continue;
+    parts.push(`<div class="crm-links-picker-group-label">${escapeHtml(g.label)}</div>`);
+    for (const c of items) {
+      const taken = present.has(c.id) && !c.multi;
+      parts.push(`<button type="button" class="crm-links-picker-item${taken ? ' is-taken' : ''}" data-add-channel="${escapeAttr(c.id)}" ${taken ? 'disabled' : ''} role="option">
+        <span class="crm-links-picker-ico" aria-hidden="true">${leadLinkChannelIcon(c.id, '')}</span>
+        <span class="crm-links-picker-text">
+          <strong>${escapeHtml(c.label)}</strong>
+          ${taken ? '<span class="muted">Already on card</span>' : ''}
+        </span>
+      </button>`);
+    }
+  }
+  box.innerHTML = parts.length
+    ? parts.join('')
+    : `<div class="crm-links-picker-empty muted">No matching channel</div>`;
+  box.hidden = false;
+}
+
+function addCrmLinkField(channelId, value = '', { focus = true } = {}) {
+  const def = leadLinkChannelDef(channelId);
+  const group = document.querySelector(`#crm-links-groups .crm-link-group[data-link-group="${def.group}"]`);
+  if (!group) return;
+  const rows = group.querySelector('.crm-link-group-rows');
+  if (!rows) return;
+  if (!def.multi) {
+    const existing = rows.querySelector(`.crm-link-field[data-channel="${def.id}"]`);
+    if (existing) {
+      const input = existing.querySelector('.crm-link-field-input');
+      if (value && input && !input.value) input.value = value;
+      if (focus) input?.focus();
+      return;
+    }
+  }
+  const draftRows = [
+    ...collectCrmLinkRowsFromDom(),
+    { channel: def.id, value: String(value || '').trim() },
+  ];
+  const autoCh = resolveLeadAutomationChannel(crmDrawerLead || {}, draftRows);
+  rows.insertAdjacentHTML('beforeend', crmLinkFieldHtml(def.id, value, { automationChannel: autoCh }));
+  group.classList.remove('is-empty');
+  const row = rows.lastElementChild;
+  bindCrmLinkFieldRow(row);
+  refreshCrmLinkAutomationBadges();
+  if (focus) row?.querySelector?.('.crm-link-field-input')?.focus();
+}
+
+function refreshCrmLinkAutomationBadges() {
+  const host = document.getElementById('crm-links-groups');
+  if (!host) return;
+  const rows = collectCrmLinkRowsFromDom();
+  const autoCh = resolveLeadAutomationChannel(crmDrawerLead || {}, rows);
+  host.querySelectorAll('.crm-link-field').forEach((el) => {
+    const fieldCh = normalizeAutomationChannelId(el.dataset.channel);
+    const isAuto = Boolean(autoCh && fieldCh && autoCh === fieldCh);
+    el.classList.toggle('is-automation', isAuto);
+    el.querySelector('.crm-link-auto-badge')?.remove();
+    if (!isAuto) return;
+    const autoLabel = CHANNEL_MSG_LABELS[autoCh] || fieldCh;
+    el.insertAdjacentHTML(
+      'beforeend',
+      `<span class="crm-link-auto-badge" title="HALO writes on ${escapeAttr(autoLabel)}">${HALO_MSG_BOT_ICON}<span>HALO uses this channel</span></span>`
+    );
+  });
+}
+
+function bindCrmLinkFieldRow(row) {
+  if (!row) return;
+  const input = row.querySelector('.crm-link-field-input');
+  const ico = row.querySelector('.crm-link-field-ico');
+  const channel = row.dataset.channel || '';
+  input?.addEventListener('input', () => {
+    if (ico) ico.innerHTML = leadLinkChannelIcon(channel, input.value);
+    refreshCrmLinkAutomationBadges();
+  });
+  row.querySelector('.crm-link-field-remove')?.addEventListener('click', () => {
+    const group = row.closest('.crm-link-group');
+    row.remove();
+    if (group && !group.querySelector('.crm-link-field')) group.classList.add('is-empty');
+    refreshCrmLinkAutomationBadges();
+  });
+}
+
+function bindCrmLinksPicker() {
+  const search = document.getElementById('crm-links-search');
+  const picker = document.getElementById('crm-links-picker');
+  if (!search || !picker) return;
+
+  const open = () => renderCrmLinksPicker(search.value);
+  const close = () => {
+    picker.hidden = true;
+  };
+
+  search.addEventListener('focus', open);
+  search.addEventListener('click', open);
+  search.addEventListener('input', () => renderCrmLinksPicker(search.value));
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      close();
+      search.blur();
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = picker.querySelector('.crm-links-picker-item:not([disabled])');
+      first?.click();
+    }
+  });
+
+  picker.addEventListener('mousedown', (e) => {
+    // Keep focus on search while clicking an option.
+    e.preventDefault();
+  });
+  picker.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('[data-add-channel]');
+    if (!btn || btn.disabled) return;
+    const id = btn.getAttribute('data-add-channel');
+    if (!id) return;
+    addCrmLinkField(id);
+    search.value = '';
+    close();
+  });
+
+  if (!window.__crmLinksPickerDocBound) {
+    window.__crmLinksPickerDocBound = true;
+    document.addEventListener(
+      'click',
+      (e) => {
+        const wrap = document.getElementById('crm-links-block');
+        const p = document.getElementById('crm-links-picker');
+        if (!wrap || !p || p.hidden) return;
+        if (wrap.contains(e.target)) return;
+        p.hidden = true;
+      },
+      true
+    );
+  }
+
+  document.querySelectorAll('#crm-links-groups .crm-link-field').forEach(bindCrmLinkFieldRow);
 }
 
 function extraLinkRowHtml(url) {
@@ -2425,10 +4084,18 @@ function extraLinkRowHtml(url) {
   </div>`;
 }
 
-function crmDrawerHtml(lead) {
+/** @type {{ hideConversation?: boolean, centered?: boolean }} */
+let crmDrawerOpts = {};
+
+function crmDrawerHtml(lead, opts = {}) {
   if (!lead) return '';
-  const allowedTabs = new Set(CRM_DRAWER_TABS.map((t) => t.id));
-  const tab = allowedTabs.has(crmDrawerTab) ? crmDrawerTab : 'identity';
+  const hideConversation = !!opts.hideConversation;
+  const drawerTabs = hideConversation
+    ? CRM_DRAWER_TABS.filter((t) => t.id !== 'conversation')
+    : CRM_DRAWER_TABS;
+  const allowedTabs = new Set(drawerTabs.map((t) => t.id));
+  let tab = allowedTabs.has(crmDrawerTab) ? crmDrawerTab : 'identity';
+  if (!allowedTabs.has(tab)) tab = 'identity';
   const statusOpts = CRM_STATUSES.map(
     (st) => `<option value="${escapeAttr(st)}"${st === lead.status ? ' selected' : ''}>${escapeHtml(st)}</option>`
   ).join('');
@@ -2439,13 +4106,6 @@ function crmDrawerHtml(lead) {
         `<option value="${escapeAttr(r.id)}"${lead.lostReason === r.id ? ' selected' : ''}>${escapeHtml(r.label)}</option>`
     ),
   ].join('');
-  const msgOpts = [
-    '<option value="">—</option>',
-    ...CRM_MESSENGER_APPS.map(
-      (a) =>
-        `<option value="${escapeAttr(a.id)}"${lead.messengerApp === a.id ? ' selected' : ''}>${escapeHtml(a.label)}</option>`
-    ),
-  ].join('');
   const scoreN = Number(lead.leadScore);
   const scoreVal = Number.isFinite(scoreN) ? `${Math.round(scoreN)}/10` : '—';
   const scoreColor =
@@ -2453,17 +4113,23 @@ function crmDrawerHtml(lead) {
   const locShort = crmTextPreview(lead.location, 24) || (String(lead.timezone || '').includes('/')
     ? String(lead.timezone).split('/').pop().replace(/_/g, ' ')
     : String(lead.timezone || '').trim());
-  const tabsHtml = CRM_DRAWER_TABS.map(
-    (t) =>
-      `<button type="button" class="crm-drawer-tab${tab === t.id ? ' active' : ''}" data-crm-tab="${t.id}" role="tab" aria-selected="${tab === t.id}">${escapeHtml(t.label)}</button>`
-  ).join('');
+  const tabsHtml = drawerTabs
+    .map(
+      (t) =>
+        `<button type="button" class="crm-drawer-tab${tab === t.id ? ' active' : ''}" data-crm-tab="${t.id}" role="tab" aria-selected="${tab === t.id}"><span class="crm-drawer-tab-icon" aria-hidden="true">${t.icon || ''}</span><span class="crm-drawer-tab-label">${escapeHtml(t.label)}</span></button>`
+    )
+    .join('');
+  const drawerClass = opts.centered ? 'crm-drawer is-centered' : 'crm-drawer';
   return `<div id="crm-drawer-backdrop" class="crm-drawer-backdrop"></div>
-    <aside id="crm-drawer" class="crm-drawer" role="dialog" aria-label="Lead details">
+    <aside id="crm-drawer" class="${drawerClass}" role="dialog" aria-label="Lead details">
       <header class="crm-drawer-head">
         <div class="crm-drawer-head-main">
           <div class="crm-drawer-title-row">
-            <h3>${escapeHtml(lead.name || (lead.__draft ? 'Untitled' : 'Untitled'))}</h3>
-            <div class="crm-drawer-badges">${crmStatusBadge(lead.status)}</div>
+            <input type="text" id="crm-d-name" class="crm-drawer-name-input" value="${escapeAttr(lead.name || '')}" placeholder="Name — optional, enrich fills later" aria-label="Name" />
+            <label class="crm-drawer-status-wrap" title="Status">
+              <span class="sr-only">Status</span>
+              <select id="crm-d-status" class="crm-drawer-status-select" aria-label="Status">${statusOpts}</select>
+            </label>
           </div>
           <div class="crm-drawer-metrics" aria-label="Lead snapshot">
             ${crmDrawerMetric('Score', scoreVal, scoreColor ? `color:${scoreColor}` : '')}
@@ -2476,44 +4142,24 @@ function crmDrawerHtml(lead) {
       <div class="crm-drawer-tabs" role="tablist">${tabsHtml}</div>
       <div class="crm-drawer-body">
         <div class="crm-drawer-pane${tab === 'identity' ? '' : ' hidden'}" data-crm-pane="identity">
-          <section class="crm-drawer-section">
-            <h4 class="crm-drawer-section-title">Who</h4>
-            <div class="crm-drawer-grid">
-              <label class="field">Name<input type="text" id="crm-d-name" value="${escapeAttr(lead.name || '')}" placeholder="Optional — enrich fills later" /></label>
-              <label class="field">Status<select id="crm-d-status">${statusOpts}</select></label>
-              <label class="field crm-drawer-field-wide">Link ${lead.__draft || !lead.id ? '<span class="crm-req" title="Required">*</span>' : ''}
-                <span class="crm-link-row">
-                  <input type="url" id="crm-d-url" value="${escapeAttr(lead.url || '')}" placeholder="https://linkedin.com/in/…" required />
-                  <span class="crm-link-ico" id="crm-d-url-ico">${linkKindIcon(lead.url || '')}</span>
-                </span>
-              </label>
-              <div class="field crm-drawer-field-wide" id="crm-extra-links">
-                ${(Array.isArray(lead.extraLinks) ? lead.extraLinks : []).map((item) => extraLinkRowHtml(item.url)).join('')}
-              </div>
-              <button type="button" class="crm-add-link" id="crm-add-link">Add more</button>
-              <label class="field">Headline<input type="text" id="crm-d-headline" value="${escapeAttr(lead.headline || '')}" /></label>
-              <label class="field">Company<input type="text" id="crm-d-company" value="${escapeAttr(lead.company || '')}" /></label>
-              <label class="field crm-drawer-field-wide crm-about-field${lead.deepResearchedAt ? ' crm-about--deep' : ''}">
-                <span>${lead.deepResearchedAt ? 'DeepResearch' : 'About'}</span>
-                <textarea id="crm-d-about" rows="8">${escapeHtml(lead.about || '')}</textarea>
-              </label>
-            </div>
-          </section>
+          <div class="crm-drawer-grid">
+            <label class="field">Location<input type="text" id="crm-d-location" value="${escapeAttr(lead.location || '')}" /></label>
+            <label class="field">Timezone<input type="text" id="crm-d-timezone" value="${escapeAttr(lead.timezone || '')}" /></label>
+            <label class="field">Headline<input type="text" id="crm-d-headline" value="${escapeAttr(lead.headline || '')}" /></label>
+            <label class="field">Company<input type="text" id="crm-d-company" value="${escapeAttr(lead.company || '')}" /></label>
+            <label class="field crm-drawer-field-wide crm-about-field${lead.deepResearchedAt ? ' crm-about--deep' : ''}">
+              <span>${lead.deepResearchedAt ? 'DeepResearch' : 'About'}</span>
+              <textarea id="crm-d-about" rows="8">${escapeHtml(lead.about || '')}</textarea>
+            </label>
+          </div>
         </div>
         <div class="crm-drawer-pane${tab === 'contact' ? '' : ' hidden'}" data-crm-pane="contact">
-          <section class="crm-drawer-section">
-            <h4 class="crm-drawer-section-title">Reach</h4>
-            <div class="crm-drawer-grid">
-              <label class="field">Email<input type="email" id="crm-d-email" value="${escapeAttr(lead.email || '')}" /></label>
-              <label class="field">Location<input type="text" id="crm-d-location" value="${escapeAttr(lead.location || '')}" /></label>
-              <label class="field">Timezone<input type="text" id="crm-d-timezone" value="${escapeAttr(lead.timezone || '')}" /></label>
-              <label class="field">Messenger<select id="crm-d-messenger-app">${msgOpts}</select></label>
-              <label class="field crm-drawer-field-wide">Phone / profile link<input type="text" id="crm-d-messenger-value" value="${escapeAttr(lead.messengerValue || '')}" /></label>
-            </div>
-          </section>
+          <div class="crm-drawer-grid">
+            ${crmLinksSectionHtml(lead)}
+          </div>
         </div>
         <div class="crm-drawer-pane${tab === 'fit' ? '' : ' hidden'}" data-crm-pane="fit">
-          <section class="crm-drawer-section crm-drawer-section-score">
+          <div class="crm-drawer-fit-block">
             ${leadScoreGaugeHtml(lead.leadScore, lead.scoreBreakdown, { always: true, compact: false })}
             ${
               lead.scoreBreakdown?.source
@@ -2531,19 +4177,23 @@ function crmDrawerHtml(lead) {
                 ? `<p class="crm-drawer-hint muted">${escapeHtml(String(lead.scoreBreakdown.summary).slice(0, 280))}</p>`
                 : ''
             }
-          </section>
-          <section class="crm-drawer-section">
+          </div>
+          <div class="crm-drawer-fit-block">
             <h4 class="crm-drawer-section-title">Outcome</h4>
             <label class="field">Lost reason<select id="crm-d-lost-reason">${lostOpts}</select></label>
-          </section>
+          </div>
         </div>
-        <div class="crm-drawer-pane${tab === 'conversation' ? '' : ' hidden'}" data-crm-pane="conversation">
+        ${
+          hideConversation
+            ? ''
+            : `<div class="crm-drawer-pane${tab === 'conversation' ? '' : ' hidden'}" data-crm-pane="conversation">
           ${conversationChatHtml(lead)}
-        </div>
+        </div>`
+        }
       </div>
       <footer class="crm-drawer-foot">
         ${lead.__draft || !lead.id ? '' : '<button type="button" class="btn ghost bad" id="crm-d-delete">Delete</button>'}
-        <button type="button" class="btn primary" id="crm-d-save">${lead.__draft || !lead.id ? 'Create lead' : 'Save changes'}</button>
+        <span class="muted crm-drawer-autosave-hint">Changes save when you close</span>
       </footer>
     </aside>`;
 }
@@ -2613,7 +4263,7 @@ async function fetchCrmLeads() {
       }
     }
   } catch (e) {
-    toast(e.message || 'Failed to load CRM leads', true);
+    toast(e.message || 'Failed to load Network leads', true);
     crmLeads = [];
     crmTotal = 0;
     crmKanban = {};
@@ -2638,7 +4288,7 @@ function paintCrmLeadsPanel() {
   bindCrmLeadsEvents();
 }
 
-function openCrmDrawer(leadOrId) {
+async function openCrmDrawer(leadOrId, opts = {}) {
   let lead = null;
   if (leadOrId && typeof leadOrId === 'object' && leadOrId.__draft) {
     lead = leadOrId;
@@ -2647,39 +4297,174 @@ function openCrmDrawer(leadOrId) {
   } else {
     lead =
       crmLeads.find((l) => l.id === leadOrId) ||
+      messagesLeads.find((l) => l.id === leadOrId) ||
+      (messagesLead?.id === leadOrId ? messagesLead : null) ||
       CRM_STATUSES.flatMap((st) => crmKanban[st] || []).find((l) => l.id === leadOrId);
   }
   if (!lead) return;
-  crmDrawerLead = { ...lead };
+  let fresh = { ...lead };
+  if (lead.id && !lead.__draft) {
+    try {
+      const data = await api(`/api/crm/leads/${encodeURIComponent(lead.id)}`);
+      if (data?.lead?.id) {
+        fresh = { ...fresh, ...data.lead };
+        syncLeadNotesEverywhere(fresh);
+      }
+    } catch {
+      /* keep cached lead */
+    }
+  }
+  crmDrawerLead = fresh;
+  crmDrawerOpts = {
+    hideConversation: !!opts.hideConversation,
+    centered: !!opts.centered,
+  };
   crmDrawerTab = 'identity';
   const slot = document.getElementById('crm-drawer-slot');
   if (!slot) return;
-  slot.innerHTML = crmDrawerHtml(crmDrawerLead);
+  slot.innerHTML = crmDrawerHtml(crmDrawerLead, crmDrawerOpts);
   bindCrmDrawerEvents();
 }
 
 function closeCrmDrawer() {
   crmDrawerLead = null;
   crmDrawerTab = 'identity';
+  crmDrawerOpts = {};
   const slot = document.getElementById('crm-drawer-slot');
   if (slot) slot.innerHTML = '';
 }
 
+/** True when the card has LI/X/IG or a website — enough for Enrich. */
+function crmDrawerHasEnrichableProfile(urls = []) {
+  for (const raw of urls) {
+    const u = String(raw || '').trim();
+    if (!u) continue;
+    if (/linkedin\.com\/in\//i.test(u)) return true;
+    if (/(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+/i.test(u)) return true;
+    if (/instagram\.com\/[A-Za-z0-9._]+/i.test(u)) return true;
+    const kind = linkKindFromUrl(u);
+    if (kind === 'website' || kind === 'github' || kind === 'facebook' || kind === 'youtube') {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Any sendable contact on a lead row (URL / email / messenger). */
+function leadHasAnyContact(lead = {}) {
+  if (String(lead.email || '').trim()) return true;
+  if (String(lead.messengerValue || '').trim()) return true;
+  if (String(lead.url || lead.link || '').trim()) return true;
+  for (const item of lead.extraLinks || []) {
+    if (String(typeof item === 'string' ? item : item?.url || '').trim()) return true;
+  }
+  return false;
+}
+
+function leadContactChannelsOnCard(lead = {}) {
+  const out = [];
+  const seen = new Set();
+  const push = (ch) => {
+    let id = String(ch || '')
+      .trim()
+      .toLowerCase();
+    if (id === 'twitter') id = 'x';
+    // Manual send API normalizes gmail/outlook → email; keep picker in sync.
+    if (id === 'gmail' || id === 'outlook') id = 'email';
+    if (!id || seen.has(id)) return;
+    if (!CHANNEL_MSG_ICONS[id] && id !== 'phone') return;
+    seen.add(id);
+    out.push(id);
+  };
+  const urls = [lead.url || lead.link, ...(lead.extraLinks || []).map((x) => (typeof x === 'string' ? x : x?.url))];
+  for (const u of urls) {
+    const raw = String(u || '').trim();
+    if (!raw) continue;
+    const lower = raw.toLowerCase();
+    // Host substring match mirrors server channelFromUrl (survives odd URL shapes).
+    if (lower.includes('linkedin.com')) {
+      push('linkedin');
+      continue;
+    }
+    if (lower.includes('instagram.com')) {
+      push('instagram');
+      continue;
+    }
+    if (lower.includes('x.com') || lower.includes('twitter.com')) {
+      push('x');
+      continue;
+    }
+    if (lower.includes('t.me') || lower.includes('telegram.me')) {
+      push('telegram');
+      continue;
+    }
+    if (lower.includes('wa.me') || lower.includes('whatsapp.com')) {
+      push('whatsapp');
+      continue;
+    }
+    if (/^mailto:/i.test(raw) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+      push('email');
+      continue;
+    }
+    push(classifyLeadLinkChannel(raw) || linkKindFromUrl(raw));
+  }
+  if (String(lead.email || '').trim()) push('email');
+  if (String(lead.messengerValue || '').trim()) {
+    const app = String(lead.messengerApp || '').toLowerCase();
+    push(app === 'whatsapp' || app === 'telegram' || app === 'phone' ? app : 'telegram');
+  }
+  // Sticky lane + prior thread channel keep compose enabled even if URL parse was thin.
+  push(lead.contactChannel || lead.contact_channel);
+  return out;
+}
+
+function crmLeadNameWarnHtml(lead) {
+  if (leadHasAnyContact(lead)) return '';
+  return `<span class="crm-lead-warn" title="No contact data — automation will skip this lead until you add a channel">${CRM_LEAD_NO_CONTACT_ICON}</span>`;
+}
+
+function readCrmDrawerContactSnapshot() {
+  const fields = crmLinkRowsToBackendFields(collectCrmLinkRowsFromDom());
+  return {
+    link: fields.url || '',
+    extras: (fields.extraLinks || []).map((x) => x.url),
+    email: fields.email || '',
+    messengerApp: fields.messengerApp || '',
+    messengerValue: fields.messengerValue || '',
+  };
+}
+
+/** Email / WhatsApp / Telegram / phone only — no profile or website for enrich. */
+function crmDrawerIsContactOnlyThin() {
+  const s = readCrmDrawerContactSnapshot();
+  const urls = [s.link, ...s.extras].filter(Boolean);
+  if (crmDrawerHasEnrichableProfile(urls)) return false;
+  const hasMessenger =
+    Boolean(s.email) ||
+    Boolean(s.messengerValue) ||
+    ['whatsapp', 'telegram', 'phone', 'messenger', 'viber'].includes(s.messengerApp);
+  return hasMessenger;
+}
+
+async function requestCloseCrmDrawer() {
+  // Draft + existing: persist on close (no Create / Save button). Empty cards allowed.
+  if (crmDrawerLead) {
+    const saved = await saveCrmDrawer({ closeAfter: true, quiet: true, allowEmpty: true });
+    if (!saved) return;
+    return;
+  }
+  closeCrmDrawer();
+}
+
 function bindCrmDrawerEvents() {
-  document.getElementById('crm-drawer-close')?.addEventListener('click', closeCrmDrawer);
-  document.getElementById('crm-drawer-backdrop')?.addEventListener('click', closeCrmDrawer);
-  document.getElementById('crm-d-save')?.addEventListener('click', saveCrmDrawer);
-  document.getElementById('crm-add-link')?.addEventListener('click', () => {
-    const box = document.getElementById('crm-extra-links');
-    if (!box || box.querySelectorAll('.crm-extra-url').length >= 12) return;
-    box.insertAdjacentHTML('beforeend', extraLinkRowHtml(''));
-    bindExtraLinkIcons(box.lastElementChild);
+  document.getElementById('crm-drawer-close')?.addEventListener('click', () => {
+    requestCloseCrmDrawer();
   });
-  document.getElementById('crm-d-url')?.addEventListener('input', (e) => {
-    const ico = document.getElementById('crm-d-url-ico');
-    if (ico) ico.innerHTML = linkKindIcon(e.target.value);
+  document.getElementById('crm-drawer-backdrop')?.addEventListener('click', () => {
+    requestCloseCrmDrawer();
   });
-  document.querySelectorAll('.crm-extra-link').forEach(bindExtraLinkIcons);
+  document.getElementById('crm-d-save')?.addEventListener('click', () => saveCrmDrawer());
+  bindCrmLinksPicker();
   document.getElementById('crm-d-delete')?.addEventListener('click', deleteCrmDrawer);
   document.querySelectorAll('[data-crm-tab]').forEach((btn) => {
     btn.onclick = () => {
@@ -2698,78 +4483,289 @@ function bindCrmDrawerEvents() {
   });
   const thread = document.querySelector('.halo-chat-thread');
   if (thread) thread.scrollTop = thread.scrollHeight;
+  bindConversationCompose();
+  polishUiSelects(document.getElementById('crm-drawer') || document);
 }
 
-async function saveCrmDrawer() {
-  const link = String(document.getElementById('crm-d-url')?.value || '').trim();
+function autosizeChatInput(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  const max = 120;
+  el.style.height = `${Math.min(max, Math.max(36, el.scrollHeight))}px`;
+}
+
+function activeConversationLead() {
+  if (page === 'messages') return messagesLead;
+  return crmDrawerLead;
+}
+
+function refreshConversationUi(lead) {
+  if (!lead?.id) return;
+  syncLeadNotesEverywhere(lead);
+  if (page === 'messages') {
+    const pane = document.getElementById('messages-thread-pane');
+    if (pane && messagesLead?.id === lead.id) {
+      pane.innerHTML = conversationChatHtml(lead, { messagesMode: true });
+      bindMessagesChatHeader();
+      bindConversationCompose();
+      polishUiSelects(pane);
+      const th = pane.querySelector('.halo-chat-thread');
+      if (th) th.scrollTop = th.scrollHeight;
+    }
+    const row = document.querySelector(`.messages-row[data-lead-id="${CSS.escape(lead.id)}"]`);
+    if (row) {
+      const msgs = parseConversationNotes(lead.notes);
+      const last = msgs[msgs.length - 1];
+      const preview = row.querySelector('.messages-row-preview');
+      if (preview && last) {
+        preview.textContent = `${last.side === 'out' ? 'You: ' : ''}${last.text}`.slice(0, 80);
+      }
+      const when = row.querySelector('.messages-row-time');
+      if (when && last?.at) when.textContent = messagesListTimeLabel(last.at);
+    }
+    return;
+  }
+  const pane = document.querySelector('[data-crm-pane="conversation"]');
+  if (pane && crmDrawerLead?.id === lead.id) {
+    pane.innerHTML = conversationChatHtml(lead);
+    bindConversationCompose();
+    polishUiSelects(pane);
+    const th = pane.querySelector('.halo-chat-thread');
+    if (th) th.scrollTop = th.scrollHeight;
+  }
+}
+
+function bindMessagesChatHeader() {
+  document.querySelectorAll('[data-open-lead-card]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = btn.getAttribute('data-open-lead-card');
+      if (!id) return;
+      void openCrmDrawer(id, { hideConversation: true, centered: true });
+    };
+  });
+}
+
+function bindConversationCompose() {
+  const form = document.getElementById('halo-chat-compose');
+  const input = document.getElementById('halo-chat-input');
+  const sendBtn = document.getElementById('halo-chat-send');
+  const lead = activeConversationLead();
+  if (!form || !input || !lead?.id || lead.__draft) {
+    if (form) form.classList.add('is-disabled');
+    if (input) {
+      input.disabled = true;
+      input.placeholder = 'Save the lead first to send messages';
+    }
+    if (sendBtn) sendBtn.disabled = true;
+    return;
+  }
+  const channelSelect =
+    document.getElementById('halo-chat-channel') ||
+    form.closest('.halo-chat')?.querySelector('.halo-chat-channel-select');
+  const hasChannel = Boolean(String(channelSelect?.value || '').trim());
+  if (!hasChannel) {
+    form.classList.add('is-disabled');
+    input.disabled = true;
+    sendBtn.disabled = true;
+    input.placeholder = 'Add a contact channel first…';
+    return;
+  }
+  form.classList.remove('is-disabled');
+  input.disabled = false;
+  sendBtn.disabled = false;
+  autosizeChatInput(input);
+  input.addEventListener('input', () => autosizeChatInput(input));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  bindChatChannelPickers(form.closest('.halo-chat') || document);
+  const syncPlaceholder = () => {
+    const ch = String(channelSelect?.value || '').trim();
+    const label = CHANNEL_MSG_LABELS[ch] || ch || 'channel';
+    if (input && !input.disabled) input.placeholder = `Message on ${label}…`;
+  };
+  channelSelect?.addEventListener('change', syncPlaceholder);
+  syncPlaceholder();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = String(input.value || '').trim();
+    const channel = String(channelSelect?.value || '').trim();
+    if (!text || sendBtn.disabled) return;
+    if (!channel) {
+      toast('Add a contact channel on the Contact tab first', true);
+      return;
+    }
+    sendBtn.disabled = true;
+    input.disabled = true;
+    try {
+      const data = await api(`/api/crm/leads/${encodeURIComponent(lead.id)}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ text, channel }),
+      });
+      if (data?.lead) {
+        refreshConversationUi({ ...lead, ...data.lead });
+      } else {
+        input.value = '';
+        autosizeChatInput(input);
+      }
+      // No success toast — bubble + delivery state are enough; errors still toast below.
+    } catch (err) {
+      toast(err.message || 'Send failed', true);
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.focus();
+      return;
+    }
+    input.disabled = false;
+    sendBtn.disabled = false;
+  });
+}
+
+/** Merge a patched lead into local Network state without a full refetch (no Loading flash). */
+function mergeLeadIntoCrmLocal(id, patch = {}) {
+  if (!id) return;
+  let st = patch.status;
+  if (st === 'Proposal 1️⃣' || st === 'Proposal 1') st = 'Lead😴';
+  if (st === 'Proposal 2️⃣' || st === 'Proposal 2') st = 'Conversation 💬';
+  if (st && !CRM_STATUSES.includes(st)) st = undefined;
+  const nextPatch = st ? { ...patch, status: st } : { ...patch };
+
+  const idx = crmLeads.findIndex((l) => l.id === id);
+  if (idx >= 0) crmLeads[idx] = { ...crmLeads[idx], ...nextPatch };
+
+  if (!crmKanban || typeof crmKanban !== 'object') return;
+  let found = null;
+  let fromStatus = null;
+  for (const col of CRM_STATUSES) {
+    const list = crmKanban[col] || [];
+    const i = list.findIndex((l) => l.id === id);
+    if (i < 0) continue;
+    found = { ...list[i], ...nextPatch };
+    fromStatus = col;
+    if (st && st !== col) {
+      list.splice(i, 1);
+      crmKanban[col] = list;
+      crmKanban[st] = crmKanban[st] || [];
+      crmKanban[st].push(found);
+    } else {
+      list[i] = found;
+    }
+    break;
+  }
+  if (found && fromStatus) {
+    for (const col of CRM_STATUSES) {
+      crmKanbanTotals[col] = (crmKanban[col] || []).length;
+    }
+  }
+}
+
+async function saveCrmDrawer(opts = {}) {
+  const closeAfter = opts.closeAfter !== false;
+  const quiet = !!opts.quiet;
+  const allowEmpty = !!opts.allowEmpty;
+  const linkFields = crmLinkRowsToBackendFields(collectCrmLinkRowsFromDom());
+  const link = String(linkFields.url || '').trim();
   const patch = {
     name: document.getElementById('crm-d-name')?.value || '',
-    url: document.getElementById('crm-d-url')?.value || '',
+    url: link,
     status: document.getElementById('crm-d-status')?.value || 'Lead😴',
     location: document.getElementById('crm-d-location')?.value || '',
     timezone: document.getElementById('crm-d-timezone')?.value || '',
-    email: document.getElementById('crm-d-email')?.value || '',
+    email: linkFields.email || '',
     headline: document.getElementById('crm-d-headline')?.value || '',
     company: document.getElementById('crm-d-company')?.value || '',
     about: document.getElementById('crm-d-about')?.value || '',
-    extraLinks: [...document.querySelectorAll('.crm-extra-url')]
-      .map((el) => String(el.value || '').trim())
-      .filter(Boolean)
-      .filter((url) => {
-        try {
-          const a = new URL(url);
-          const b = new URL(link);
-          const host = (h) => h.replace(/^www\./i, '').toLowerCase();
-          const path = (p) => p.replace(/\/$/, '').toLowerCase();
-          return !(host(a.hostname) === host(b.hostname) && path(a.pathname) === path(b.pathname));
-        } catch {
-          return true;
-        }
-      })
-      .slice(0, 12)
-      .map((url) => ({ url })),
+    extraLinks: linkFields.extraLinks || [],
     lostReason: document.getElementById('crm-d-lost-reason')?.value || '',
-    messengerApp: document.getElementById('crm-d-messenger-app')?.value || '',
-    messengerValue: document.getElementById('crm-d-messenger-value')?.value || '',
+    messengerApp: linkFields.messengerApp || '',
+    messengerValue: linkFields.messengerValue || '',
   };
-  const isLinkedIn = /linkedin\.com\/in\//i.test(link);
-  const isX = /(?:x\.com|twitter\.com)\/[A-Za-z0-9_]/i.test(link);
-  if (!link || (!isLinkedIn && !isX)) {
-    toast('Profile link must be a LinkedIn /in/ URL or an X profile', true);
-    document.getElementById('crm-d-url')?.focus();
-    return;
-  }
-  if ((crmDrawerLead?.__draft || !crmDrawerLead?.id) && !isLinkedIn) {
-    toast('New leads created here need a LinkedIn /in/ URL', true);
-    document.getElementById('crm-d-url')?.focus();
-    return;
-  }
+  const email = String(patch.email || '').trim();
+  const hasMessenger = Boolean(String(patch.messengerValue || '').trim());
+  const hasExtras = (patch.extraLinks || []).length > 0;
+  const isDraft = Boolean(crmDrawerLead?.__draft || !crmDrawerLead?.id);
+  const hasAnyContact = Boolean(link || email || hasMessenger || hasExtras);
+  const thinOnly = !crmDrawerHasEnrichableProfile([link, ...(patch.extraLinks || []).map((x) => x.url || x)]) &&
+    (email || hasMessenger);
   try {
-    if (crmDrawerLead?.__draft || !crmDrawerLead?.id) {
+    if (isDraft) {
       const data = await api('/api/crm/leads', {
         method: 'POST',
         body: JSON.stringify({
           ...patch,
-          name: patch.name || 'New lead',
+          name: String(patch.name || '').trim() || 'New lead',
           status: 'Lead😴',
           url: link,
           processingAt: crmDrawerLead?.processingAt || new Date().toISOString(),
         }),
       });
       closeCrmDrawer();
+      if (!hasAnyContact) {
+        toast('Lead saved with no contacts — automation will skip it until you add a channel');
+      } else if (thinOnly) {
+        toast('Lead saved — email/messenger only; enrich needs a profile or website link');
+      }
+      if (quiet) {
+        if (data.lead?.id) {
+          const lead = { ...data.lead, status: data.lead.status || 'Lead😴' };
+          if (CRM_STATUSES.includes(lead.status)) {
+            if (!crmKanban || typeof crmKanban !== 'object') crmKanban = {};
+            for (const st of CRM_STATUSES) crmKanban[st] = crmKanban[st] || [];
+            crmKanban[lead.status] = [
+              lead,
+              ...(crmKanban[lead.status] || []).filter((l) => l.id !== lead.id),
+            ];
+            for (const st of CRM_STATUSES) {
+              crmKanbanTotals[st] = (crmKanban[st] || []).length;
+            }
+          }
+          crmLeads = [lead, ...crmLeads.filter((l) => l.id !== lead.id)];
+        }
+        paintCrmLeadsPanel();
+        void api('/api/notion/counts')
+          .then((c) => {
+            counts = c;
+          })
+          .catch(() => {});
+        return true;
+      }
       counts = await api('/api/notion/counts').catch(() => counts);
       await fetchCrmLeads();
-      if (data.lead) openCrmDrawer(data.lead);
-      toast('Lead created as Lead😴 — Stage A will check connect / accept next run');
-      return;
+      if (hasAnyContact && !thinOnly) {
+        toast('Lead created as Lead😴 — automation can process when a channel is ready');
+      }
+      return true;
     }
-    await api(`/api/crm/leads/${crmDrawerLead.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
-    closeCrmDrawer();
+    const leadId = crmDrawerLead.id;
+    const merged = { ...crmDrawerLead, ...patch, id: leadId };
+    await api(`/api/crm/leads/${leadId}`, { method: 'PATCH', body: JSON.stringify(patch) });
+    mergeLeadIntoCrmLocal(leadId, patch);
+    syncLeadNotesEverywhere(merged);
+    if (closeAfter) closeCrmDrawer();
+    // Quiet autosave-on-close: keep kanban / Messages on screen — no Loading… full refetch.
+    if (quiet) {
+      if (page === 'messages') paintMessagesPage();
+      else paintCrmLeadsPanel();
+      void api('/api/notion/counts')
+        .then((c) => {
+          counts = c;
+        })
+        .catch(() => {});
+      return true;
+    }
     counts = await api('/api/notion/counts').catch(() => counts);
     await fetchCrmLeads();
     toast('Lead saved');
+    return true;
   } catch (e) {
     toast(e.message, true);
+    return false;
   }
 }
 
@@ -3109,24 +5105,172 @@ function bindCrmToolbar() {
     }
   }
 
-  document.getElementById('crm-add-lead')?.addEventListener('click', () => {
-    openCrmDrawer({
-      __draft: true,
-      id: null,
-      name: '',
-      url: '',
-      status: 'Lead😴',
-      msg: '',
-      notes: '',
-      location: '',
-      timezone: '',
-      email: '',
-      lostReason: '',
-      messengerApp: '',
-      messengerValue: '',
-      processingAt: new Date().toISOString(),
-    });
+  bindCrmAddLeadMenu();
+}
+
+function openCrmDraftLead() {
+  openCrmDrawer({
+    __draft: true,
+    id: null,
+    name: '',
+    url: '',
+    status: 'Lead😴',
+    msg: '',
+    notes: '',
+    location: '',
+    timezone: '',
+    email: '',
+    lostReason: '',
+    messengerApp: '',
+    messengerValue: '',
+    contactChannel: '',
+    processingAt: new Date().toISOString(),
   });
+}
+
+function setCrmAddLeadMenuOpen(on) {
+  const wrap = document.getElementById('crm-add-lead-wrap');
+  const menu = document.getElementById('crm-add-lead-menu');
+  const btn = document.getElementById('crm-add-lead');
+  wrap?.classList.toggle('is-open', !!on);
+  menu?.classList.toggle('hidden', !on);
+  btn?.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+
+function setCrmImportModalOpen(on) {
+  const modal = document.getElementById('crm-import-modal');
+  if (!modal) return;
+  modal.classList.toggle('hidden', !on);
+  modal.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (!on) {
+    const input = document.getElementById('crm-import-file');
+    if (input) input.value = '';
+    document.getElementById('crm-import-file-name')?.classList.add('hidden');
+    document.getElementById('crm-import-preview')?.classList.add('hidden');
+    const run = document.getElementById('crm-import-run');
+    if (run) {
+      run.disabled = true;
+      run.dataset.payload = '';
+    }
+  }
+}
+
+/** @type {{ filename: string, mime: string, contentBase64?: string, text?: string } | null} */
+let crmImportPayload = null;
+
+function bindCrmAddLeadMenu() {
+  const btn = document.getElementById('crm-add-lead');
+  if (!btn || btn.dataset.bound === '1') return;
+  btn.dataset.bound = '1';
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !document.getElementById('crm-add-lead-wrap')?.classList.contains('is-open');
+    setCrmAddLeadMenuOpen(open);
+  });
+  document.getElementById('crm-add-lead-one')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setCrmAddLeadMenuOpen(false);
+    openCrmDraftLead();
+  });
+  document.getElementById('crm-add-lead-import')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setCrmAddLeadMenuOpen(false);
+    setCrmImportModalOpen(true);
+  });
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('crm-add-lead-wrap');
+    if (!wrap?.classList.contains('is-open')) return;
+    if (wrap.contains(e.target)) return;
+    setCrmAddLeadMenuOpen(false);
+  });
+
+  document.querySelectorAll('[data-crm-import-close]').forEach((el) => {
+    el.addEventListener('click', () => setCrmImportModalOpen(false));
+  });
+
+  const drop = document.getElementById('crm-import-drop');
+  const fileInput = document.getElementById('crm-import-file');
+  drop?.addEventListener('click', () => fileInput?.click());
+  drop?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    drop.classList.add('is-drag');
+  });
+  drop?.addEventListener('dragleave', () => drop.classList.remove('is-drag'));
+  drop?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('is-drag');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) void loadCrmImportFile(f);
+  });
+  fileInput?.addEventListener('change', () => {
+    const f = fileInput.files?.[0];
+    if (f) void loadCrmImportFile(f);
+  });
+  document.getElementById('crm-import-run')?.addEventListener('click', () => void runCrmImport());
+}
+
+async function loadCrmImportFile(file) {
+  const nameEl = document.getElementById('crm-import-file-name');
+  const preview = document.getElementById('crm-import-preview');
+  const run = document.getElementById('crm-import-run');
+  if (!file || !run) return;
+  const filename = file.name || 'upload.csv';
+  const mime = file.type || '';
+  const lower = filename.toLowerCase();
+  try {
+    if (/\.json$/i.test(lower) || /\.csv$/i.test(lower) || mime.includes('json') || mime.includes('csv')) {
+      const text = await file.text();
+      crmImportPayload = { filename, mime, text };
+    } else {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      crmImportPayload = { filename, mime, contentBase64: btoa(bin) };
+    }
+    if (nameEl) {
+      nameEl.textContent = `${filename} · ${Math.round(file.size / 1024)} KB`;
+      nameEl.classList.remove('hidden');
+    }
+    if (preview) {
+      preview.textContent = 'Ready to import. Channel priority from the sidebar order will assign Link / Email / contact channel.';
+      preview.classList.remove('hidden');
+    }
+    run.disabled = false;
+  } catch (e) {
+    toast(e.message || 'Could not read file', true);
+    crmImportPayload = null;
+    run.disabled = true;
+  }
+}
+
+async function runCrmImport() {
+  if (!crmImportPayload) return;
+  const run = document.getElementById('crm-import-run');
+  if (run) run.disabled = true;
+  try {
+    const data = await api('/api/crm/leads/import', {
+      method: 'POST',
+      body: JSON.stringify(crmImportPayload),
+    });
+    setCrmImportModalOpen(false);
+    crmImportPayload = null;
+    const errN = (data.errors || []).length;
+    toast(
+      `Imported ${data.created || 0} lead(s)` +
+        (data.skipped ? `, skipped ${data.skipped}` : '') +
+        (errN ? ` (${errN} notes)` : '')
+    );
+    await fetchCrmLeads();
+    paintCrmLeadsPanel();
+  } catch (e) {
+    toast(e.message || 'Import failed', true);
+    if (run) run.disabled = false;
+  }
 }
 
 function crmMetricChip(key, val) {
@@ -3167,51 +5311,91 @@ function navProblemDot(title) {
 }
 
 function navChannelBadge(id) {
-  const linkedinProblem = settings?.linkedinSessionOk === false;
-  const xPasscodeWarn = settings?.x?.needsPasscode === true;
-  const igProblem = settings?.channels?.instagram && settings?.igSessionOk === false;
-  if (id === 'linkedin' && linkedinProblem) return navWarnBadge('LinkedIn session inactive');
-  if (id === 'x' && xPasscodeWarn) return navWarnBadge('X chat passcode needed');
-  if (id === 'instagram' && igProblem) return navWarnBadge('Instagram session inactive');
+  // Channel problems use the priority square (!) — not a second badge on the label.
+  if (CHANNEL_DEFS.some((c) => c.id === id)) return '';
   return '';
 }
 
 function renderNav() {
   const byId = Object.fromEntries(NAV.map((n) => [n.id, n]));
   const integrationsProblem = settings?.integrationsHasProblem === true;
-  const recent = readRecentChannels();
+  const channelOrder = readChannelNavOrder();
   const channelsCollapsed = readChannelsCollapsed();
   navEl.innerHTML = NAV_GROUPS.map((g) => {
     const hubIds = g.ids || [];
-    const recentIds = g.recentChannels ? recent : [];
-    const showRecent = !(g.recentChannels && channelsCollapsed);
-    const ids = [...hubIds, ...(showRecent ? recentIds.filter((id) => !hubIds.includes(id)) : [])];
+    let activeChannelIds = [];
+    let inactiveChannelIds = [];
+    if (g.allChannels) {
+      const seen = new Set();
+      for (const id of channelOrder) {
+        if (!byId[id] || hubIds.includes(id) || seen.has(id)) continue;
+        seen.add(id);
+        if (channelNavIsActive(id)) activeChannelIds.push(id);
+        else inactiveChannelIds.push(id);
+      }
+      for (const c of CHANNEL_DEFS) {
+        if (seen.has(c.id) || !byId[c.id]) continue;
+        if (channelNavIsActive(c.id)) activeChannelIds.push(c.id);
+        else inactiveChannelIds.push(c.id);
+      }
+    }
+    const showInactive = g.allChannels && !channelsCollapsed;
+    const childIds = g.allChannels
+      ? [...activeChannelIds, ...(showInactive ? inactiveChannelIds : [])]
+      : [];
+    const showCollapseChevron = g.allChannels && inactiveChannelIds.length > 0;
+    const healthyChildIds = activeChannelIds.filter((id) => !channelNavHasProblem(id));
+    const ids = [...hubIds, ...childIds];
     const items = ids
       .map((id) => byId[id])
       .filter(Boolean)
       .map((n) => {
-        const channelWarn = Boolean(navChannelBadge(n.id));
+        const inactive = CHANNEL_DEFS.some((c) => c.id === n.id) && !channelNavIsActive(n.id);
+        const channelWarn = !inactive && channelNavHasProblem(n.id);
         const profileWarn = n.id === 'profile' && integrationsProblem;
         const warn = channelWarn || profileWarn;
-        const badge = navChannelBadge(n.id) || (profileWarn ? navProblemDot('Credentials need attention') : '');
-        const recentClass = recentIds.includes(n.id) ? ' nav-item-recent nav-item-channel-child' : '';
+        const badge = profileWarn ? navProblemDot('Credentials need attention') : '';
+        const isChannelChild = CHANNEL_DEFS.some((c) => c.id === n.id);
+        const childClass = isChannelChild ? ' nav-item-channel-child' : '';
         const isHub = n.id === 'channels';
         // Never nest <button> inside <button> — browser ejects the chevron onto its own row.
         const inner = `<span class="nav-ico">${ICONS[n.id] || ICONS.channels || ''}</span><span class="label-text">${n.label}</span>${badge}`;
         if (isHub) {
-          // Chevron to the RIGHT of Channels (same row). Never nest buttons.
+          const collapseBtn = showCollapseChevron
+            ? `<button type="button" class="nav-channels-collapse${channelsCollapsed ? ' is-collapsed' : ''}" data-channels-collapse title="${channelsCollapsed ? 'Show inactive channels' : 'Hide inactive channels'}" aria-label="${channelsCollapsed ? 'Show inactive channels' : 'Hide inactive channels'}" aria-expanded="${channelsCollapsed ? 'false' : 'true'}"><span class="nav-channels-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="nav-channels-chevron-stem" d="M8 3.25v9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="nav-channels-chevron-head" d="M4.4 8.9 8 12.4l3.6-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`
+            : '';
           return `<div class="nav-channels-hub-row">
       <button type="button" class="nav-item ${page === n.id ? 'active' : ''} nav-item-channels-hub" data-page="${n.id}" title="${escapeAttr(n.title)}">${inner}</button>
-      <button type="button" class="nav-channels-collapse${channelsCollapsed ? ' is-collapsed' : ''}" data-channels-collapse title="${channelsCollapsed ? 'Show recent channels' : 'Hide recent channels'}" aria-label="${channelsCollapsed ? 'Show recent channels' : 'Hide recent channels'}" aria-expanded="${channelsCollapsed ? 'false' : 'true'}"><span class="nav-channels-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="nav-channels-chevron-stem" d="M8 3.25v9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="nav-channels-chevron-head" d="M4.4 8.9 8 12.4l3.6-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      ${collapseBtn}
     </div>`;
         }
-        return `<button type="button" class="nav-item ${page === n.id ? 'active' : ''}${warn ? ' nav-item-warn' : ''}${recentClass}" data-page="${n.id}" title="${escapeAttr(n.title)}">${inner}</button>`;
+        if (isChannelChild) {
+          const problem = !inactive && channelNavHasProblem(n.id);
+          const prioRank = inactive || problem ? 0 : healthyChildIds.indexOf(n.id) + 1;
+          const prioTotal = healthyChildIds.length;
+          const prioBadge = inactive
+            ? ''
+            : problem
+              ? navPriorityProblemBadgeHtml(channelNavProblemTitle(n.id))
+              : prioRank > 0
+                ? navPriorityBadgeHtml(prioRank, Math.max(1, prioTotal))
+                : '';
+          const grip = inactive ? '' : navDragGripHtml();
+          const inactiveClass = inactive ? ' nav-channel-row-inactive' : '';
+          const inactiveBtnClass = inactive ? ' nav-item-channel-inactive' : '';
+          return `<div class="nav-channel-row${inactiveClass}" draggable="false" data-channel-id="${escapeAttr(n.id)}" data-channel-active="${inactive ? '0' : '1'}">
+      ${grip}
+      <button type="button" class="nav-item ${page === n.id ? 'active' : ''}${warn ? ' nav-item-warn' : ''}${childClass}${inactiveBtnClass}" data-page="${n.id}" title="${escapeAttr(n.title)}">${inner}</button>
+      ${prioBadge}
+    </div>`;
+        }
+        return `<button type="button" class="nav-item ${page === n.id ? 'active' : ''}${warn ? ' nav-item-warn' : ''}" data-page="${n.id}" title="${escapeAttr(n.title)}">${inner}</button>`;
       })
       .join('');
     if (!items) return '';
     const labelHtml =
       g.hideLabel || !g.label ? '' : `<div class="nav-group-label">${g.label}</div>`;
-    return `<div class="nav-group${g.recentChannels ? ' nav-group-channels' : ''}">${labelHtml}${items}</div>`;
+    return `<div class="nav-group${g.allChannels ? ' nav-group-channels' : ''}">${labelHtml}${items}</div>`;
   }).join('');
   navEl.querySelectorAll('[data-channels-collapse]').forEach((btn) => {
     btn.onclick = (e) => {
@@ -3224,7 +5408,7 @@ function renderNav() {
   navEl.querySelectorAll('[data-page]').forEach((btn) => {
     btn.onclick = () => {
       page = btn.dataset.page;
-      if (CHANNEL_DEFS.some((c) => c.id === page)) touchRecentChannel(page);
+      touchRecentChannel(page);
       if (page === 'profile') {
         openProfileTile = '';
         const h = (location.hash || '').replace(/^#/, '');
@@ -3236,22 +5420,178 @@ function renderNav() {
       render();
     };
   });
+  bindChannelNavDrag();
 
   const brain = byId.brain;
   if (navBrainSlot && brain) {
-    const active = page === 'brain' ? ' active' : '';
-    navBrainSlot.innerHTML = `<div class="sidebar-brain-glow${active}">
-      <button type="button" class="sidebar-brain-btn${active}" data-page="brain" title="${escapeAttr(brain.title)}">
+    const wantActive = page === 'brain';
+    // Keep the glow node alive across renderNav() — recreating it restarts brain-glow-spin.
+    let glow = navBrainSlot.querySelector('.sidebar-brain-glow');
+    let btn = navBrainSlot.querySelector('[data-page="brain"]');
+    if (!glow || !btn) {
+      navBrainSlot.innerHTML = `<div class="sidebar-brain-glow${wantActive ? ' active' : ''}">
+      <button type="button" class="sidebar-brain-btn${wantActive ? ' active' : ''}" data-page="brain" title="${escapeAttr(brain.title)}">
         <span class="nav-ico">${ICONS.brain}</span>
-        <span class="label-text">${brain.label}</span>
+        <span class="label-text">${escapeHtml(brain.label)}</span>
       </button>
     </div>`;
-    navBrainSlot.querySelector('[data-page="brain"]').onclick = () => {
-      page = 'brain';
-      setNavOpen(false);
-      render();
-    };
+      glow = navBrainSlot.querySelector('.sidebar-brain-glow');
+      btn = navBrainSlot.querySelector('[data-page="brain"]');
+    } else {
+      glow.classList.toggle('active', wantActive);
+      btn.classList.toggle('active', wantActive);
+      btn.title = brain.title;
+      const label = btn.querySelector('.label-text');
+      if (label) label.textContent = brain.label;
+    }
+    if (btn) {
+      btn.onclick = () => {
+        page = 'brain';
+        setNavOpen(false);
+        render();
+      };
+    }
   }
+}
+
+function bindChannelNavDrag() {
+  const group = navEl.querySelector('.nav-group-channels');
+  if (!group) return;
+  const rows = () => [...group.querySelectorAll('.nav-channel-row[data-channel-id]')];
+  const activeRows = () => rows().filter((r) => r.dataset.channelActive !== '0');
+  if (!activeRows().length) return;
+
+  let dragRow = null;
+  let originOrder = null;
+
+  const persistDomOrder = () => {
+    const activeIds = activeRows()
+      .map((r) => r.dataset.channelId || '')
+      .filter(Boolean);
+    const inactiveIds = readChannelNavOrder().filter((id) => !channelNavIsActive(id));
+    for (const c of CHANNEL_DEFS) {
+      if (!channelNavIsActive(c.id) && !inactiveIds.includes(c.id)) inactiveIds.push(c.id);
+    }
+    const ids = [...activeIds, ...inactiveIds];
+    if (ids.length) void persistChannelNavOrderToServer(ids);
+  };
+
+  const clearDragUi = () => {
+    group.classList.remove('is-channel-sorting');
+    rows().forEach((r) => {
+      r.classList.remove('is-dragging', 'is-drag-over');
+      r.draggable = false;
+    });
+  };
+
+  /** Live insert among active rows only — inactive stay pinned at the bottom. */
+  const placeDragRow = (clientY) => {
+    if (!dragRow) return;
+    const others = activeRows().filter((r) => r !== dragRow);
+    let insertBeforeEl = null;
+    for (const r of others) {
+      const box = r.getBoundingClientRect();
+      const mid = box.top + box.height / 2;
+      if (clientY < mid) {
+        insertBeforeEl = r;
+        break;
+      }
+    }
+    const firstInactive = rows().find((r) => r.dataset.channelActive === '0');
+    if (insertBeforeEl) {
+      if (dragRow.nextElementSibling !== insertBeforeEl) {
+        group.insertBefore(dragRow, insertBeforeEl);
+      }
+    } else if (firstInactive) {
+      if (dragRow.nextElementSibling !== firstInactive) {
+        group.insertBefore(dragRow, firstInactive);
+      }
+    } else {
+      const last = others[others.length - 1];
+      if (last && dragRow.previousElementSibling !== last) {
+        group.appendChild(dragRow);
+      }
+    }
+    refreshChannelPriorityBadges(group);
+  };
+
+  activeRows().forEach((row) => {
+    const grip = row.querySelector('.nav-drag-grip');
+    if (!grip) return;
+
+    // Only the grip arms drag — click the label still navigates; items never leave the list.
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button != null && e.button !== 0) return;
+      row.draggable = true;
+      const disarm = () => {
+        if (dragRow !== row) row.draggable = false;
+        window.removeEventListener('pointerup', disarm);
+        window.removeEventListener('pointercancel', disarm);
+      };
+      window.addEventListener('pointerup', disarm);
+      window.addEventListener('pointercancel', disarm);
+    });
+
+    row.addEventListener('dragstart', (e) => {
+      if (!row.draggable) {
+        e.preventDefault();
+        return;
+      }
+      dragRow = row;
+      originOrder = rows().map((r) => r.dataset.channelId || '');
+      row.classList.add('is-dragging');
+      group.classList.add('is-channel-sorting');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', row.dataset.channelId || '');
+        const ghost = row.cloneNode(true);
+        ghost.classList.add('nav-channel-drag-ghost');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.style.cssText = `position:absolute;top:-9999px;left:-9999px;width:${row.getBoundingClientRect().width}px;opacity:0.92;pointer-events:none;`;
+        document.body.appendChild(ghost);
+        e.dataTransfer.setDragImage(ghost, 20, 12);
+        requestAnimationFrame(() => ghost.remove());
+      } catch {
+        /* ignore */
+      }
+    });
+
+    row.addEventListener('dragend', () => {
+      const next = rows().map((r) => r.dataset.channelId || '');
+      const changed = Boolean(dragRow) && originOrder && next.join(',') !== originOrder.join(',');
+      clearDragUi();
+      dragRow = null;
+      originOrder = null;
+      if (changed) {
+        persistDomOrder();
+        renderNav();
+      }
+    });
+  });
+
+  group.addEventListener('dragover', (e) => {
+    if (!dragRow) return;
+    // Constrain reorder to the channel list bounds — ignore Y outside the group.
+    const box = group.getBoundingClientRect();
+    if (e.clientY < box.top || e.clientY > box.bottom) {
+      e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    try {
+      e.dataTransfer.dropEffect = 'move';
+    } catch {
+      /* ignore */
+    }
+    placeDragRow(e.clientY);
+  });
+
+  group.addEventListener('drop', (e) => {
+    if (!dragRow) return;
+    e.preventDefault();
+    const box = group.getBoundingClientRect();
+    if (e.clientY >= box.top && e.clientY <= box.bottom) placeDragRow(e.clientY);
+  });
 }
 
 function setNavOpen(open) {
@@ -3267,14 +5607,217 @@ function setNavOpen(open) {
   if (on && notifyOpen) setNotifyOpen(false);
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'halo_sidebar_collapsed';
+
+function readSidebarCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeSidebarCollapsed(on) {
+  try {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, on ? '1' : '0');
+  } catch {
+    /* ignore */
+  }
+}
+
+function syncSidebarCollapseUi() {
+  const sidebar = document.getElementById('sidebar');
+  const btn = document.getElementById('btn-sidebar-collapse');
+  const desktop = window.innerWidth > 900;
+  const collapsed = desktop && readSidebarCollapsed();
+  if (sidebar) sidebar.classList.toggle('is-collapsed', collapsed);
+  document.body.classList.toggle('sidebar-collapsed', collapsed);
+  if (btn) {
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  }
+}
+
+function bindSidebarCollapse() {
+  const btn = document.getElementById('btn-sidebar-collapse');
+  if (!btn || btn.dataset.bound === '1') {
+    syncSidebarCollapseUi();
+    return;
+  }
+  btn.dataset.bound = '1';
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (window.innerWidth <= 900) return;
+    writeSidebarCollapsed(!readSidebarCollapsed());
+    syncSidebarCollapseUi();
+  });
+  syncSidebarCollapseUi();
+}
+
 function updateBell() {
   const n = notifications.unread || 0;
-  if (n > 0) {
-    bellBadge.textContent = n > 99 ? '99+' : String(n);
-    bellBadge.classList.remove('hidden');
-  } else {
-    bellBadge.classList.add('hidden');
+  const label = n > 99 ? '99+' : String(n);
+  if (bellBadge) {
+    if (n > 0) {
+      bellBadge.textContent = label;
+      bellBadge.classList.remove('hidden');
+    } else {
+      bellBadge.classList.add('hidden');
+    }
   }
+  if (accountMenuBellBadge) {
+    if (n > 0) {
+      accountMenuBellBadge.textContent = label;
+      accountMenuBellBadge.classList.remove('hidden');
+    } else {
+      accountMenuBellBadge.classList.add('hidden');
+    }
+  }
+}
+
+function stageAIntervalHours() {
+  const val = Number(settings?.stageA?.intervalValue);
+  const unit = String(settings?.stageA?.intervalUnit || 'hours');
+  if (!Number.isFinite(val) || val <= 0) return 48;
+  if (unit === 'minutes') return val / 60;
+  if (unit === 'days') return val * 24;
+  return val;
+}
+
+/** User-facing intake max (native live + silent external fill under the hood). */
+function leadSearchCapsForInterval() {
+  const hours = stageAIntervalHours();
+  if (hours < 24) return { linkedin: 20, x: 12, instagram: 8 };
+  if (hours < 48) return { linkedin: 30, x: 20, instagram: 12 };
+  if (hours < 96) return { linkedin: 40, x: 25, instagram: 18 };
+  return { linkedin: 50, x: 30, instagram: 24 };
+}
+
+function capLeadSearchRun(channel, raw) {
+  const caps = leadSearchCapsForInterval();
+  const hard = caps[channel] ?? 10;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(Math.round(n), hard));
+}
+
+function accountInitial() {
+  const name = String(haloMe?.displayName || haloMe?.email || '').trim();
+  if (!name) return '?';
+  const parts = name.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name.slice(0, 1).toUpperCase();
+}
+
+function syncAccountAvatarUi() {
+  const img = document.getElementById('account-avatar-img');
+  const fallback = document.getElementById('account-avatar-fallback');
+  const btn = document.getElementById('btn-account');
+  const adminItem = document.getElementById('account-menu-admin');
+  const menuImg = document.getElementById('account-menu-avatar-img');
+  const menuFallback = document.getElementById('account-menu-avatar-fallback');
+  const menuName = document.getElementById('account-menu-name');
+  const menuEmail = document.getElementById('account-menu-email');
+  const url = String(haloMe?.avatarUrl || '').trim();
+  if (fallback) fallback.textContent = accountInitial();
+  if (menuFallback) menuFallback.textContent = accountInitial();
+  if (img) {
+    if (url) {
+      img.src = url;
+      img.classList.remove('hidden');
+      img.onerror = () => {
+        img.classList.add('hidden');
+        img.removeAttribute('src');
+      };
+    } else {
+      img.classList.add('hidden');
+      img.removeAttribute('src');
+    }
+  }
+  if (menuImg) {
+    if (url) {
+      menuImg.src = url;
+      menuImg.classList.remove('hidden');
+      menuImg.onerror = () => {
+        menuImg.classList.add('hidden');
+        menuImg.removeAttribute('src');
+      };
+    } else {
+      menuImg.classList.add('hidden');
+      menuImg.removeAttribute('src');
+    }
+  }
+  if (btn) {
+    const title = String(haloMe?.displayName || haloMe?.email || 'Account').trim();
+    btn.title = title;
+    btn.setAttribute('aria-label', `${title} menu`);
+  }
+  if (menuName) menuName.textContent = String(haloMe?.displayName || 'Account').trim() || 'Account';
+  if (menuEmail) menuEmail.textContent = String(haloMe?.email || 'Signed in').trim() || 'Signed in';
+  if (adminItem) {
+    const admin = haloMe?.isWaffiAdmin === true;
+    adminItem.classList.toggle('hidden', !admin);
+    adminItem.hidden = !admin;
+  }
+}
+
+let accountMenuOpen = false;
+
+function setAccountMenuOpen(open) {
+  accountMenuOpen = !!open;
+  const menu = document.getElementById('account-menu');
+  const btn = document.getElementById('btn-account');
+  if (menu) {
+    menu.classList.toggle('hidden', !accountMenuOpen);
+    menu.hidden = !accountMenuOpen;
+  }
+  if (btn) btn.setAttribute('aria-expanded', accountMenuOpen ? 'true' : 'false');
+}
+
+function openProfileFromAccount(section) {
+  page = 'profile';
+  openProfileTile = section || '';
+  if (section) {
+    try {
+      history.replaceState(null, '', `#profile-${section}`);
+    } catch {
+      /* ignore */
+    }
+  } else if (/^#?(profile-)?(general|integrations|billing|admin)$/.test(location.hash || '')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  setNotifyOpen(false);
+  setAccountMenuOpen(false);
+  setNavOpen(false);
+  render();
+}
+
+async function uploadAccountAvatarFile(file) {
+  if (!file) return;
+  if (!/^image\/(png|jpeg|jpg|webp)$/i.test(file.type || '')) {
+    toast('Use a PNG, JPG, or WebP image', true);
+    return;
+  }
+  if (file.size > 2.5 * 1024 * 1024) {
+    toast('Image too large (max 2.5MB)', true);
+    return;
+  }
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read image'));
+    reader.readAsDataURL(file);
+  });
+  const data = await api('/api/auth/avatar', {
+    method: 'POST',
+    body: JSON.stringify({ image: dataUrl, mimeType: file.type || 'image/jpeg' }),
+  });
+  if (!data?.ok) throw new Error(data?.error || 'Upload failed');
+  if (haloMe) haloMe.avatarUrl = data.avatarUrl;
+  syncAccountAvatarUi();
+  toast('Photo updated');
 }
 
 function formatNotifyTime(iso) {
@@ -3363,122 +5906,136 @@ async function persistSwitches(patch) {
   }
 }
 
+function applyChannelFlagsLocally(channels) {
+  if (!channels || typeof channels !== 'object') return;
+  settings.channels = { ...(settings.channels || {}), ...channels };
+}
+
 function bindSwitchAutosave() {
-  const master = document.getElementById('master');
   const stageA = document.getElementById('stageA');
-  const stageB = document.getElementById('stageB');
   const chLi = document.getElementById('ch-linkedin');
   const chX = document.getElementById('ch-x');
   const chIg = document.getElementById('ch-instagram');
   const chEmail = document.getElementById('ch-email');
   const chTg = document.getElementById('ch-telegram');
   const chWa = document.getElementById('ch-whatsapp');
-  const deepResearch = document.getElementById('deepResearch');
 
-  const persistAndRefresh = async (patch) => {
-    await persistSwitches(patch);
+  const persistAndRefresh = async (patch, { refreshPage = true } = {}) => {
+    const ok = await persistSwitches(patch);
+    if (!ok) return false;
+    if (refreshPage) render();
+    else renderNav();
+    return true;
+  };
+
+  const channelPatch = () => ({
+    linkedin: chLi ? chLi.checked : settings.channels?.linkedin,
+    x: chX ? chX.checked : settings.channels?.x,
+    instagram: chIg ? chIg.checked : settings.channels?.instagram,
+    email: chEmail ? chEmail.checked : settings.channels?.email,
+    telegram: chTg ? chTg.checked : settings.channels?.telegram,
+    whatsapp: chWa ? chWa.checked : settings.channels?.whatsapp,
+  });
+
+  if (stageA) {
+    stageA.onchange = async () => {
+      const aOn = stageA.checked;
+      const running = isCampaignRunning();
+      const patch = { stageAEnabled: aOn, channels: channelPatch() };
+      if (running) patch.stageBEnabled = true;
+      settings.stageA.enabled = aOn;
+      if (running) settings.stageB.enabled = true;
+      await persistAndRefresh(patch);
+    };
+  }
+
+  const onChannel = async (e) => {
+    const el = e?.currentTarget;
+    const rawId = String(el?.id || '').replace(/^ch-/, '');
+    if (el?.checked && !channelToggleCanArm(rawId)) {
+      el.checked = false;
+      toast('Connect this channel first', true);
+      return;
+    }
+    const prev = { ...(settings.channels || {}) };
+    const channels = channelPatch();
+    // Optimistic: nav leaves gray / returns to inactive immediately — no top-bar Save.
+    applyChannelFlagsLocally(channels);
+    renderNav();
+    if (el?.closest?.('.ch-toggle')) {
+      const badge = el.closest('.ch-toggle')?.querySelector('.badge, .badge.off');
+      const on = !!el.checked;
+      if (badge) {
+        badge.className = on ? 'badge' : 'badge off';
+        badge.textContent = on ? 'on' : 'off';
+      }
+    }
+    const ok = await persistSwitches({ channels });
+    if (!ok) {
+      applyChannelFlagsLocally(prev);
+      if (el) el.checked = !!prev[el.id?.replace(/^ch-/, '')];
+      renderNav();
+      return;
+    }
+    // Full page refresh keeps badges / session cards in sync with server settings.
     if (
       page === 'dashboard' ||
       page === 'linkedin' ||
       page === 'instagram' ||
       page === 'x' ||
       page === 'email' ||
+      page === 'gmail' ||
+      page === 'outlook' ||
       page === 'telegram' ||
       page === 'whatsapp'
     ) {
       render();
+    } else {
+      renderNav();
     }
-  };
-
-  const channelPatch = () => ({
-    linkedin: chLi ? chLi.checked : settings.channels.linkedin,
-    x: chX ? chX.checked : settings.channels.x,
-    instagram: chIg ? chIg.checked : settings.channels.instagram,
-    email: chEmail ? chEmail.checked : settings.channels.email,
-    telegram: chTg ? chTg.checked : settings.channels.telegram,
-    whatsapp: chWa ? chWa.checked : settings.channels?.whatsapp,
-  });
-
-  if (master) {
-    master.onchange = async () => {
-      const on = master.checked;
-      // Master ON → both stages ON; Master OFF → both stages OFF
-      if (stageA) stageA.checked = on;
-      if (stageB) stageB.checked = on;
-      settings.masterEnabled = on;
-      settings.stageA.enabled = on;
-      settings.stageB.enabled = on;
-      await persistAndRefresh({
-        masterEnabled: on,
-        stageAEnabled: on,
-        stageBEnabled: on,
-        _masterSource: true,
-        channels: channelPatch(),
-      });
-    };
-  }
-
-  const onStageSwitch = async () => {
-    const aOn = stageA ? stageA.checked : settings.stageA.enabled;
-    const bOn = stageB ? stageB.checked : settings.stageB.enabled;
-    // Master is ON only when BOTH stages are on
-    if (master) master.checked = aOn && bOn;
-    settings.masterEnabled = aOn && bOn;
-    settings.stageA.enabled = aOn;
-    settings.stageB.enabled = bOn;
-    await persistAndRefresh({
-      stageAEnabled: aOn,
-      stageBEnabled: bOn,
-      channels: channelPatch(),
-    });
-  };
-
-  if (stageA) stageA.onchange = onStageSwitch;
-  if (stageB) stageB.onchange = onStageSwitch;
-
-  const onChannel = async () => {
-    await persistAndRefresh({ channels: channelPatch() });
   };
   [chLi, chX, chIg, chEmail, chTg, chWa].forEach((el) => {
     if (el) el.onchange = onChannel;
   });
-  if (deepResearch) {
-    deepResearch.onchange = async () => {
-      if (!deepResearchUnlocked()) {
-        deepResearch.checked = false;
-        toast('DeepResearch is a Premium feature', true);
-        return;
-      }
-      settings.deepResearch = deepResearch.checked;
-      await persistAndRefresh({ deepResearch: deepResearch.checked });
-    };
-  }
 }
 
-function channelTile(key, label, enabled, { comingSoon = false, leadsPerCycle = null, leadsPerCycleLabel = null, leadsEditable = true, leadsInputId = 'dashConnectInvites', leadsMax = 100 } = {}) {
-  const cycleLabel = leadsPerCycleLabel || LEADS_PER_CYCLE_LABEL;
-  const title = comingSoon
-    ? `${label} placeholder channel`
-    : `Enable or disable ${label} outreach channel`;
-  const leadsRow =
-    leadsPerCycle != null && !comingSoon && leadsEditable
-      ? `<label class="field field-tight channel-leads-field" title="${escapeAttr(cycleLabel)}">
-          <span class="channel-stat-label">${escapeHtml(cycleLabel)}</span>
-          <input type="number" id="${leadsInputId}" class="sync-max-input" min="0" max="${Number(leadsMax) || 100}" step="1" value="${Number.isFinite(Number(leadsPerCycle)) ? Number(leadsPerCycle) : 0}" />
-        </label>`
-      : leadsPerCycle != null
-        ? `<div class="channel-stat" title="${escapeAttr(cycleLabel)}">
-            <span class="channel-stat-label">${escapeHtml(cycleLabel)}</span>
-            <span class="channel-stat-val">${leadsPerCycle}</span>
-          </div>`
-        : '';
-  return `<div class="tile" title="${escapeAttr(title)}">
-    <h3 title="${escapeAttr(title)}">${label} ${comingSoon ? '<span class="badge off">soon</span>' : enabled ? '<span class="badge">active</span>' : '<span class="badge off">off</span>'}</h3>
-    ${leadsRow}
-    <div class="row">${switchEl(`ch-${key}`, enabled, title)}
-      <span class="muted">${enabled ? 'On' : 'Off'}</span>
+function dashChannelsStripHtml() {
+  const order = readChannelNavOrder();
+  const active = order
+    .map((id) => CHANNEL_DEFS.find((c) => c.id === id))
+    .filter((c) => c && channelNavIsActive(c.id));
+  const n = active.length;
+  const logos = n
+    ? `<div class="dash-ch-stack" role="list" aria-label="Active channels">${active
+        .map((c, idx) => {
+          const problem = channelNavHasProblem(c.id);
+          const title = problem ? `${c.label} — ${channelNavProblemTitle(c.id)}` : c.label;
+          const opacity = n > 1 ? Math.max(0.4, 1 - (idx * 0.6) / (n - 1)) : 1;
+          return `<span class="dash-ch-logo${problem ? ' is-warn' : ''}" role="listitem" title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}" style="--dash-ch-o:${opacity.toFixed(2)};z-index:${n - idx}">
+            <span class="dash-ch-logo-ico" aria-hidden="true">${ICONS[c.id] || ''}</span>
+            ${problem ? '<span class="dash-ch-logo-warn" aria-hidden="true">!</span>' : ''}
+          </span>`;
+        })
+        .join('')}</div>`
+    : `<span class="dash-ch-empty" title="No channels connected — connect one to start outreach" aria-label="No channels connected">+</span>`;
+  return `<div class="dash-channels-strip card">
+    <div class="dash-channels-strip-main">
+      <h3 class="dash-section-label">Channels</h3>
+      ${n ? `<span class="dash-ch-count" title="${n} active">${n}</span>` : ''}
+      ${logos}
     </div>
+    <button type="button" class="btn ghost btn-sm dash-channels-open-btn" id="goto-channels" title="Open Channels page">Manage <span aria-hidden="true">→</span></button>
   </div>`;
+}
+
+function bindDashChannelsStrip() {
+  const goto = document.getElementById('goto-channels');
+  if (goto) {
+    goto.onclick = () => {
+      page = 'channels';
+      render();
+    };
+  }
 }
 
 function infoTip(text) {
@@ -3490,257 +6047,488 @@ function infoTip(text) {
   </span>`;
 }
 
-function deepResearchUnlocked() {
-  const role = String(haloMe?.role || '').toLowerCase();
-  const ws = String(haloMe?.workspaceId || '').toLowerCase();
-  return role === 'owner' || ws === 'default' || ws === 'waffi';
+function currentBrainOutcomeId() {
+  return normalizeBrainOutcomeId(settings?.brain?.outcome) || 'meeting';
 }
 
-function deepResearchInfoTip(s) {
-  const tools = Array.isArray(s?.deepResearchTools) && s.deepResearchTools.length
-    ? s.deepResearchTools
-    : [
-        { title: 'Website reader', blurb: 'HTTP homepage first; Apify Web Fetch on antibot.' },
-        { title: 'Brave Search', blurb: 'Short searches from card fields and sub-link domains.' },
-      ];
-  const list = tools
-    .map(
-      (t) =>
-        `<li>
-          <span class="deep-tools-li-ico" aria-hidden="true">◆</span>
-          <span><strong>${escapeHtml(t.title || t.id || 'Tool')}</strong><span class="deep-tools-li-blurb">${escapeHtml(t.blurb || '')}</span></span>
-        </li>`
-    )
+/** Outcome-aware copy for Simple Dashboard funnel + KPIs. Meeting is fully designed; others are presets. */
+function outcomeDashboardPreset(outcomeId) {
+  const id = normalizeBrainOutcomeId(outcomeId) || 'meeting';
+  const meta = BRAIN_OUTCOMES.find((o) => o.id === id) || BRAIN_OUTCOMES[0];
+  const presets = {
+    meeting: {
+      winLabel: 'Meetings booked',
+      winHint: 'Active ✅ — lead accepted a concrete slot / call',
+      chatLabel: 'In conversation',
+      decidedLabel: 'Win among closed',
+      decidedHint: 'Active ÷ (Active + Lost). Real CRM statuses — not a predicted close rate.',
+      stages: [
+        { key: 'Lead😴', label: 'Invited', sub: 'Waiting / enrich' },
+        { key: 'Conversation 💬', label: 'In talk', sub: 'Thread open' },
+        { key: 'Active ✅', label: 'Booked', sub: 'Meeting secured', win: true },
+        { key: 'Lost❌', label: 'Lost', sub: 'Closed out' },
+      ],
+      analyticsLabels: {
+        active: 'Meetings booked',
+        conversation: 'In conversation',
+        winRate: 'Win among closed %',
+      },
+    },
+    conversion: {
+      winLabel: 'Yes won',
+      winHint: 'Active ✅ — explicit yes to your CTA',
+      chatLabel: 'In conversation',
+      decidedLabel: 'Win among closed',
+      decidedHint: 'Active ÷ (Active + Lost) from CRM statuses.',
+      stages: [
+        { key: 'Lead😴', label: 'Queued', sub: 'Outreach pending' },
+        { key: 'Conversation 💬', label: 'Pitching', sub: 'Thread open' },
+        { key: 'Active ✅', label: 'Yes', sub: 'CTA accepted', win: true },
+        { key: 'Lost❌', label: 'Lost', sub: 'Closed out' },
+      ],
+      analyticsLabels: {
+        active: 'Yes won',
+        conversation: 'Pitching',
+        winRate: 'Win among closed %',
+      },
+    },
+    qualification: {
+      winLabel: 'Qualified',
+      winHint: 'Active ✅ — checklist answered',
+      chatLabel: 'Qualifying',
+      decidedLabel: 'Qualified among closed',
+      decidedHint: 'Active ÷ (Active + Lost) from CRM statuses.',
+      stages: [
+        { key: 'Lead😴', label: 'To qualify', sub: 'Not asked yet' },
+        { key: 'Conversation 💬', label: 'Asking', sub: 'Collecting answers' },
+        { key: 'Active ✅', label: 'Qualified', sub: 'Fit confirmed', win: true },
+        { key: 'Lost❌', label: 'Lost', sub: 'Closed out' },
+      ],
+      analyticsLabels: {
+        active: 'Qualified',
+        conversation: 'Qualifying',
+        winRate: 'Qualified among closed %',
+      },
+    },
+    insight: {
+      winLabel: 'Insights in',
+      winHint: 'Active ✅ — substantive answer captured',
+      chatLabel: 'Asking',
+      decidedLabel: 'Insight among closed',
+      decidedHint: 'Active ÷ (Active + Lost) from CRM statuses.',
+      stages: [
+        { key: 'Lead😴', label: 'To ask', sub: 'Not contacted' },
+        { key: 'Conversation 💬', label: 'Asking', sub: 'Waiting on answer' },
+        { key: 'Active ✅', label: 'Answered', sub: 'Insight captured', win: true },
+        { key: 'Lost❌', label: 'Lost', sub: 'Closed out' },
+      ],
+      analyticsLabels: {
+        active: 'Insights captured',
+        conversation: 'Asking',
+        winRate: 'Insight among closed %',
+      },
+    },
+    introduction: {
+      winLabel: 'Intros secured',
+      winHint: 'Active ✅ — concrete intro / referral given',
+      chatLabel: 'Asking',
+      decidedLabel: 'Intro among closed',
+      decidedHint: 'Active ÷ (Active + Lost) from CRM statuses.',
+      stages: [
+        { key: 'Lead😴', label: 'To ask', sub: 'Not asked yet' },
+        { key: 'Conversation 💬', label: 'Asking', sub: 'Intro requested' },
+        { key: 'Active ✅', label: 'Intro', sub: 'Referral secured', win: true },
+        { key: 'Lost❌', label: 'Lost', sub: 'Closed out' },
+      ],
+      analyticsLabels: {
+        active: 'Intros secured',
+        conversation: 'Asking',
+        winRate: 'Intro among closed %',
+      },
+    },
+    custom: {
+      winLabel: 'Goal met',
+      winHint: 'Active ✅ — your custom Active rules fired',
+      chatLabel: 'In conversation',
+      decidedLabel: 'Win among closed',
+      decidedHint: 'Active ÷ (Active + Lost) from CRM statuses.',
+      stages: [
+        { key: 'Lead😴', label: 'Lead', sub: 'In pipeline' },
+        { key: 'Conversation 💬', label: 'Chat', sub: 'Thread open' },
+        { key: 'Active ✅', label: 'Won', sub: 'Custom goal', win: true },
+        { key: 'Lost❌', label: 'Lost', sub: 'Closed out' },
+      ],
+      analyticsLabels: {
+        active: 'Goal met',
+        conversation: 'In conversation',
+        winRate: 'Win among closed %',
+      },
+    },
+  };
+  const preset = presets[id] || presets.meeting;
+  return {
+    id,
+    label: meta.label,
+    oneLiner: meta.oneLiner,
+    ...preset,
+  };
+}
+
+function applyOutcomeAnalyticsLabels(metrics) {
+  const labels = outcomeDashboardPreset(currentBrainOutcomeId()).analyticsLabels || {};
+  return (metrics || []).map((m) => {
+    const next = labels[m.id];
+    return next ? { ...m, label: next } : m;
+  });
+}
+
+let goalHeadlineTimer = null;
+let goalHeadlineInFlight = false;
+
+/**
+ * Ask Cohere for a 3–5 word personalized dashboard goal title from Master + outcome.
+ * No-ops if Master is empty. Debounced; persists via /api/brain/goal-headline.
+ */
+function refreshGoalHeadline(opts = {}) {
+  const masterPrompt = String(
+    opts.masterPrompt ??
+      document.getElementById('brain-user-prompt')?.value ??
+      settings?.brain?.userPrompt ??
+      ''
+  ).trim();
+  if (!masterPrompt || masterPrompt === MASTER_HELP_CMD || masterPrompt.length < 24) return;
+  const outcomeId = normalizeBrainOutcomeId(
+    opts.outcome ?? document.getElementById('brain-outcome')?.value ?? settings?.brain?.outcome
+  );
+  if (!outcomeId) return;
+  const outcomeLabel =
+    BRAIN_OUTCOMES.find((o) => o.id === outcomeId)?.label || outcomeId;
+  const delay = opts.immediate ? 0 : 600;
+  if (goalHeadlineTimer) clearTimeout(goalHeadlineTimer);
+  goalHeadlineTimer = setTimeout(async () => {
+    if (goalHeadlineInFlight) return;
+    goalHeadlineInFlight = true;
+    try {
+      const data = await api('/api/brain/goal-headline', {
+        method: 'POST',
+        body: JSON.stringify({ masterPrompt, outcome: outcomeId, outcomeLabel }),
+      });
+      if (data?.goalHeadline && settings?.brain) {
+        settings.brain.goalHeadline = data.goalHeadline;
+        const titleEl = document.getElementById('dash-outcome-title');
+        if (titleEl) titleEl.textContent = data.goalHeadline;
+      }
+    } catch {
+      /* soft fail — keep previous / default label */
+    } finally {
+      goalHeadlineInFlight = false;
+    }
+  }, delay);
+}
+
+function dashOutcomeHeroHtml(counts = {}) {
+  const preset = outcomeDashboardPreset(currentBrainOutcomeId());
+  const lead = Number(counts['Lead😴']) || 0;
+  const chat = Number(counts['Conversation 💬']) || 0;
+  const active = Number(counts['Active ✅']) || 0;
+  const lost = Number(counts['Lost❌']) || 0;
+  const decided = active + lost;
+  const winPct = decided > 0 ? Math.round((active / decided) * 1000) / 10 : null;
+  const total = preset.stages.reduce((sum, st) => sum + (Number(counts[st.key]) || 0), 0);
+  const stages = preset.stages
+    .map((st) => {
+      const n = Number(counts[st.key]) || 0;
+      const color = crmStatusColor(st.key);
+      const share = total ? Math.round((n / total) * 100) : 0;
+      return `<button type="button" class="dash-funnel-step${st.win ? ' is-win' : ''}" role="listitem" data-dash-status="${escapeAttr(st.key)}" title="${escapeAttr(`${st.label} · ${st.sub} · ${st.key} · ${n} — open in Network`)}" style="--dash-step-color:${color}">
+        <span class="dash-funnel-label"><span class="dash-funnel-dot" aria-hidden="true"></span>${escapeHtml(st.label)}</span>
+        <span class="dash-funnel-figure">
+          <strong class="dash-funnel-val">${n}</strong>
+          ${total ? `<span class="dash-funnel-share">${share}%</span>` : ''}
+        </span>
+      </button>`;
+    })
     .join('');
-  return `<span class="info-tip info-tip-panel deep-info-tip" tabindex="0">
-    <span class="info-tip-ico deep-info-ico" aria-hidden="true">i</span>
-    <span class="info-tip-bubble deep-tools-bubble" role="tooltip">
-      <span class="deep-tools-head">
-        <span class="deep-tools-mark" aria-hidden="true">${ICONS.deepResearch || ''}</span>
-        <strong class="deep-tools-title">DeepResearch</strong>
-        <span class="deep-premium-pill">Premium</span>
-      </span>
-      <p class="deep-tools-lead">Runs after basic enrich — before score and ice. Never opens the main profile Link.</p>
-      <ul class="deep-tools-list">${list}</ul>
-      <p class="deep-tools-note">Included on Growth+ plans. Starter cabinets see this tile locked.</p>
-    </span>
-  </span>`;
+  const leadColor = crmStatusColor('Lead😴');
+  const chatColor = crmStatusColor('Conversation 💬');
+  const openTotal = lead + chat;
+  const bar = preset.stages
+    .map((st) => {
+      const n = Number(counts[st.key]) || 0;
+      if (!total || !n) return '';
+      return `<span class="dash-funnel-bar-seg" style="flex:${n};--dash-step-color:${crmStatusColor(st.key)}"></span>`;
+    })
+    .join('');
+
+  const decidedTitle = `${preset.decidedHint} ${decided ? `${active} of ${decided} closed.` : 'No closed leads yet.'}`;
+  const openTitle = `Open pipeline · ${lead} invited · ${chat} in talk`;
+  const goalTitle =
+    String(settings?.brain?.goalHeadline || '')
+      .replace(/\s+/g, ' ')
+      .trim() || preset.label;
+
+  return `<section class="dash-outcome-hero card" aria-labelledby="dash-outcome-title">
+    <div class="dash-outcome-hero-top">
+      <div class="dash-outcome-copy" title="${escapeAttr(`Campaign goal · ${goalTitle} — ${preset.oneLiner}`)}">
+        <span class="dash-outcome-badge" aria-hidden="true">${outcomeIconSvg(preset.id)}</span>
+        <h2 id="dash-outcome-title" class="dash-outcome-title">${escapeHtml(goalTitle)}</h2>
+      </div>
+      <div class="dash-outcome-actions">
+        <button type="button" class="dash-outcome-link" id="goto-crm" title="Open Network page">Network <span aria-hidden="true">→</span></button>
+        <button type="button" class="dash-outcome-link" id="goto-brain" title="Open Agent outcome settings">Agent <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="dash-funnel-wrap">
+      <div class="dash-funnel" role="list">${stages}</div>
+      <div class="dash-funnel-bar${total ? '' : ' is-empty'}" aria-hidden="true">${bar}</div>
+    </div>
+    <div class="dash-kpi-row">
+      <div class="dash-kpi dash-kpi-primary" title="${escapeAttr(preset.winHint)}">
+        <span class="dash-kpi-label">${escapeHtml(preset.winLabel)}</span>
+        <strong class="dash-kpi-value">${active}</strong>
+      </div>
+      <div class="dash-kpi" title="${escapeAttr(`${preset.chatLabel} · Conversation 💬`)}">
+        <span class="dash-kpi-label">${escapeHtml(preset.chatLabel)}</span>
+        <strong class="dash-kpi-value">${chat}</strong>
+      </div>
+      <div class="dash-kpi" title="${escapeAttr(decidedTitle)}">
+        <span class="dash-kpi-label">${escapeHtml(preset.decidedLabel)}</span>
+        <strong class="dash-kpi-value">${winPct == null ? '—' : `${winPct}%`}</strong>
+        <span class="dash-kpi-meter" aria-hidden="true"><i style="width:${winPct == null ? 0 : Math.min(100, winPct)}%"></i></span>
+      </div>
+      <div class="dash-kpi" title="${escapeAttr(openTitle)}">
+        <span class="dash-kpi-label">Open pipeline</span>
+        <strong class="dash-kpi-value">${openTotal}</strong>
+        <span class="dash-kpi-meter is-split" aria-hidden="true">${
+          openTotal
+            ? `<i style="flex:${lead};background:${leadColor}"></i><i style="flex:${chat};background:${chatColor}"></i>`
+            : ''
+        }</span>
+      </div>
+    </div>
+  </section>`;
 }
 
-function leadQualityCardHtml() {
-  const all = Object.values(crmKanban || {}).flat();
-  const scored = all.filter((l) => l.leadScore != null && Number.isFinite(Number(l.leadScore)));
-  if (!scored.length) {
-    return `<div class="tile lead-quality-tile muted" title="ICP scores fill in after LinkedIn enrich">
-      <h3>Lead Quality</h3>
-      <p class="muted">Scores (1–10) appear after Apify enrich vs Client portrait.</p>
-    </div>`;
+function bindDashOutcomeHero() {
+  const gotoCrm = document.getElementById('goto-crm');
+  if (gotoCrm) {
+    gotoCrm.onclick = () => {
+      page = 'crm';
+      render();
+    };
   }
-  const avg = Math.round((scored.reduce((s, l) => s + Number(l.leadScore), 0) / scored.length) * 10) / 10;
-  let hot = 0;
-  let warm = 0;
-  let cold = 0;
-  for (const l of scored) {
-    const n = Number(l.leadScore);
-    if (n >= 8) hot++;
-    else if (n >= 5) warm++;
-    else cold++;
+  const gotoBrain = document.getElementById('goto-brain');
+  if (gotoBrain) {
+    gotoBrain.onclick = () => {
+      page = 'brain';
+      render();
+    };
   }
-  return `<div class="tile lead-quality-tile" title="ICP fit from LinkedIn enrich">
-    <h3>Lead Quality</h3>
-    <div class="lead-quality-avg">Avg <strong>${avg}</strong>/10 · ${scored.length} scored</div>
-    <div class="lead-quality-dist muted">${hot} hot (8–10) · ${warm} warm (5–7) · ${cold} cold (1–4)</div>
-  </div>`;
+  view.querySelectorAll('[data-dash-status]').forEach((btn) => {
+    btn.onclick = () => {
+      const st = btn.getAttribute('data-dash-status') || '';
+      crmStatusFilter = st;
+      page = 'crm';
+      render();
+    };
+  });
 }
 
 function renderDashboard() {
-  const s = settings;
   const c = counts?.counts || {};
-  setPageHeader('Dashboard', 'CRM health, stages, and channels');
+  const preset = outcomeDashboardPreset(currentBrainOutcomeId());
+  setPageHeader('Dashboard', preset.label);
   titleEl.title = 'Overview';
-  const stageAInfo = s.stageA.hint || 'Stage A: find leads, send ice-breakers, and connection invites.';
-  const stageBInfo = s.stageB.hint || 'Stage B: read inbox replies and run silence follow-ups.';
-  const silenceInfo = 'After N business days without a reply, mark the lead Lost. Toggle skips Saturday/Sunday when counting.';
   view.innerHTML = `
-    <div class="dash-top-split">
-      <div class="dash-crm-hero card">
-        <div class="dash-crm-hero-top">
-          <h3 class="dash-section-label">CRM snapshot</h3>
-          <button type="button" class="btn ghost btn-sm dash-crm-open-btn" id="goto-crm" title="Open CRM page">CRM</button>
-        </div>
-        <div class="dash-crm-body">
-          ${buildCrmSnapshotDonut(c)}
-        </div>
-      </div>
-
-      <div class="dash-stage-rail">
-        <div class="tile tile-compact dash-rail-master">
-          <div class="tile-compact-head">
-            <h3>Master ${s.masterEnabled ? '<span class="badge">both on</span>' : '<span class="badge off">off</span>'}</h3>
-            ${switchEl('master', s.masterEnabled, 'Enable both stages')}
+    <div class="dash-simple">
+      ${dashOutcomeHeroHtml(c)}
+      ${dashChannelsStripHtml()}
+      <div class="card analytics-canvas" id="analytics-canvas">
+        <div class="analytics-toolbar">
+          <div class="analytics-tabs" role="tablist">
+            <button type="button" class="analytics-tab active" data-tab="pipeline">Pipeline</button>
+            <button type="button" class="analytics-tab" data-tab="rates">Rates</button>
+            <button type="button" class="analytics-tab" data-tab="lost" title="Lost reasons">Lost</button>
+            <button type="button" class="analytics-tab" data-tab="outreach">Outreach</button>
+            <button type="button" class="analytics-tab" data-tab="health">Session</button>
+          </div>
+          <div class="analytics-controls">
+            <select id="analytics-range" title="Timeframe">
+              <optgroup label="Hours">
+                <option value="1h">1h</option>
+                <option value="6h">6h</option>
+                <option value="12h">12h</option>
+                <option value="24h">24h</option>
+              </optgroup>
+              <optgroup label="Days">
+                <option value="3d">3 days</option>
+                <option value="7d">7 days</option>
+                <option value="14d">14 days</option>
+                <option value="30d" selected>30 days</option>
+                <option value="60d">60 days</option>
+                <option value="90d">90 days</option>
+              </optgroup>
+              <optgroup label="Longer">
+                <option value="180d">6 months</option>
+                <option value="365d">1 year</option>
+                <option value="all">All time</option>
+              </optgroup>
+              <optgroup label="Custom">
+                <option value="custom">Custom…</option>
+              </optgroup>
+            </select>
+            <select id="analytics-bucket" title="Interval">
+              <option value="auto" selected>Auto</option>
+              <option value="hour">Hourly</option>
+              <option value="day">Daily</option>
+              <option value="week">Weekly</option>
+            </select>
           </div>
         </div>
-        <div class="dash-stage-pair">
-          <div class="tile tile-compact">
-            <div class="tile-compact-head">
-              <h3>Stage A ${infoTip(stageAInfo)}</h3>
-              ${switchEl('stageA', s.stageA.enabled, stageAInfo)}
-            </div>
-            <div class="interval-row" title="Stage A interval">
-              <input type="number" id="stageAValue" min="1" step="1" value="${s.stageA.intervalValue}" />
-              ${unitSelect('stageAUnit', s.stageA.intervalUnit)}
-            </div>
-          </div>
-          <div class="tile tile-compact">
-            <div class="tile-compact-head">
-              <h3>Stage B ${infoTip(stageBInfo)}</h3>
-              ${switchEl('stageB', s.stageB.enabled, stageBInfo)}
-            </div>
-            <div class="interval-row" title="Stage B interval">
-              <input type="number" id="stageBValue" min="6" step="1" value="${s.stageB.intervalValue}" />
-              ${unitSelect('stageBUnit', s.stageB.intervalUnit)}
-            </div>
-          </div>
-        </div>
-        <div class="tile tile-compact dash-rail-silence">
-          <div class="tile-compact-head">
-            <h3>Silence ${infoTip(silenceInfo)}</h3>
-            ${switchEl('silenceWeekends', s.silenceSkipWeekends, 'Skip weekends when counting silence days')}
-          </div>
-          <label class="field field-tight" title="Silence business days">
-            <input type="number" id="silenceDays" min="1" step="1" value="${s.silenceBusinessDays}" />
+        <div class="analytics-custom-range" id="analytics-custom-range" hidden>
+          <label class="analytics-date-field">
+            <span>From</span>
+            <input type="datetime-local" id="analytics-from" />
           </label>
+          <label class="analytics-date-field">
+            <span>To</span>
+            <input type="datetime-local" id="analytics-to" />
+          </label>
+          <button type="button" class="btn btn-sm" id="analytics-apply-custom">Apply</button>
         </div>
-      </div>
-    </div>
-
-    <div class="dash-channels-row">
-      ${channelTile('linkedin', 'LinkedIn', s.channels.linkedin, {
-        leadsPerCycle: s.linkedin.connectMaxPerRun,
-        leadsPerCycleLabel: LEADS_PER_CYCLE_LABEL,
-        leadsEditable: true,
-      })}
-      ${channelTile('x', 'X', s.channels.x, {
-        leadsPerCycle: s.x?.leadsPerRun ?? 5,
-        leadsPerCycleLabel: 'New X leads per Stage A',
-        leadsEditable: true,
-        leadsInputId: 'dashXLeadsPerRun',
-        leadsMax: 20,
-      })}
-      ${channelTile('instagram', 'Instagram', s.channels.instagram, {
-        leadsPerCycle: s.instagram?.leadsPerRun ?? 3,
-        leadsPerCycleLabel: 'New IG leads per Stage A',
-        leadsEditable: true,
-        leadsInputId: 'dashIgLeadsPerRun',
-        leadsMax: 20,
-      })}
-      ${channelTile('telegram', 'Telegram', s.channels.telegram)}
-      ${channelTile('whatsapp', 'WhatsApp', s.channels?.whatsapp)}
-    </div>
-    <div class="tile deep-research-tile${deepResearchUnlocked() ? '' : ' deep-research-tile--locked'}" title="Premium: DeepResearch after basic enrich">
-      <div class="deep-research-head">
-        <span class="deep-research-ico" aria-hidden="true">${ICONS.deepResearch || ''}</span>
-        <div class="deep-research-titles">
-          <h3>DeepResearch ${deepResearchInfoTip(s)}</h3>
-          <span class="deep-premium-pill">Premium</span>
+        <div class="analytics-metrics" id="analytics-metrics"></div>
+        <div class="analytics-plot-wrap">
+          <canvas id="analytics-plot" width="900" height="320" aria-label="Analytics chart"></canvas>
+          <div class="analytics-note" id="analytics-note"></div>
         </div>
-      </div>
-      <div class="row deep-research-controls">
-        ${
-          deepResearchUnlocked()
-            ? `${switchEl('deepResearch', !!s.deepResearch, 'Enable DeepResearch after basic enrich')}
-        <span class="muted">${s.deepResearch ? 'On' : 'Off'}</span>`
-            : `<span class="muted">Available on Growth+ · contact WAFFi to unlock</span>`
-        }
-      </div>
-    </div>
-    <div class="card analytics-canvas" id="analytics-canvas">
-      <div class="analytics-toolbar">
-        <div class="analytics-tabs" role="tablist">
-          <button type="button" class="analytics-tab active" data-tab="pipeline">Pipeline</button>
-          <button type="button" class="analytics-tab" data-tab="rates">Rates</button>
-          <button type="button" class="analytics-tab" data-tab="lost">Lost reasons</button>
-          <button type="button" class="analytics-tab" data-tab="outreach">Outreach</button>
-          <button type="button" class="analytics-tab" data-tab="health">Session</button>
-        </div>
-        <div class="analytics-controls">
-          <select id="analytics-range" title="Timeframe">
-            <optgroup label="Hours">
-              <option value="1h">Last 1 hour</option>
-              <option value="6h">Last 6 hours</option>
-              <option value="12h">Last 12 hours</option>
-              <option value="24h">Last 24 hours</option>
-            </optgroup>
-            <optgroup label="Days">
-              <option value="3d">Last 3 days</option>
-              <option value="7d">Last 7 days</option>
-              <option value="14d">Last 14 days</option>
-              <option value="30d" selected>Last 30 days</option>
-              <option value="60d">Last 60 days</option>
-              <option value="90d">Last 90 days</option>
-            </optgroup>
-            <optgroup label="Longer">
-              <option value="180d">Last 6 months</option>
-              <option value="365d">Last year</option>
-              <option value="all">All available</option>
-            </optgroup>
-            <optgroup label="Custom">
-              <option value="custom">Custom range…</option>
-            </optgroup>
-          </select>
-          <select id="analytics-bucket" title="Bucket / interval">
-            <option value="auto" selected>Interval: Auto</option>
-            <option value="hour">Hourly</option>
-            <option value="day">Daily</option>
-            <option value="week">Weekly</option>
-          </select>
-        </div>
-      </div>
-      <div class="analytics-custom-range" id="analytics-custom-range" hidden>
-        <label class="analytics-date-field">
-          <span>From</span>
-          <input type="datetime-local" id="analytics-from" />
-        </label>
-        <label class="analytics-date-field">
-          <span>To</span>
-          <input type="datetime-local" id="analytics-to" />
-        </label>
-        <button type="button" class="btn btn-sm" id="analytics-apply-custom">Apply</button>
-      </div>
-      <div class="analytics-metrics" id="analytics-metrics"></div>
-      <div class="analytics-plot-wrap">
-        <canvas id="analytics-plot" width="900" height="320" aria-label="Analytics chart"></canvas>
-        <p class="muted analytics-note" id="analytics-note"></p>
       </div>
     </div>
   `;
-  const gotoCrm = document.getElementById('goto-crm');
-  if (gotoCrm) gotoCrm.onclick = () => { page = 'crm'; render(); };
-  bindCrmSnapshotDonut();
-  bindSwitchAutosave();
-  bindConnectInvitesAutosave();
-  bindXLeadsAutosave();
-  bindIgLeadsAutosave();
-  bindConnectInvitesWarn();
-  bindStageBIntervalGuard();
+  bindDashOutcomeHero();
+  bindDashChannelsStrip();
   bindAnalyticsCanvas();
 }
 
-function bindStageBIntervalGuard() {
-  const valueEl = document.getElementById('stageBValue');
-  const unitEl = document.getElementById('stageBUnit');
-  if (!valueEl || !unitEl) return;
-  const refresh = () => {
-    if (unitEl.value === 'minutes') {
-      valueEl.min = '6';
-      if (Number(valueEl.value) > 0 && Number(valueEl.value) <= 5) valueEl.value = '6';
-    } else {
-      valueEl.min = '1';
+function gsSettingCard({ title, desc, controlHtml, extraHtml = '', badge = '' }) {
+  return `<article class="gs-card">
+    <div class="gs-card-row">
+      <div class="gs-card-main">
+        <div class="gs-card-title-row">
+          <h4 class="gs-card-title">${escapeHtml(title)}</h4>
+          ${badge ? `<span class="gs-card-badge">${escapeHtml(badge)}</span>` : ''}
+        </div>
+        ${desc ? `<p class="gs-card-desc">${escapeHtml(desc)}</p>` : ''}
+      </div>
+      <div class="gs-card-ctrl">${controlHtml}</div>
+    </div>
+    ${extraHtml ? `<div class="gs-card-extra">${extraHtml}</div>` : ''}
+  </article>`;
+}
+
+function renderOutreachControlsHtml(s) {
+  const aOn = !!s?.stageA?.enabled;
+  const aVal = s?.stageA?.intervalValue ?? 48;
+  const aUnit = s?.stageA?.intervalUnit || 'hours';
+  const silenceDays = s?.silenceBusinessDays ?? 2;
+  const silenceWeekends = s?.silenceSkipWeekends !== false;
+  return `
+    <div class="gs-stack outreach-controls" id="outreach-controls">
+      ${gsSettingCard({
+        title: 'Find leads',
+        desc: 'Invites and People search cadence',
+        controlHtml: switchEl('stageA', aOn, 'Find leads'),
+        extraHtml: `<div class="interval-row outreach-interval" title="Find leads interval">
+            <input type="number" id="stageAValue" min="1" step="1" value="${escapeAttr(String(aVal))}" aria-label="Find leads interval" />
+            ${unitSelect('stageAUnit', aUnit)}
+          </div>`,
+      })}
+      ${gsSettingCard({
+        title: 'Silence',
+        desc: 'Business days without a reply before Lost',
+        controlHtml: switchEl('silenceWeekends', silenceWeekends, 'Skip weekends when counting silence days'),
+        extraHtml: `<label class="gs-inline-field" title="Silence business days">
+            <span class="gs-inline-label">Days</span>
+            <input type="number" id="silenceDays" min="1" step="1" value="${escapeAttr(String(silenceDays))}" aria-label="Silence business days" />
+          </label>`,
+      })}
+    </div>`;
+}
+
+function bindOutreachControls() {
+  const stageA = document.getElementById('stageA');
+  const silenceWeekends = document.getElementById('silenceWeekends');
+  const silenceDays = document.getElementById('silenceDays');
+  const stageAValue = document.getElementById('stageAValue');
+  const stageAUnit = document.getElementById('stageAUnit');
+
+  const persist = async (patch, toastMsg) => {
+    const ok = await persistSwitches(patch);
+    if (!ok) return false;
+    syncCampaignButton();
+    if (toastMsg) toast(toastMsg);
+    return true;
+  };
+
+  if (stageA) {
+    stageA.onchange = async () => {
+      const aOn = stageA.checked;
+      // Messaging stays tied to Activate/Pause (stage B). Keep it on while outreach is running.
+      const running = isCampaignRunning();
+      const patch = { stageAEnabled: aOn };
+      if (running) patch.stageBEnabled = true;
+      settings.stageA.enabled = aOn;
+      if (running) settings.stageB.enabled = true;
+      const ok = await persist(patch, aOn ? 'Find leads on' : 'Find leads off');
+      if (!ok) {
+        stageA.checked = settings.stageA.enabled;
+        return;
+      }
+      const host = document.getElementById('outreach-controls');
+      if (host?.parentElement) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderOutreachControlsHtml(settings);
+        const next = tmp.firstElementChild;
+        if (next) {
+          host.replaceWith(next);
+          bindOutreachControls();
+        }
+      }
+    };
+  }
+
+  if (silenceWeekends) {
+    silenceWeekends.onchange = async () => {
+      const on = silenceWeekends.checked;
+      settings.silenceSkipWeekends = on;
+      const ok = await persist({ silenceSkipWeekends: on }, on ? 'Weekends skipped in silence' : 'Weekends count in silence');
+      if (!ok) silenceWeekends.checked = !on;
+    };
+  }
+
+  const saveIntervals = async () => {
+    const patch = {};
+    if (stageAValue && stageAUnit) {
+      patch.stageAIntervalValue = stageAValue.value;
+      patch.stageAIntervalUnit = stageAUnit.value;
+    }
+    if (silenceDays) patch.silenceBusinessDays = silenceDays.value;
+    if (!Object.keys(patch).length) return;
+    const ok = await persist(patch, 'Outreach timing saved');
+    if (ok && settings) {
+      if (patch.stageAIntervalValue != null) {
+        settings.stageA.intervalValue = Number(patch.stageAIntervalValue) || settings.stageA.intervalValue;
+        settings.stageA.intervalUnit = patch.stageAIntervalUnit;
+      }
+      if (patch.silenceBusinessDays != null) {
+        settings.silenceBusinessDays = Number(patch.silenceBusinessDays) || settings.silenceBusinessDays;
+      }
     }
   };
-  unitEl.addEventListener('change', refresh);
-  valueEl.addEventListener('change', refresh);
-  refresh();
+
+  [stageAValue, stageAUnit, silenceDays].forEach((el) => {
+    if (!el) return;
+    el.addEventListener('change', () => { saveIntervals().catch(() => {}); });
+  });
 }
 
 let analyticsState = {
@@ -3876,14 +6664,16 @@ async function loadAndDrawAnalytics() {
   if (!canvas) return;
   try {
     const data = await api(analyticsSeriesQuery());
-    analyticsState.series = data;
+    const metrics = applyOutcomeAnalyticsLabels(data.metrics || []);
+    const series = { ...data, metrics };
+    analyticsState.series = series;
     if (data.from) analyticsState.from = data.from;
     if (data.to) analyticsState.to = data.to;
     if (!Object.keys(analyticsState.enabled).length) {
-      analyticsState.enabled = defaultEnabledMetrics(analyticsState.tab, data.metrics);
+      analyticsState.enabled = defaultEnabledMetrics(analyticsState.tab, metrics);
     }
     if (metricsEl) {
-      metricsEl.innerHTML = (data.metrics || [])
+      metricsEl.innerHTML = metrics
         .map((m) => {
           const on = analyticsState.enabled[m.id] !== false;
           return `<label class="analytics-metric ${on ? 'on' : ''}" title="Toggle ${escapeAttr(m.label)}">
@@ -3904,10 +6694,16 @@ async function loadAndDrawAnalytics() {
         };
       });
     }
-    if (noteEl) noteEl.textContent = data.note || '';
-    drawAnalyticsChart(data);
+    if (noteEl) {
+      noteEl.classList.remove('is-error');
+      noteEl.innerHTML = data.note ? infoTip(data.note) : '';
+    }
+    drawAnalyticsChart(series);
   } catch (e) {
-    if (noteEl) noteEl.textContent = e.message;
+    if (noteEl) {
+      noteEl.classList.add('is-error');
+      noteEl.textContent = e.message;
+    }
   }
 }
 
@@ -4204,34 +7000,7 @@ function notesPreviewLine(text) {
   return t.length > 100 ? `${t.slice(0, 100)}…` : t;
 }
 
-/** Mode adapter prompts — editable in Sales Brain carousel (with master prompt). */
-const BRAIN_MODE_PROMPTS = [
-  {
-    id: 'ice_breaker',
-    title: 'Ice breaker',
-    hint: 'First LinkedIn DM to a new connection. Layered on your playbook: greeting, hook, friction, CTA, and sign-off.',
-  },
-  {
-    id: 'reply',
-    title: 'Reply',
-    hint: 'Mid-thread when the lead wrote back. JSON output: intent, CRM status, reply text — no greeting or sign-off.',
-  },
-  {
-    id: 'closing_followup',
-    title: 'Closing follow-up',
-    hint: 'Last soft touch before Lost when they never replied. Short, personalized close — no greeting or sign-off.',
-  },
-];
-
-const BRAIN_PROMPT_CARDS = [
-  {
-    id: 'master',
-    title: 'Master prompt',
-    hint: 'Core playbook — voice, offer, and rules for every message. Mode adapters stack on top.',
-    isMaster: true,
-  },
-  ...BRAIN_MODE_PROMPTS.map((m) => ({ ...m, isMaster: false })),
-];
+/** Single Master prompt — ice / reply / closing live as ## sections inside it (or built-in fallbacks). */
 
 const PORTRAIT_ROLES = [
   'Founder',
@@ -4750,30 +7519,159 @@ function collectPortraitFromDom() {
 }
 
 function closeAllSearchMenus(except = null) {
-  view.querySelectorAll('.brain-search-multi.is-open').forEach((el) => {
-    if (el === except) return;
-    el.classList.remove('is-open');
-    const menu = el.querySelector('.brain-search-multi-menu');
-    const input = el.querySelector('.brain-search-multi-input');
-    if (menu) menu.hidden = true;
-    if (input) input.setAttribute('aria-expanded', 'false');
-  });
-  view.querySelectorAll('.halo-select.is-open').forEach((el) => {
-    if (el === except) return;
-    el.classList.remove('is-open');
-    const menu = el.querySelector('.halo-select-menu');
-    const trigger = el.querySelector('.halo-select-trigger');
-    if (menu) menu.hidden = true;
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  const scopes = [view, document].filter(Boolean);
+  const seen = new Set();
+  for (const scope of scopes) {
+    scope.querySelectorAll('.brain-search-multi.is-open, .halo-select.is-open, .brain-outcome-picker.is-open, .halo-chat-channel-picker.is-open').forEach((el) => {
+      if (seen.has(el) || el === except) return;
+      seen.add(el);
+      el.classList.remove('is-open');
+      const menu =
+        el.querySelector('.brain-search-multi-menu') ||
+        el.querySelector('.halo-select-menu') ||
+        el.querySelector('.brain-outcome-picker-menu') ||
+        el.querySelector('.halo-chat-channel-menu');
+      const trigger =
+        el.querySelector('.brain-search-multi-input') ||
+        el.querySelector('.halo-select-trigger') ||
+        el.querySelector('.brain-outcome-picker-trigger') ||
+        el.querySelector('[data-channel-trigger]');
+      const caret = el.querySelector('[data-channel-caret]');
+      if (menu) menu.hidden = true;
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (caret) caret.setAttribute('aria-expanded', 'false');
+    });
+  }
+}
+
+/** Wrap remaining native <select> in glass halo-select (keeps native select for value/change). */
+function enhanceNativeSelects(scope = document) {
+  const root = scope || document;
+  root.querySelectorAll('select').forEach((sel) => {
+    if (!sel || sel.dataset.haloEnhanced === '1') return;
+    if (sel.multiple || Number(sel.size || 1) > 1) return;
+    if (sel.classList.contains('halo-chat-channel-select')) return;
+    if (sel.closest('.halo-select')) return;
+    if (sel.dataset.haloSkipEnhance === '1') return;
+
+    sel.dataset.haloEnhanced = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'halo-select halo-select-enhanced';
+    if (sel.classList.contains('crm-settings-select-narrow')) wrap.classList.add('is-narrow');
+    sel.parentNode?.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('halo-select-native-hidden');
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'halo-select-label';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'halo-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML =
+      '<svg class="halo-select-chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M6 8L1 3h10z"/></svg>';
+    trigger.insertBefore(labelEl, trigger.firstChild);
+
+    const menu = document.createElement('div');
+    menu.className = 'halo-select-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'listbox');
+
+    const rebuildMenu = () => {
+      const parts = [];
+      const walk = (nodes) => {
+        for (const node of nodes) {
+          if (node.tagName === 'OPTGROUP') {
+            parts.push(
+              `<div class="halo-select-group">${escapeHtml(node.label || '')}</div>`
+            );
+            walk(node.children);
+            continue;
+          }
+          if (node.tagName !== 'OPTION') continue;
+          const value = String(node.value ?? '');
+          const text = String(node.textContent || '').trim() || value || '—';
+          if (node.disabled && !value) {
+            parts.push(`<div class="halo-select-group">${escapeHtml(text)}</div>`);
+            continue;
+          }
+          const on = sel.value === value;
+          parts.push(
+            `<button type="button" class="halo-select-option${on ? ' is-active' : ''}${node.disabled ? ' is-disabled' : ''}" role="option" data-value="${escapeAttr(value)}" aria-selected="${on ? 'true' : 'false'}" ${node.disabled ? 'disabled' : ''}>${escapeHtml(text)}</button>`
+          );
+        }
+      };
+      walk(sel.children);
+      menu.innerHTML = parts.join('') || '<div class="halo-select-group">No options</div>';
+      const cur = sel.selectedOptions?.[0];
+      labelEl.textContent = String(cur?.textContent || sel.value || 'Select…').trim() || 'Select…';
+      menu.querySelectorAll('.halo-select-option').forEach((opt) => {
+        opt.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (opt.disabled) return;
+          const value = opt.dataset.value || '';
+          sel.value = value;
+          labelEl.textContent = opt.textContent.trim() || value;
+          menu.querySelectorAll('.halo-select-option').forEach((o) => {
+            const active = o === opt;
+            o.classList.toggle('is-active', active);
+            o.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          closeAllSearchMenus();
+          sel.dispatchEvent(new Event('input', { bubbles: true }));
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+      });
+    };
+
+    rebuildMenu();
+    wrap.insertBefore(trigger, sel);
+    wrap.appendChild(menu);
+
+    trigger.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (sel.disabled) return;
+      const open = !wrap.classList.contains('is-open');
+      closeAllSearchMenus(open ? wrap : null);
+      wrap.classList.toggle('is-open', open);
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) rebuildMenu();
+    };
+
+    sel.addEventListener('change', () => {
+      const cur = sel.selectedOptions?.[0];
+      labelEl.textContent = String(cur?.textContent || sel.value || 'Select…').trim() || 'Select…';
+      menu.querySelectorAll('.halo-select-option').forEach((opt) => {
+        const on = opt.dataset.value === sel.value;
+        opt.classList.toggle('is-active', on);
+        opt.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    });
+
+    // If options are rewritten in-place, refresh labels next open.
+    const mo = new MutationObserver(() => {
+      if (!wrap.classList.contains('is-open')) {
+        const cur = sel.selectedOptions?.[0];
+        labelEl.textContent = String(cur?.textContent || sel.value || 'Select…').trim() || 'Select…';
+      }
+    });
+    mo.observe(sel, { childList: true, subtree: true, characterData: true });
   });
 }
 
-function initHaloSelects() {
-  view.querySelectorAll('.halo-select').forEach((root) => {
-    const trigger = root.querySelector('.halo-select-trigger');
-    const menu = root.querySelector('.halo-select-menu');
-    const hidden = root.querySelector('input[type="hidden"]');
-    const labelEl = root.querySelector('.halo-select-label');
+function initHaloSelects(scope = view) {
+  const root = scope || view;
+  root.querySelectorAll('.halo-select').forEach((el) => {
+    // Enhanced wrappers bind themselves in enhanceNativeSelects.
+    if (el.classList.contains('halo-select-enhanced')) return;
+    const trigger = el.querySelector('.halo-select-trigger');
+    const menu = el.querySelector('.halo-select-menu');
+    const hidden = el.querySelector('input[type="hidden"]');
+    const labelEl = el.querySelector('.halo-select-label');
     if (!trigger || !menu || !hidden) return;
 
     const setValue = (value, label) => {
@@ -4784,14 +7682,15 @@ function initHaloSelects() {
         opt.classList.toggle('is-active', on);
         opt.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
     };
 
     trigger.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const open = !root.classList.contains('is-open');
-      closeAllSearchMenus(open ? root : null);
-      root.classList.toggle('is-open', open);
+      const open = !el.classList.contains('is-open');
+      closeAllSearchMenus(open ? el : null);
+      el.classList.toggle('is-open', open);
       menu.hidden = !open;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
@@ -4805,6 +7704,12 @@ function initHaloSelects() {
       };
     });
   });
+}
+
+function polishUiSelects(scope = document) {
+  enhanceNativeSelects(scope);
+  initHaloSelects(scope);
+  bindChatChannelPickers(scope);
 }
 
 function initSearchMultis() {
@@ -5045,8 +7950,13 @@ function initSearchMultis() {
   if (!view._haloSearchOutsideBound) {
     view._haloSearchOutsideBound = true;
     document.addEventListener('click', (e) => {
-      if (!view.contains(e.target)) return;
-      if (e.target.closest('.brain-search-multi, .halo-select')) return;
+      if (
+        e.target.closest(
+          '.brain-search-multi, .halo-select, .brain-outcome-picker, .halo-chat-channel-picker'
+        )
+      ) {
+        return;
+      }
       closeAllSearchMenus();
     });
   }
@@ -5071,69 +7981,7 @@ function initPortraitForm() {
     });
   });
   initSearchMultis();
-  initHaloSelects();
-}
-
-function initBrainPromptCarousel() {
-  const root = document.getElementById('brain-prompt-carousel');
-  if (!root) return;
-  const panel = root.closest('#brain-sec-instructions') || root.parentElement;
-  const viewport = root.querySelector('.brain-mode-viewport');
-  const track = root.querySelector('.brain-mode-track');
-  const cards = [...root.querySelectorAll('.brain-mode-card')];
-  const tabs = [...(panel?.querySelectorAll('.brain-prompt-tab') || [])];
-  const dots = [...root.querySelectorAll('.brain-mode-dot')];
-  if (!track || !cards.length) return;
-  let idx = 0;
-
-  function goTo(i) {
-    idx = Math.max(0, Math.min(cards.length - 1, i));
-    track.style.transform = `translateX(-${idx * 100}%)`;
-    cards.forEach((c, j) => c.classList.toggle('is-active', j === idx));
-    tabs.forEach((t, j) => {
-      t.classList.toggle('is-active', j === idx);
-      t.setAttribute('aria-selected', j === idx ? 'true' : 'false');
-    });
-    dots.forEach((d, j) => {
-      d.classList.toggle('is-active', j === idx);
-      d.setAttribute('aria-selected', j === idx ? 'true' : 'false');
-    });
-    const prev = root.querySelector('.brain-mode-prev');
-    const next = root.querySelector('.brain-mode-next');
-    if (prev) prev.disabled = idx === 0;
-    if (next) next.disabled = idx === cards.length - 1;
-  }
-
-  root.querySelector('.brain-mode-prev')?.addEventListener('click', () => goTo(idx - 1));
-  root.querySelector('.brain-mode-next')?.addEventListener('click', () => goTo(idx + 1));
-  tabs.forEach((t) => {
-    t.addEventListener('click', (e) => {
-      e.preventDefault();
-      const i = Number(t.dataset.index);
-      goTo(Number.isFinite(i) ? i : 0);
-    });
-  });
-  dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
-
-  let touchStartX = 0;
-  viewport?.addEventListener(
-    'touchstart',
-    (e) => {
-      touchStartX = e.changedTouches[0]?.screenX ?? 0;
-    },
-    { passive: true }
-  );
-  viewport?.addEventListener(
-    'touchend',
-    (e) => {
-      const dx = (e.changedTouches[0]?.screenX ?? 0) - touchStartX;
-      if (Math.abs(dx) > 48) goTo(dx < 0 ? idx + 1 : idx - 1);
-    },
-    { passive: true }
-  );
-
-  goTo(0);
-  root._goToPrompt = goTo;
+  polishUiSelects(view);
 }
 
 function defaultBookingDayClient() {
@@ -5303,7 +8151,11 @@ function wireBookDayControls(modal) {
 }
 
 function collectBookingFromModal(root) {
-  const timezone = root.querySelector('#book-tz')?.value?.trim() || 'UTC';
+  const timezone =
+    root.querySelector('#book-tz')?.value?.trim() ||
+    document.getElementById('outcome-book-tz')?.value?.trim() ||
+    ensureBrainBookingDraft().timezone ||
+    'UTC';
   const days = {};
   for (const d of BOOKING_WEEK_DAYS) {
     const bits = new Array(BOOK_SLOTS).fill(false);
@@ -5322,8 +8174,9 @@ const BOOK_EDIT_ICON =
 function openBookCallSettingsModal({ activateOnSave = false } = {}) {
   closeBookCallModal();
   const draft = ensureBrainBookingDraft();
-  const meetSaved = String(settings.googleCalendar?.meetUrl || '').trim();
-  const tzOpts = [...new Set([draft.timezone, ...BOOKING_TZ_OPTIONS].filter(Boolean))];
+  // Keep timezone from the Outcome tile (or draft) — modal is availability-only.
+  const inlineTz = String(document.getElementById('outcome-book-tz')?.value || '').trim();
+  if (inlineTz) draft.timezone = inlineTz;
   const daysHtml = BOOKING_WEEK_DAYS.map((d) =>
     renderBookDayRow(d.id, d.label, draft.days[d.id] || defaultBookingDayClient())
   ).join('');
@@ -5336,22 +8189,13 @@ function openBookCallSettingsModal({ activateOnSave = false } = {}) {
     <div class="book-call-panel" role="dialog" aria-modal="true" aria-labelledby="book-call-title">
       <header class="book-call-head">
         <div>
-          <h3 id="book-call-title">Book a call — availability</h3>
-          <p class="muted book-call-sub">Paint half-hour blocks you’re free. Empty day = free 24h · full day = busy. Click or drag.</p>
+          <h3 id="book-call-title">Book a meeting — availability</h3>
+          <p class="muted book-call-sub">Paint half-hour blocks you’re free (${escapeHtml(draft.timezone || 'UTC')}). Empty day = free 24h · full day = busy. Click or drag.</p>
         </div>
         <button type="button" class="btn ghost btn-sm" data-book-close title="Close">×</button>
       </header>
       <div class="book-call-body">
-        <label class="field book-tz-field">
-          <span class="field-label">Your timezone</span>
-          <select id="book-tz" class="book-tz-select">
-            ${tzOpts.map((tz) => `<option value="${escapeAttr(tz)}" ${tz === draft.timezone ? 'selected' : ''}>${escapeHtml(tz)}</option>`).join('')}
-          </select>
-        </label>
-        <label class="field book-meet-field" title="Google Meet room URL">
-          <span class="field-label">Google Meet room URL <span class="muted">(optional)</span></span>
-          <input type="url" id="book-meet-url" placeholder="Paste your Google Meet room link — calls with leads happen here" value="${escapeAttr(meetSaved)}" autocomplete="off" />
-        </label>
+        <input type="hidden" id="book-tz" value="${escapeAttr(draft.timezone || 'UTC')}" />
         <div class="book-week">${daysHtml}</div>
         <p class="book-err muted" id="book-call-err" hidden></p>
       </div>
@@ -5364,33 +8208,15 @@ function openBookCallSettingsModal({ activateOnSave = false } = {}) {
   wireBookDayControls(modal);
 
   modal.querySelectorAll('[data-book-close]').forEach((el) => el.addEventListener('click', () => closeBookCallModal()));
-  modal.querySelector('#book-call-save')?.addEventListener('click', async () => {
+  modal.querySelector('#book-call-save')?.addEventListener('click', () => {
     brainBookingDraft = validateBookingClient(collectBookingFromModal(modal)).schedule;
-    const meetUrl = String(modal.querySelector('#book-meet-url')?.value || '').trim();
-    if (!settings.googleCalendar) settings.googleCalendar = {};
-    settings.googleCalendar.meetUrl = meetUrl;
-    settings.googleCalendar.ready = Boolean(meetUrl);
-    try {
-      const patch = { integrations: { GOOGLE_MEET_URL: meetUrl } };
-      if (!meetUrl) patch.removeIntegrationKeys = ['GOOGLE_MEET_URL'];
-      const data = await api('/api/settings', { method: 'POST', body: JSON.stringify(patch) });
-      settings = data.settings;
-      if (settings.notifications) notifications = settings.notifications;
-    } catch (e) {
-      toast(e.message, true);
-      return;
-    }
     if (activateOnSave) {
       const hidden = document.getElementById('brain-outcome');
-      if (hidden) hidden.value = 'book_a_call';
-      document.querySelectorAll('[data-outcome]').forEach((b2) => {
-        const on = b2.getAttribute('data-outcome') === 'book_a_call';
-        b2.classList.toggle('is-active', on);
-        b2.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
+      if (hidden) hidden.value = 'meeting';
+      syncBrainOutcomePickerUi('meeting');
     }
     closeBookCallModal();
-    toast('Availability saved — click Save in the top bar to persist the weekly schedule');
+    toast('Availability saved — click Save changes in the top bar to persist the weekly schedule');
     renderBrain();
   });
 }
@@ -5399,7 +8225,6 @@ function openBookCallSettingsModal({ activateOnSave = false } = {}) {
 function highlightBrainJump(key) {
   const map = {
     prompt: 'brain-sec-instructions',
-    mode: 'brain-sec-instructions',
     sales: 'brain-sec-sales',
     notes: 'brain-sec-learning',
   };
@@ -5416,10 +8241,6 @@ function highlightBrainJump(key) {
     const details = el.querySelector('.brain-notes-details');
     if (details) details.open = true;
   }
-  if (key === 'mode') {
-    const carousel = document.getElementById('brain-prompt-carousel');
-    if (carousel?._goToPrompt) carousel._goToPrompt(1);
-  }
   clearTimeout(highlightBrainJump._t);
   highlightBrainJump._t = setTimeout(() => {
     el.classList.remove('brain-panel-highlight');
@@ -5427,148 +8248,237 @@ function highlightBrainJump(key) {
   }, 1600);
 }
 
+function masterPromptInitialValue(raw) {
+  return String(raw || '');
+}
+
+/** Single-span glow — per-letter inline-block shifts caret vs transparent textarea. */
+function helpWriteCmdHtml(cmd) {
+  return `<span class="help-write-cmd">${escapeHtml(cmd)}</span>`;
+}
+
+function syncMasterPromptHighlight(opts = {}) {
+  const ta = document.getElementById('brain-user-prompt');
+  const hl = document.getElementById('brain-user-prompt-hl');
+  const ghost = document.getElementById('brain-user-prompt-ghost');
+  if (!ta || !hl) return;
+  const v = ta.value;
+  const empty = !v.trim();
+  const cmd = MASTER_HELP_CMD;
+  const wrap = ta.closest('.master-prompt-wrap');
+  const showCaret = opts.showCaret === true;
+  const waiting = opts.waiting === true;
+  wrap?.classList.toggle('is-empty', empty && !waiting && !opts.typing);
+  ghost?.classList.toggle('hidden', !empty || waiting || opts.typing);
+  if (waiting) {
+    hl.innerHTML = `<span class="master-prompt-wait" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>`;
+    ta.classList.remove('is-help-write');
+  } else if (empty) {
+    hl.innerHTML = '';
+    ta.classList.remove('is-help-write');
+  } else if (v.startsWith(cmd)) {
+    const rest = v.slice(cmd.length);
+    hl.innerHTML = `${helpWriteCmdHtml(cmd)}${escapeHtml(rest)}${showCaret ? '<span class="master-prompt-type-caret" aria-hidden="true"></span>' : ''}`;
+    ta.classList.add('is-help-write');
+  } else {
+    hl.innerHTML = `${escapeHtml(v)}${showCaret ? '<span class="master-prompt-type-caret" aria-hidden="true"></span>' : ''}`;
+    ta.classList.remove('is-help-write');
+  }
+  hl.scrollTop = ta.scrollTop;
+  if (showCaret) hl.scrollTop = hl.scrollHeight;
+}
+
+function acceptMasterHelpWriteGhost() {
+  const ta = document.getElementById('brain-user-prompt');
+  if (!ta || ta.value.trim()) return false;
+  ta.value = `${MASTER_HELP_CMD} `;
+  syncMasterPromptHighlight();
+  const pos = ta.value.length;
+  ta.setSelectionRange(pos, pos);
+  return true;
+}
+
+function masterPromptWait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function typeMasterPromptResult(ta, text) {
+  const full = String(text || '');
+  const wrap = ta.closest('.master-prompt-wrap');
+  wrap?.classList.add('is-typing');
+  ta.value = '';
+  ta.classList.add('is-typewriting');
+  syncMasterPromptHighlight({ typing: true, showCaret: true });
+  // Chunk a bit for long prompts so it finishes in ~2.5–4s
+  const len = full.length;
+  const step = len > 900 ? 4 : len > 400 ? 3 : len > 180 ? 2 : 1;
+  for (let i = 0; i <= len; i += step) {
+    const at = Math.min(len, i);
+    ta.value = full.slice(0, at);
+    syncMasterPromptHighlight({ typing: true, showCaret: true });
+    ta.scrollTop = ta.scrollHeight;
+    await masterPromptWait(step === 1 ? 16 + (at % 5) * 3 : 12 + (at % 7));
+  }
+  if (ta.value !== full) {
+    ta.value = full;
+    syncMasterPromptHighlight({ typing: true, showCaret: true });
+  }
+  await masterPromptWait(280);
+  ta.classList.remove('is-typewriting');
+  wrap?.classList.remove('is-typing');
+  syncMasterPromptHighlight();
+  const end = ta.value.length;
+  ta.setSelectionRange(end, end);
+}
+
+async function runMasterHelpWrite() {
+  const ta = document.getElementById('brain-user-prompt');
+  if (!ta) return;
+  const v = ta.value;
+  if (!v.startsWith(MASTER_HELP_CMD)) {
+    toast('Type /help me write then your brief, and press Enter', true);
+    return;
+  }
+  const brief = v.slice(MASTER_HELP_CMD.length).trim();
+  if (brief.length < 8) {
+    toast('Add a short brief after /help me write, then press Enter', true);
+    return;
+  }
+  const wrap = ta.closest('.master-prompt-wrap');
+  const hl = document.getElementById('brain-user-prompt-hl');
+  wrap?.classList.add('is-generating', 'is-sending');
+  ta.disabled = true;
+  ghostHideDuringGenerate();
+  try {
+    await masterPromptWait(320);
+    wrap?.classList.remove('is-sending');
+    ta.value = '';
+    syncMasterPromptHighlight({ waiting: true });
+    wrap?.classList.add('is-waiting');
+
+    const data = await api('/api/brain/help-write', {
+      method: 'POST',
+      body: JSON.stringify({ brief }),
+    });
+    wrap?.classList.remove('is-waiting');
+    if (hl) hl.innerHTML = '';
+    await typeMasterPromptResult(ta, data.prompt || '');
+    toast('Master prompt drafted — review and Save');
+    refreshGoalHeadline({ masterPrompt: ta.value, immediate: true });
+  } catch (e) {
+    wrap?.classList.remove('is-sending', 'is-waiting', 'is-typing');
+    ta.value = `${MASTER_HELP_CMD} ${brief}`;
+    syncMasterPromptHighlight();
+    toast(e.message || 'Could not generate prompt', true);
+  } finally {
+    ta.disabled = false;
+    ta.classList.remove('is-typewriting');
+    wrap?.classList.remove('is-generating', 'is-sending', 'is-waiting', 'is-typing');
+    ta.focus();
+  }
+}
+
+function ghostHideDuringGenerate() {
+  document.getElementById('brain-user-prompt-ghost')?.classList.add('hidden');
+}
+
+function bindMasterPromptHelp() {
+  const ta = document.getElementById('brain-user-prompt');
+  if (!ta) return;
+  syncMasterPromptHighlight();
+  ta.addEventListener('input', () => syncMasterPromptHighlight());
+  ta.addEventListener('scroll', () => {
+    const hl = document.getElementById('brain-user-prompt-hl');
+    if (hl) hl.scrollTop = ta.scrollTop;
+  });
+  ta.addEventListener('keydown', (e) => {
+    if (ta.disabled) {
+      e.preventDefault();
+      return;
+    }
+    // Empty field: Tab accepts the ghost "/help me write" hint.
+    if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (!ta.value.trim()) {
+        e.preventDefault();
+        acceptMasterHelpWriteGhost();
+      }
+      return;
+    }
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    // Help mode only: Enter drafts via Cohere. Shift+Enter = newline in the brief.
+    if (!ta.value.startsWith(MASTER_HELP_CMD)) return;
+    e.preventDefault();
+    runMasterHelpWrite();
+  });
+}
+
 function renderBrain() {
   const b = settings.brain || {};
-  const pr = settings.prompts || {};
   const st = b.analysisState || {};
   const notesEmpty = !String(b.strategyNotes || '').trim();
-  const outcome = b.outcome || 'book_a_call';
-  const portrait = normalizePortraitFromSettings(b.portrait);
+  const outcome = normalizeBrainOutcomeId(b.outcome);
   const ns = strategyNotesStatus(b, st, notesEmpty);
   const preview = notesPreviewLine(b.strategyNotes);
+  const masterVal = masterPromptInitialValue(b.userPrompt);
 
-  const promptTabsHtml = BRAIN_PROMPT_CARDS.map(
-    (c, i) =>
-      `<button type="button" class="brain-prompt-tab${i === 0 ? ' is-active' : ''}" data-index="${i}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" title="${escapeAttr(c.hint)}">${escapeHtml(c.title)}</button>`
-  ).join('');
-
-  const promptCardsHtml = BRAIN_PROMPT_CARDS.map((c, i) => {
-    if (c.isMaster) {
-      return `
-      <article class="brain-mode-card${i === 0 ? ' is-active' : ''}" data-prompt-index="${i}">
-        <textarea id="brain-user-prompt" class="textarea-brain textarea-brain-mode" rows="14" title="Master prompt">${escapeHtml(b.userPrompt || '')}</textarea>
-      </article>`;
-    }
-    return `
-      <article class="brain-mode-card${i === 0 ? ' is-active' : ''}" data-prompt-index="${i}">
-        <textarea
-          id="brain-prompt-${escapeAttr(c.id)}"
-          class="textarea-brain textarea-brain-mode"
-          rows="14"
-          data-prompt-key="${escapeAttr(c.id)}"
-          title="${escapeAttr(c.title)} mode prompt"
-        >${escapeHtml(pr[c.id] || '')}</textarea>
-      </article>`;
-  }).join('');
-
-  const promptDotsHtml = BRAIN_PROMPT_CARDS.map(
-    (c, i) =>
-      `<button type="button" class="brain-mode-dot${i === 0 ? ' is-active' : ''}" aria-label="${escapeAttr(c.title)}" aria-selected="${i === 0 ? 'true' : 'false'}"></button>`
-  ).join('');
-
-  setPageHeader('Sales Brain', 'Master prompt · modes · target portrait · strategy notes');
-  titleEl.title = 'Sales Brain';
+  setPageHeader('Agent');
+  titleEl.title = 'Agent';
   view.innerHTML = `
     <div class="brain-page">
-      <section class="brain-hero brain-hero-compact" title="Message composition stack">
-        <ol class="brain-flow" aria-label="Message composition stack">
-          <li>
-            <button type="button" class="brain-flow-step" data-brain-jump="prompt" title="Master prompt">
-              <span class="brain-flow-ico">${brainIco('prompt')}</span>
-              <span class="brain-flow-label">Master</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="brain-flow-step" data-brain-jump="mode" title="Mode adapters">
-              <span class="brain-flow-ico">${brainIco('mode')}</span>
-              <span class="brain-flow-label">Modes</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="brain-flow-step" data-brain-jump="sales" title="Target portrait & outcome">
-              <span class="brain-flow-ico">${brainIco('sales')}</span>
-              <span class="brain-flow-label">Sales</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="brain-flow-step" data-brain-jump="notes" title="Learning / notes">
-              <span class="brain-flow-ico">${brainIco('notes')}</span>
-              <span class="brain-flow-label">Notes</span>
-            </button>
-          </li>
-        </ol>
+      <section class="brain-hero brain-hero-portrait" title="Target Audience">
+        ${clientPortraitSnapshotHtml(b.portrait)}
       </section>
 
       <div class="brain-grid">
-        <section class="brain-panel brain-panel-prompts" id="brain-sec-instructions" title="Instructions — master & mode prompts">
+        <section class="brain-panel brain-panel-prompts" id="brain-sec-instructions" title="Master prompt">
           <header class="brain-panel-head brain-panel-head-compact">
-            <h3 class="brain-panel-title">${brainIco('prompt')} Instructions ${brainInfoIcon('Master prompt sets voice and rules. Mode tabs adapt ice / reply / closing.')}</h3>
+            <h3 class="brain-panel-title">${brainIco('prompt')} Master prompt ${brainInfoIcon('Ice · reply · closing. Empty: Tab → brief → Enter')}</h3>
           </header>
-          <div class="brain-prompt-tabs" role="tablist" aria-label="Prompt layers">${promptTabsHtml}</div>
-          <div class="brain-mode-carousel" id="brain-prompt-carousel">
-            <button type="button" class="brain-mode-nav brain-mode-prev" aria-label="Previous prompt" title="Previous">‹</button>
-            <div class="brain-mode-viewport">
-              <div class="brain-mode-track">${promptCardsHtml}</div>
-            </div>
-            <button type="button" class="brain-mode-nav brain-mode-next" aria-label="Next prompt" title="Next">›</button>
-            <div class="brain-mode-dots" role="tablist" aria-label="Prompt">${promptDotsHtml}</div>
+          <div class="master-prompt-wrap${String(masterVal || '').trim() ? '' : ' is-empty'}">
+            <div id="brain-user-prompt-hl" class="master-prompt-highlight" aria-hidden="true"></div>
+            <div id="brain-user-prompt-ghost" class="master-prompt-ghost${String(masterVal || '').trim() ? ' hidden' : ''}" aria-hidden="true"><span class="help-write-ghost-cmd">/help me write</span><span class="help-write-ghost-tab"> Tab</span></div>
+            <textarea id="brain-user-prompt" class="textarea-brain textarea-brain-mode master-prompt-input" rows="16" spellcheck="true" title="Master prompt — Tab accepts /help me write, then brief + Enter" placeholder="">${escapeHtml(masterVal)}</textarea>
           </div>
         </section>
 
-        <section class="brain-panel brain-panel-sales" id="brain-sec-sales" title="Sales — who we sell to and what we want">
-          <header class="brain-panel-head brain-panel-head-compact">
-            <h3 class="brain-panel-title">${brainIco('sales')} Sales ${brainInfoIcon('Target portrait & desired outcome — injected only on inbound replies (Reply mode).')}</h3>
-          </header>
-          <div class="brain-sales-compact">
-            ${portraitBlock(
-              'Client profile',
-              'Roles only here — open all settings for industries, filters, and more.',
-              `${portraitField('Roles', 'Titles you target.', portraitChipRow('roles', PORTRAIT_ROLES, portrait.roles, true))}`
-            )}
-            <div class="brain-outcome-block brain-outcome-block-separated">
-              <div class="brain-portrait-field-label">Outcome</div>
-              <input type="hidden" id="brain-outcome" value="${escapeAttr(outcome)}" />
-              <div class="brain-outcome-grid brain-outcome-grid-compact" role="group" aria-label="Desired sales outcome">
-                ${brainOutcomeCardsHtml(outcome)}
+        <div class="brain-outcome-column" id="brain-sec-sales">
+          <section class="brain-panel brain-panel-sales" title="Outcome">
+            <header class="brain-panel-head brain-panel-head-compact">
+              <h3 class="brain-panel-title">${brainIco('sales')} Outcome ${brainInfoIcon('Rules for Active ✅ / Lost❌')}</h3>
+            </header>
+            <div class="brain-outcome-tile">
+              <div class="field brain-outcome-select-field">
+                ${brainOutcomePickerHtml(outcome)}
               </div>
+              <div id="brain-outcome-body" class="brain-outcome-body">${brainOutcomeBodyHtml(outcome, b)}</div>
             </div>
-            <button type="button" class="btn ghost brain-sales-open-full" id="brain-open-sales-full" title="Open full sales settings">
-              All sales settings →
-            </button>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <section class="brain-panel brain-panel-learn" id="brain-sec-learning" title="Learning — analysis and strategy notes">
-          <header class="brain-panel-head brain-panel-head-compact">
-            <h3 class="brain-panel-title">${brainIco('notes')} Learning ${brainInfoIcon('Periodic analysis writes living strategy notes from CRM history.')}</h3>
-          </header>
-          <div class="brain-learn-row">
-            <div class="brain-analysis-card" title="Periodic strategy analysis">
-              <div class="tile-head">
-                <h3>Analysis</h3>
-                ${switchEl('brainAnalysis', !!b.analysisEnabled, 'Run Brain analysis on interval')}
-              </div>
-              <div class="row gap brain-interval">
-                <span class="muted">Every</span>
-                <input type="number" id="brainIntervalValue" min="1" value="${escapeAttr(b.analysisIntervalValue ?? 7)}" title="Interval value" />
-                ${unitSelect('brainIntervalUnit', b.analysisIntervalUnit || 'days')}
-              </div>
-              <p class="muted brain-last-run">${st.lastRunAt ? `Last: ${escapeHtml(st.lastRunAt)}` : 'Never run'}${st.lastSummary ? ` · ${escapeHtml(st.lastSummary)}` : ''}</p>
+        <section class="brain-panel brain-panel-learn is-compact" id="brain-sec-learning" title="Learning">
+          <div class="brain-learn-compact brain-learn-compact-flat">
+            <div class="brain-learn-compact-main">
+              <span class="brain-learn-compact-label">${brainIco('notes')} Learning</span>
+              ${switchEl('brainAnalysis', !!b.analysisEnabled, 'Run analysis on interval')}
+              <span class="brain-learn-every" title="Every" aria-hidden="true">${BRAIN_REPEAT_ICON}</span>
+              <input type="number" id="brainIntervalValue" class="brain-learn-interval-input" min="1" step="1" value="${escapeAttr(String(Math.max(1, Number(b.analysisIntervalValue) || 7)))}" title="Every N days" aria-label="Analysis interval in days" />
+              <span class="brain-learn-unit">days</span>
+              <input type="hidden" id="brainIntervalUnit" value="days" />
             </div>
-            <details class="brain-notes-details">
+            <details class="brain-notes-details brain-notes-details-compact">
               <summary class="brain-notes-summary" title="${escapeAttr(ns.title)}">
                 <span class="brain-notes-summary-left">
-                  ${brainIco('notes')}
-                  <span>Strategy notes</span>
+                  <span>Notes</span>
                   <span class="brain-live-badge brain-live-${ns.kind}" title="${escapeAttr(ns.title)}">
                     <span class="brain-live-dot" aria-hidden="true"></span>
                     ${escapeHtml(ns.label)}
                   </span>
                 </span>
-                <span class="brain-notes-preview muted" title="Preview — click to expand">${escapeHtml(preview)}</span>
+                <span class="brain-notes-preview muted">${escapeHtml(preview)}</span>
               </summary>
-              <pre class="strategy-notes-pre strategy-notes-collapsible" title="Current strategy notes">${escapeHtml(b.strategyNotes || '(empty — fills after the first analysis run)')}</pre>
+              <pre class="strategy-notes-pre strategy-notes-collapsible">${escapeHtml(b.strategyNotes || '(empty)')}</pre>
             </details>
+            <span class="brain-last-run${st.lastRunAt ? '' : ' is-never'}" title="Last run">${BRAIN_CLOCK_ICON}${st.lastRunAt ? escapeHtml(String(st.lastRunAt).slice(0, 16).replace('T', ' ')) : 'Never'}</span>
           </div>
         </section>
       </div>
@@ -5577,135 +8487,606 @@ function renderBrain() {
 
   bindBrainOutcomeControls();
 
-  view.querySelectorAll('[data-brain-jump]').forEach((btn) => {
-    btn.onclick = () => highlightBrainJump(btn.getAttribute('data-brain-jump'));
+  view.querySelectorAll('#brain-open-sales-full, [data-portrait-empty]').forEach((el) => {
+    el.addEventListener('click', () => {
+      page = 'brain-sales';
+      render();
+    });
   });
 
-  document.getElementById('brain-open-sales-full')?.addEventListener('click', () => {
-    page = 'brain-sales';
-    render();
-  });
-
-  initPortraitForm();
-  initBrainPromptCarousel();
+  bindMasterPromptHelp();
+  bindBrainLearningControls();
 }
 
-function brainOutcomeCardsHtml(outcome) {
-  return [
-    ['book_a_call', 'Book a call', 'Push toward a meeting'],
-    ['purchase', 'Purchase', 'Move toward buying'],
-    ['qualify', 'Qualify', 'Fit, budget, timing'],
-    ['referral', 'Referral', 'Ask for intros'],
-  ]
-    .map(([id, label, hint]) => {
-      const isBook = id === 'book_a_call';
-      const complete = isBook ? bookingCompleteFromDraft() : true;
-      const warn = isBook && outcome === 'book_a_call' && !complete;
-      return `
-    <div class="brain-outcome-wrap${isBook ? ' has-book-settings' : ''}">
-      <button type="button" class="brain-outcome-card brain-outcome-card-compact${outcome === id ? ' is-active' : ''}${warn ? ' needs-schedule' : ''}" data-outcome="${id}" aria-pressed="${outcome === id ? 'true' : 'false'}" title="${escapeAttr(hint)}">
-        <span class="brain-outcome-card-label">${label}</span>
-        ${warn ? '<span class="brain-outcome-warn" title="Complete weekly availability">!</span>' : ''}
-      </button>
+function bindBrainLearningControls() {
+  const sw = document.getElementById('brainAnalysis');
+  const interval = document.getElementById('brainIntervalValue');
+  if (!sw && !interval) return;
+
+  const persistLearn = async () => {
+    const enabled = Boolean(document.getElementById('brainAnalysis')?.checked);
+    const days = Math.max(1, Number(document.getElementById('brainIntervalValue')?.value) || 7);
+    try {
+      const data = await api('/api/settings', {
+        method: 'POST',
+        body: JSON.stringify({
+          brainAnalysisEnabled: enabled,
+          brainAnalysisIntervalValue: String(days),
+          brainAnalysisIntervalUnit: 'days',
+        }),
+      });
+      if (data?.settings) {
+        settings = data.settings;
+        if (settings.brain) {
+          /* keep local brain slice fresh for re-render */
+        }
+      }
+      toast(enabled ? `Learning on — every ${days}d` : 'Learning paused', false, 3200);
+    } catch (e) {
+      toast(e.message || 'Could not save Learning', true);
+      // Revert visual to server state
+      if (settings?.brain && sw) sw.checked = !!settings.brain.analysisEnabled;
+    }
+  };
+
+  sw?.addEventListener('change', () => {
+    void persistLearn();
+  });
+  interval?.addEventListener('change', () => {
+    void persistLearn();
+  });
+}
+
+function outcomeIconSvg(kind) {
+  const common =
+    'xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  if (kind === 'meeting') {
+    return `<svg ${common}><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+  }
+  if (kind === 'conversion') {
+    return `<svg ${common}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+  }
+  if (kind === 'qualification') {
+    return `<svg ${common}><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`;
+  }
+  if (kind === 'insight') {
+    return `<svg ${common}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+  }
+  if (kind === 'introduction') {
+    return `<svg ${common}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+  }
+  return `<svg ${common}><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>`;
+}
+
+const BRAIN_SVG_ATTRS =
+  'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const BRAIN_REPEAT_ICON = `<svg ${BRAIN_SVG_ATTRS} width="13" height="13"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`;
+const BRAIN_CLOCK_ICON = `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
+const PORTRAIT_FACET_ICONS = {
+  Roles: `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>`,
+  Industries: `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1"/></svg>`,
+  Size: `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>`,
+  Stage: `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+  Regions: `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>`,
+  Buyer: `<svg ${BRAIN_SVG_ATTRS} width="12" height="12"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.6 6.5 19.5l1-6.2L3 8.9 9 8z"/></svg>`,
+};
+
+/** Compact "Active when …" chip — full rule text lives in the tooltip. */
+function outcomeRuleChipHtml(short, full, { polarity = 'active' } = {}) {
+  const mark = polarity === 'lost' ? '✕' : '✓';
+  return `<div class="brain-outcome-rule is-${polarity}" title="${escapeAttr(full || short)}">
+    <span class="brain-outcome-rule-mark" aria-hidden="true">${mark}</span>
+    <span class="brain-outcome-rule-text">${escapeHtml(short)}</span>
+  </div>`;
+}
+
+function portraitSnapshotChip(label) {
+  const t = String(label || '').trim();
+  if (!t) return '';
+  return `<span class="brain-portrait-snap-chip">${escapeHtml(t)}</span>`;
+}
+
+function portraitFacetHtml(label, values, { max = 3 } = {}) {
+  const list = (Array.isArray(values) ? values : [values]).map((v) => String(v || '').trim()).filter(Boolean);
+  if (!list.length) return '';
+  const shown = list.slice(0, max).map(portraitSnapshotChip).join('');
+  const more = list.length > max ? `<span class="brain-portrait-snap-chip is-more">+${list.length - max}</span>` : '';
+  return `<div class="brain-portrait-facet">
+    <span class="brain-portrait-facet-label">${PORTRAIT_FACET_ICONS[label] || ''}${escapeHtml(label)}</span>
+    <div class="brain-portrait-facet-chips">${shown}${more}</div>
+  </div>`;
+}
+
+function clientPortraitSnapshotHtml(rawPortrait) {
+  const p = normalizePortraitFromSettings(rawPortrait);
+  const facets = [
+    portraitFacetHtml('Roles', p.roles, { max: 3 }),
+    portraitFacetHtml('Industries', p.industries, { max: 2 }),
+    portraitFacetHtml('Size', p.companySize ? [p.companySize] : []),
+    portraitFacetHtml('Stage', p.stage ? [p.stage] : []),
+    portraitFacetHtml('Regions', p.regions, { max: 2 }),
+    portraitFacetHtml('Buyer', p.decisionMaker, { max: 1 }),
+  ].filter(Boolean);
+  const hasCore = facets.length > 0 || p.need || p.painPoints?.length;
+  return `
+    <div class="brain-portrait-snap is-visual">
+      <div class="brain-portrait-snap-head">
+        <div class="brain-portrait-mark" aria-hidden="true">${CLIENT_SILHOUETTE_ICON}</div>
+        <div class="brain-portrait-snap-copy">
+          <h3 class="brain-hero-title">Target Audience</h3>
+          ${facets.length ? `<span class="brain-portrait-snap-count" title="Facets set">${facets.length}/6</span>` : ''}
+        </div>
+        <button type="button" class="btn outline-accent brain-portrait-open-btn" id="brain-open-sales-full" title="Edit Target Audience, People search, Smart Timing">
+          <span>Edit</span>
+        </button>
+      </div>
       ${
-        isBook
-          ? `<button type="button" class="brain-outcome-gear" data-book-settings title="Edit Book a call availability">${BOOK_EDIT_ICON}</button>`
-          : ''
+        hasCore
+          ? `<div class="brain-portrait-facets">${facets.join('')}</div>
+            ${p.need ? `<blockquote class="brain-portrait-snap-need" title="${escapeAttr(p.need)}">${escapeHtml(p.need)}</blockquote>` : ''}`
+          : `<button type="button" class="brain-portrait-snap-empty" data-portrait-empty title="Set roles, industries, and regions">
+              <span class="brain-portrait-snap-empty-plus" aria-hidden="true">+</span>
+              <span>Define audience</span>
+            </button>`
       }
     </div>`;
-    })
-    .join('');
+}
+
+function brainOutcomePickerTriggerInner(meta) {
+  if (!meta) {
+    return `<span class="brain-outcome-picker-placeholder">Choose an outcome…</span>`;
+  }
+  // Closed trigger stays compact — full tile copy lives in the dropdown options.
+  return `<span class="brain-outcome-picker-ico">${outcomeIconSvg(meta.icon || meta.id)}</span>
+    <span class="brain-outcome-picker-text">
+      <strong>${escapeHtml(meta.label)}</strong>
+    </span>`;
+}
+
+function brainOutcomePickerHtml(selectedId) {
+  const cur = BRAIN_OUTCOMES.find((o) => o.id === selectedId) || null;
+  return `<div class="brain-outcome-picker${cur ? ' has-value' : ''}" id="brain-outcome-picker">
+    <input type="hidden" id="brain-outcome" value="${escapeAttr(selectedId || '')}" />
+    <button type="button" class="brain-outcome-picker-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Desired outcome">
+      ${brainOutcomePickerTriggerInner(cur)}
+      <svg class="brain-outcome-picker-chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M6 8L1 3h10z"/></svg>
+    </button>
+    <div class="brain-outcome-picker-menu" hidden role="listbox">
+      ${BRAIN_OUTCOMES.map(
+        (o) => `<button type="button" class="brain-outcome-picker-option${o.id === selectedId ? ' is-active' : ''}" role="option" data-value="${escapeAttr(o.id)}" aria-selected="${o.id === selectedId ? 'true' : 'false'}">
+          <span class="brain-outcome-picker-ico">${outcomeIconSvg(o.icon || o.id)}</span>
+          <span class="brain-outcome-picker-text">
+            <strong>${escapeHtml(o.label)}</strong>
+            <span class="muted">${escapeHtml(o.oneLiner)}</span>
+          </span>
+        </button>`
+      ).join('')}
+    </div>
+  </div>`;
+}
+
+function syncBrainOutcomePickerUi(selectedId) {
+  const root = document.getElementById('brain-outcome-picker');
+  const hidden = document.getElementById('brain-outcome');
+  if (!root || !hidden) return;
+  const id = normalizeBrainOutcomeId(selectedId);
+  hidden.value = id;
+  const meta = BRAIN_OUTCOMES.find((o) => o.id === id) || null;
+  const trigger = root.querySelector('.brain-outcome-picker-trigger');
+  if (trigger) {
+    const chevron = trigger.querySelector('.brain-outcome-picker-chevron');
+    trigger.innerHTML = `${brainOutcomePickerTriggerInner(meta)}${chevron ? chevron.outerHTML : ''}`;
+  }
+  root.classList.toggle('has-value', Boolean(meta));
+  root.querySelectorAll('.brain-outcome-picker-option').forEach((opt) => {
+    const on = opt.dataset.value === id;
+    opt.classList.toggle('is-active', on);
+    opt.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+function listEditorHtml(field, items, placeholder) {
+  const rows = (items?.length ? items : ['']).map(
+    (v, i) => `
+    <div class="brain-list-row" data-list-row="${escapeAttr(field)}">
+      <input type="text" data-list-field="${escapeAttr(field)}" data-list-idx="${i}" value="${escapeAttr(v)}" placeholder="${escapeAttr(placeholder)}" />
+      <button type="button" class="btn ghost btn-sm" data-list-remove="${escapeAttr(field)}" data-list-idx="${i}" title="Remove">×</button>
+    </div>`
+  );
+  return `
+    <div class="brain-list-editor" data-list-editor="${escapeAttr(field)}">
+      ${rows.join('')}
+      <button type="button" class="btn ghost btn-sm" data-list-add="${escapeAttr(field)}">+ Add point</button>
+    </div>`;
+}
+
+function customBlockHtml(polarity, block, idx) {
+  const type = block?.type || 'after_first_outbound';
+  const join = block?.joinWithPrevious === 'or' ? 'or' : 'and';
+  const typeOpts = CUSTOM_BLOCK_TYPE_OPTS.map(
+    (t) => `<option value="${t.id}" ${type === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>`
+  ).join('');
+  let extra = '';
+  if (type === 'after_nth_inbound' || type === 'after_nth_outbound') {
+    extra = `<label class="field brain-custom-extra"><span class="field-label">N</span><input type="number" min="1" max="20" data-custom-n value="${Number(block?.n) || 2}" /></label>`;
+  } else if (type === 'message_contains') {
+    extra = `<label class="field brain-custom-extra"><span class="field-label">Phrases (comma-separated)</span><input type="text" data-custom-phrases value="${escapeAttr((block?.phrases || []).join(', '))}" placeholder="not interested, unsubscribe" /></label>
+      <label class="field brain-custom-extra"><span class="field-label">Scope</span>
+        <select data-custom-scope><option value="inbound" ${block?.scope !== 'any' ? 'selected' : ''}>Inbound</option><option value="any" ${block?.scope === 'any' ? 'selected' : ''}>Any message</option></select>
+      </label>`;
+  } else if (type === 'no_reply_within') {
+    extra = `<label class="field brain-custom-extra"><span class="field-label">Days</span><input type="number" min="1" max="90" data-custom-days value="${Number(block?.days) || 14}" /></label>`;
+  } else if (type === 'llm_condition') {
+    extra = `<label class="field brain-custom-extra"><span class="field-label">Criterion</span><textarea rows="2" data-custom-prompt placeholder="e.g. Lead confirmed they will introduce us to a named VC partner">${escapeHtml(block?.prompt || '')}</textarea></label>`;
+  } else if (type === 'after_first_outbound') {
+    extra = outcomeRuleChipHtml('Active on first send · no auto-reply', 'Lead becomes Active right after the first ice send — Stage B will not auto-reply.');
+  }
+  return `
+    <div class="brain-custom-block" data-custom-polarity="${escapeAttr(polarity)}" data-custom-idx="${idx}">
+      ${
+        idx > 0
+          ? `<div class="brain-custom-join"><select data-custom-join aria-label="Join with previous">
+              <option value="and" ${join === 'and' ? 'selected' : ''}>AND</option>
+              <option value="or" ${join === 'or' ? 'selected' : ''}>OR</option>
+            </select></div>`
+          : ''
+      }
+      <div class="brain-custom-block-main">
+        <label class="field"><span class="field-label">If / after</span>
+          <select data-custom-type>${typeOpts}</select>
+        </label>
+        ${extra}
+        <button type="button" class="btn ghost btn-sm" data-custom-remove title="Remove block">Remove</button>
+      </div>
+    </div>`;
+}
+
+function customRulesHtml(polarity, list) {
+  const blocks = list?.blocks?.length ? list.blocks : [];
+  return `
+    <div class="brain-custom-rules" data-custom-rules="${escapeAttr(polarity)}">
+      <div class="brain-portrait-field-label">${polarity === 'active' ? 'Active ✅ when' : 'Lost❌ when'}</div>
+      <div class="brain-custom-blocks">${blocks.map((b, i) => customBlockHtml(polarity, b, i)).join('') || '<p class="muted brain-custom-empty">No blocks yet</p>'}</div>
+      <button type="button" class="btn ghost btn-sm" data-custom-add="${escapeAttr(polarity)}">+ Add block</button>
+    </div>`;
+}
+
+function brainOutcomeBodyHtml(outcome, brain) {
+  const id = normalizeBrainOutcomeId(outcome);
+  if (!id) {
+    return `<p class="brain-outcome-empty" title="Pick an outcome to configure when leads become Active or Lost">↑ Pick an outcome</p>`;
+  }
+
+  if (id === 'meeting') {
+    const draft = ensureBrainBookingDraft();
+    const complete = bookingCompleteFromDraft();
+    const meetSaved = String(settings.googleCalendar?.meetUrl || '').trim();
+    const tzOpts = [...new Set([draft.timezone, ...BOOKING_TZ_OPTIONS].filter(Boolean))];
+    return `
+      ${outcomeRuleChipHtml('Slot accepted', 'Active when the lead accepts a concrete slot. Soft “yes to a call” stays Conversation.')}
+      <label class="field"><span class="field-label">Your timezone</span>
+        <select id="outcome-book-tz" class="book-tz-select" aria-label="Timezone for availability">
+          ${tzOpts.map((tz) => `<option value="${escapeAttr(tz)}" ${tz === draft.timezone ? 'selected' : ''}>${escapeHtml(tz)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field" title="Google Meet room URL">
+        <span class="field-label">Room link <span class="muted">(optional)</span></span>
+        <input type="url" id="outcome-book-meet" placeholder="Paste your Google Meet room link" value="${escapeAttr(meetSaved)}" autocomplete="off" />
+      </label>
+      <div class="brain-meeting-actions">
+        <button type="button" class="btn" data-book-settings>${BOOK_EDIT_ICON} Weekly availability</button>
+        ${complete
+          ? '<span class="brain-status-chip is-ok" title="Weekly availability set"><i aria-hidden="true"></i>Ready</span>'
+          : '<span class="brain-status-chip is-warn" title="Set weekly availability before Save"><i aria-hidden="true"></i>Availability needed</span>'}
+      </div>`;
+  }
+  if (id === 'conversion') {
+    const c = brain?.conversion || {};
+    return `
+      <label class="field"><span class="field-label">What “yes” means</span>
+        <input type="text" id="outcome-conversion-yes" value="${escapeAttr(c.yesMeans || '')}" placeholder="e.g. Confirm RSVP to the May 12 webinar" />
+      </label>
+      <label class="field"><span class="field-label">CTA / offer link <span class="muted">(optional)</span></span>
+        <input type="url" id="outcome-conversion-url" value="${escapeAttr(c.ctaUrl || '')}" placeholder="https://…" />
+      </label>
+      <label class="field"><span class="field-label">Offer / CTA copy hints <span class="muted">(optional)</span></span>
+        <textarea id="outcome-conversion-hints" rows="2" placeholder="Discount, event name, deadline…">${escapeHtml(c.offerHints || '')}</textarea>
+      </label>`;
+  }
+  if (id === 'qualification') {
+    const items = brain?.qualification?.checklist?.length ? brain.qualification.checklist : [''];
+    return `
+      ${outcomeRuleChipHtml('Every point answered', 'Active when every point is answered in the thread.')}
+      <div class="brain-portrait-field-label">Checklist points</div>
+      ${listEditorHtml('qualification', items, 'e.g. Budget range / decision maker?')}`;
+  }
+  if (id === 'insight') {
+    const items = brain?.insight?.topics?.length ? brain.insight.topics : [''];
+    return `
+      ${outcomeRuleChipHtml('Substantive answer', 'HALO decides whether the lead’s answer is substantive enough.')}
+      <div class="brain-portrait-field-label">Topics / points to learn</div>
+      ${listEditorHtml('insight', items, 'e.g. Why did you churn?')}`;
+  }
+  if (id === 'introduction') {
+    const intro = brain?.introduction || {};
+    return `
+      <label class="field"><span class="field-label">Who / what you want</span>
+        <input type="text" id="outcome-intro-want" value="${escapeAttr(intro.want || '')}" placeholder="e.g. Angel/VC who invests in B2B SaaS" />
+      </label>
+      <label class="field"><span class="field-label">What counts as a real intro <span class="muted">(optional)</span></span>
+        <input type="text" id="outcome-intro-hint" value="${escapeAttr(intro.realIntroHint || '')}" placeholder="Name + email, or clear commit to introduce" />
+      </label>`;
+  }
+  if (id === 'custom') {
+    const custom = brain?.custom || { active: { blocks: [] }, lost: { blocks: [] } };
+    return `
+      ${outcomeRuleChipHtml('AND / OR blocks', 'Build Active and Lost rules with AND/OR blocks. Structural triggers can mark Active without waiting for a reply.')}
+      ${customRulesHtml('active', custom.active)}
+      ${customRulesHtml('lost', custom.lost)}`;
+  }
+  return '';
+}
+
+function collectListField(field) {
+  return [...document.querySelectorAll(`input[data-list-field="${CSS.escape(field)}"]`)]
+    .map((el) => el.value.trim())
+    .filter(Boolean);
+}
+
+function collectCustomRules(polarity) {
+  const root = document.querySelector(`[data-custom-rules="${CSS.escape(polarity)}"]`);
+  if (!root) return { blocks: [] };
+  const blocks = [...root.querySelectorAll('.brain-custom-block')].map((el) => {
+    const type = el.querySelector('[data-custom-type]')?.value || 'llm_condition';
+    const joinWithPrevious = el.querySelector('[data-custom-join]')?.value === 'or' ? 'or' : 'and';
+    const block = { type, joinWithPrevious };
+    if (type === 'after_nth_inbound' || type === 'after_nth_outbound') {
+      block.n = Number(el.querySelector('[data-custom-n]')?.value) || 2;
+    }
+    if (type === 'message_contains') {
+      block.phrases = String(el.querySelector('[data-custom-phrases]')?.value || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      block.scope = el.querySelector('[data-custom-scope]')?.value === 'any' ? 'any' : 'inbound';
+    }
+    if (type === 'no_reply_within') {
+      block.days = Number(el.querySelector('[data-custom-days]')?.value) || 14;
+    }
+    if (type === 'llm_condition') {
+      block.prompt = String(el.querySelector('[data-custom-prompt]')?.value || '').trim();
+    }
+    return block;
+  });
+  return { blocks };
+}
+
+function snapshotOutcomeFormIntoBrain() {
+  if (!settings.brain) settings.brain = {};
+  const outcome = normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value);
+  settings.brain.outcome = outcome || settings.brain.outcome;
+  if (outcome === 'meeting') {
+    const draft = ensureBrainBookingDraft();
+    const tz = String(document.getElementById('outcome-book-tz')?.value || '').trim();
+    if (tz) draft.timezone = tz;
+    const meetUrl = String(document.getElementById('outcome-book-meet')?.value || '').trim();
+    if (!settings.googleCalendar) settings.googleCalendar = {};
+    settings.googleCalendar.meetUrl = meetUrl;
+    settings.googleCalendar.ready = Boolean(meetUrl);
+  }
+  if (outcome === 'conversion') {
+    settings.brain.conversion = {
+      yesMeans: document.getElementById('outcome-conversion-yes')?.value || '',
+      ctaUrl: document.getElementById('outcome-conversion-url')?.value || '',
+      offerHints: document.getElementById('outcome-conversion-hints')?.value || '',
+    };
+  }
+  if (outcome === 'qualification') {
+    settings.brain.qualification = { checklist: collectListField('qualification') };
+  }
+  if (outcome === 'insight') {
+    settings.brain.insight = { topics: collectListField('insight') };
+  }
+  if (outcome === 'introduction') {
+    settings.brain.introduction = {
+      want: document.getElementById('outcome-intro-want')?.value || '',
+      realIntroHint: document.getElementById('outcome-intro-hint')?.value || '',
+    };
+  }
+  if (outcome === 'custom') {
+    settings.brain.custom = {
+      active: collectCustomRules('active'),
+      lost: collectCustomRules('lost'),
+    };
+  }
+}
+
+function refreshOutcomeBody() {
+  snapshotOutcomeFormIntoBrain();
+  const outcome = normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value);
+  const body = document.getElementById('brain-outcome-body');
+  if (!body) return;
+  body.innerHTML = brainOutcomeBodyHtml(outcome, settings.brain || {});
+  wireOutcomeBodyControls();
+  polishUiSelects(body);
+}
+
+function wireOutcomeBodyControls() {
+  document.querySelector('[data-book-settings]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openBookCallSettingsModal({ activateOnSave: true });
+  });
+  document.getElementById('outcome-book-tz')?.addEventListener('change', () => {
+    const tz = String(document.getElementById('outcome-book-tz')?.value || '').trim();
+    if (tz) ensureBrainBookingDraft().timezone = tz;
+  });
+  document.getElementById('outcome-book-meet')?.addEventListener('change', () => {
+    const meetUrl = String(document.getElementById('outcome-book-meet')?.value || '').trim();
+    if (!settings.googleCalendar) settings.googleCalendar = {};
+    settings.googleCalendar.meetUrl = meetUrl;
+    settings.googleCalendar.ready = Boolean(meetUrl);
+  });
+
+  document.querySelectorAll('[data-list-add]').forEach((btn) => {
+    btn.onclick = () => {
+      snapshotOutcomeFormIntoBrain();
+      const field = btn.getAttribute('data-list-add');
+      if (field === 'qualification') {
+        const list = collectListField('qualification');
+        list.push('');
+        settings.brain.qualification = { checklist: list };
+      } else if (field === 'insight') {
+        const list = collectListField('insight');
+        list.push('');
+        settings.brain.insight = { topics: list };
+      }
+      refreshOutcomeBody();
+    };
+  });
+  document.querySelectorAll('[data-list-remove]').forEach((btn) => {
+    btn.onclick = () => {
+      snapshotOutcomeFormIntoBrain();
+      const field = btn.getAttribute('data-list-remove');
+      const idx = Number(btn.getAttribute('data-list-idx'));
+      if (field === 'qualification') {
+        const list = collectListField('qualification');
+        list.splice(idx, 1);
+        settings.brain.qualification = { checklist: list.length ? list : [''] };
+      } else if (field === 'insight') {
+        const list = collectListField('insight');
+        list.splice(idx, 1);
+        settings.brain.insight = { topics: list.length ? list : [''] };
+      }
+      refreshOutcomeBody();
+    };
+  });
+
+  document.querySelectorAll('[data-custom-add]').forEach((btn) => {
+    btn.onclick = () => {
+      snapshotOutcomeFormIntoBrain();
+      const polarity = btn.getAttribute('data-custom-add');
+      if (!settings.brain.custom) settings.brain.custom = { active: { blocks: [] }, lost: { blocks: [] } };
+      if (!settings.brain.custom[polarity]) settings.brain.custom[polarity] = { blocks: [] };
+      settings.brain.custom[polarity].blocks.push({
+        type: polarity === 'lost' ? 'message_contains' : 'after_first_inbound',
+        joinWithPrevious: 'and',
+        phrases: polarity === 'lost' ? ['not interested'] : undefined,
+      });
+      refreshOutcomeBody();
+    };
+  });
+  document.querySelectorAll('[data-custom-remove]').forEach((btn) => {
+    btn.onclick = () => {
+      const block = btn.closest('.brain-custom-block');
+      const polarity = block?.getAttribute('data-custom-polarity');
+      const idx = Number(block?.getAttribute('data-custom-idx'));
+      snapshotOutcomeFormIntoBrain();
+      if (settings.brain.custom?.[polarity]?.blocks) {
+        settings.brain.custom[polarity].blocks.splice(idx, 1);
+      }
+      refreshOutcomeBody();
+    };
+  });
+  document.querySelectorAll('[data-custom-type]').forEach((sel) => {
+    sel.onchange = () => {
+      snapshotOutcomeFormIntoBrain();
+      refreshOutcomeBody();
+    };
+  });
+}
+
+function bindBrainOutcomePicker() {
+  const root = document.getElementById('brain-outcome-picker');
+  if (!root) return;
+  const trigger = root.querySelector('.brain-outcome-picker-trigger');
+  const menu = root.querySelector('.brain-outcome-picker-menu');
+  if (!trigger || !menu) return;
+
+  const close = () => {
+    root.classList.remove('is-open');
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  };
+
+  trigger.onclick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const open = !root.classList.contains('is-open');
+    closeAllSearchMenus(open ? root : null);
+    root.classList.toggle('is-open', open);
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  menu.querySelectorAll('.brain-outcome-picker-option').forEach((opt) => {
+    opt.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = normalizeBrainOutcomeId(opt.dataset.value);
+      syncBrainOutcomePickerUi(id);
+      close();
+      if (id === 'meeting' && !bookingCompleteFromDraft()) {
+        openBookCallSettingsModal({ activateOnSave: true });
+      }
+      refreshOutcomeBody();
+      refreshGoalHeadline({ outcome: id });
+    };
+  });
 }
 
 function bindBrainOutcomeControls() {
-  view.querySelectorAll('[data-outcome]').forEach((btn) => {
-    btn.onclick = () => {
-      const id = btn.getAttribute('data-outcome');
-      if (id === 'book_a_call' && !bookingCompleteFromDraft()) {
-        openBookCallSettingsModal({ activateOnSave: true });
-        return;
-      }
-      const hidden = document.getElementById('brain-outcome');
-      if (hidden) hidden.value = id;
-      view.querySelectorAll('[data-outcome]').forEach((b2) => {
-        const on = b2.getAttribute('data-outcome') === id;
-        b2.classList.toggle('is-active', on);
-        b2.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-    };
-  });
-  view.querySelector('[data-book-settings]')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openBookCallSettingsModal({ activateOnSave: true });
-  });
+  bindBrainOutcomePicker();
+  wireOutcomeBodyControls();
 }
 
 function renderBrainSales() {
   const b = settings.brain || {};
-  const outcome = b.outcome || 'book_a_call';
   const portrait = normalizePortraitFromSettings(b.portrait);
   const liSearch = normalizeLinkedInSearchFromSettings(b.linkedInSearch);
-  const searchOverride = b.searchUrlOverride || '';
-  const ps = b.prospectSearch || {};
   const st = b.smartTiming || {
     enabled: false,
     windowStart: 9,
     windowEnd: 17,
   };
 
-  setPageHeader('Sales settings', 'Goal · who you target · LinkedIn search');
-  titleEl.title = 'Sales settings';
+  setPageHeader('Target Audience', 'Who you target · LinkedIn search · when to send');
+  titleEl.title = 'Target Audience';
   view.innerHTML = `
     <div class="brain-sales-page">
       <div class="brain-sales-page-bar">
-        <button type="button" class="btn ghost btn-sm" id="brain-sales-back" title="Back to Brain">← Brain</button>
-        <p class="muted brain-sales-page-hint">Same controls as before — grouped so Goal, ICP, and People search are easier to scan.</p>
+        <button type="button" class="btn ghost btn-sm" id="brain-sales-back" title="Back to Agent">← Agent</button>
+        <p class="muted brain-sales-page-hint">Audience filters, People search, and Smart Timing. Outcome lives on the Agent page.</p>
       </div>
       <div class="brain-sales-stack">
         <section class="brain-panel brain-sales-section">
           <header class="brain-panel-head brain-panel-head-compact">
-            <p class="brain-sales-kicker">1 · Goal</p>
-            <h3 class="brain-panel-title">Outcome &amp; when to send</h3>
+            <p class="brain-sales-kicker">1 · When to send</p>
+            <h3 class="brain-panel-title">Smart Timing</h3>
           </header>
-          <div class="brain-sales-goal-grid">
-            <div class="brain-outcome-block">
-              <div class="brain-portrait-field-label">Outcome</div>
-              <input type="hidden" id="brain-outcome" value="${escapeAttr(outcome)}" />
-              <div class="brain-outcome-grid brain-outcome-grid-compact" role="group" aria-label="Desired sales outcome">
-                ${brainOutcomeCardsHtml(outcome)}
-              </div>
-              ${
-                outcome === 'book_a_call' && !bookingCompleteFromDraft()
-                  ? '<p class="muted brain-book-hint">Complete weekly availability before Save — every day needs free, busy, or intervals.</p>'
-                  : ''
-              }
+          <div class="brain-smart-timing card" title="Timezone-aware ice-breaker sending">
+            <div class="tile-head">
+              <h3>Smart Timing ${brainInfoIcon('Ice-breakers go out in the lead’s local hours. Stage B replies are never delayed.')}</h3>
+              ${switchEl('smartTimingEnabled', !!st.enabled, 'Send ice-breakers in the lead’s local hours')}
             </div>
-            <div class="brain-smart-timing card" title="Timezone-aware ice-breaker sending">
-              <div class="tile-head">
-                <h3>Smart Timing ${brainInfoIcon('Ice-breakers go out in the lead’s local hours. Stage B replies are never delayed.')}</h3>
-                ${switchEl('smartTimingEnabled', !!st.enabled, 'Send ice-breakers in the lead’s local hours')}
-              </div>
-              <p class="st-lede">First DM only, in the lead’s local hours. Stage B is never delayed.</p>
-              <div class="st-rows">
-                <div class="st-row">
-                  <span class="st-label">Hours</span>
-                  <div class="st-range">
-                    <input class="st-hour" type="number" id="smartTimingWindowStart" min="0" max="23" step="1" value="${Number(st.windowStart) || 9}" aria-label="From hour" />
-                    <span class="st-dash" aria-hidden="true">–</span>
-                    <input class="st-hour" type="number" id="smartTimingWindowEnd" min="0" max="23" step="1" value="${Number(st.windowEnd) || 17}" aria-label="To hour" />
-                  </div>
+            <p class="st-lede">First DM only, in the lead’s local hours. Stage B is never delayed.</p>
+            <div class="st-rows">
+              <div class="st-row">
+                <span class="st-label">Hours</span>
+                <div class="st-range">
+                  <input class="st-hour" type="number" id="smartTimingWindowStart" min="0" max="23" step="1" value="${Number(st.windowStart) || 9}" aria-label="From hour" />
+                  <span class="st-dash" aria-hidden="true">–</span>
+                  <input class="st-hour" type="number" id="smartTimingWindowEnd" min="0" max="23" step="1" value="${Number(st.windowEnd) || 17}" aria-label="To hour" />
                 </div>
               </div>
-              <p class="muted st-hint">Ice-breakers send only inside this window. No timezone on the lead → anytime.</p>
             </div>
+            <p class="muted st-hint">Ice-breakers send only inside this window. No timezone on the lead → anytime.</p>
           </div>
         </section>
 
         <section class="brain-panel brain-sales-section">
           <header class="brain-panel-head brain-panel-head-compact">
             <p class="brain-sales-kicker">2 · Who</p>
-            <h3 class="brain-panel-title">Client portrait</h3>
+            <h3 class="brain-panel-title">Target Audience</h3>
           </header>
           <div class="brain-sales-who-grid">
             ${portraitBlock(
@@ -5757,10 +9138,6 @@ function renderBrainSales() {
             <p class="brain-sales-kicker">3 · Search</p>
             <h3 class="brain-panel-title">LinkedIn People search</h3>
           </header>
-          <div class="brain-prospect-preview">
-            <label class="field-label-inline" for="brain-search-url-override">URL override (optional) ${brainInfoIcon('Paste a LinkedIn People URL for exact facets. Leave empty to auto-build from portrait + filters.')}</label>
-            <input type="url" id="brain-search-url-override" class="input-compact" value="${escapeAttr(searchOverride)}" placeholder="${escapeAttr(ps.searchUrl || 'https://www.linkedin.com/search/results/people/…')}" title="Leave empty to auto-build from portrait" />
-          </div>
           <div class="brain-li-filters brain-li-filters-compact">
             <div class="brain-portrait-field-row">
               ${portraitField('Connections', 'Who you can invite from search.', `<div class="brain-chip-row brain-chip-row-tight" data-li-field="connectionDegree" data-multi="0">${LI_CONNECTION_DEGREE.map((opt) => {
@@ -5778,7 +9155,7 @@ function renderBrainSales() {
               ${portraitField('Past company', null, `<input type="text" id="brain-li-past-company" class="input-compact" value="${escapeAttr(liSearch.pastCompany)}" placeholder="Past employer" />`)}
             </div>
             <div class="brain-portrait-field-row">
-              ${portraitField('Industry', 'Keywords only — strict URN via URL override.', `<input type="text" id="brain-li-industry" class="input-compact" value="${escapeAttr(liSearch.industryKeywords)}" placeholder="e.g. Software, Marketing" />`)}
+              ${portraitField('Industry', 'Keywords matched in People search.', `<input type="text" id="brain-li-industry" class="input-compact" value="${escapeAttr(liSearch.industryKeywords)}" placeholder="e.g. Software, Marketing" />`)}
               ${portraitField('School', null, `<input type="text" id="brain-li-school" class="input-compact" value="${escapeAttr(liSearch.school)}" placeholder="University / school" />`)}
             </div>
             <div class="brain-portrait-field-row">
@@ -5798,9 +9175,169 @@ function renderBrainSales() {
     page = 'brain';
     render();
   });
-  bindBrainOutcomeControls();
   bindSwitchAutosave();
   initPortraitForm();
+}
+
+function messagesThreadMeta(lead) {
+  const msgs = parseConversationNotes(lead?.notes);
+  const last = msgs.length ? msgs[msgs.length - 1] : null;
+  return { msgs, last };
+}
+
+function messagesInitial(name) {
+  const s = String(name || '?').trim();
+  if (!s) return '?';
+  const parts = s.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return s.slice(0, 2).toUpperCase();
+}
+
+function sortMessagesLeads(leads) {
+  return [...(leads || [])].sort((a, b) => {
+    const la = messagesThreadMeta(a).last?.at || '';
+    const lb = messagesThreadMeta(b).last?.at || '';
+    return String(lb).localeCompare(String(la));
+  });
+}
+
+async function fetchMessagesLeads() {
+  messagesLoading = true;
+  try {
+    const params = new URLSearchParams({ limit: '200' });
+    if (messagesQuery) params.set('q', messagesQuery);
+    const data = await api(`/api/crm/messages?${params}`);
+    messagesLeads = sortMessagesLeads(data.leads || []).filter(
+      (l) => parseConversationNotes(l.notes).length > 0
+    );
+    if (messagesSelectedId) {
+      messagesLead = messagesLeads.find((l) => l.id === messagesSelectedId) || null;
+      if (!messagesLead) messagesSelectedId = '';
+    }
+  } catch (e) {
+    messagesLeads = [];
+    toast(e.message || 'Failed to load messages', true);
+  } finally {
+    messagesLoading = false;
+  }
+}
+
+function paintMessagesPage() {
+  const list = messagesLeads;
+  const rows = list.length
+    ? list
+        .map((lead) => {
+          const { last } = messagesThreadMeta(lead);
+          const name = String(lead.name || 'Lead').trim() || 'Lead';
+          const active = lead.id === messagesSelectedId ? ' is-active' : '';
+          const preview = last
+            ? `${last.side === 'out' ? 'You: ' : ''}${last.text}`
+            : 'No messages';
+          const when = last?.at ? messagesListTimeLabel(last.at) : '';
+          return `<button type="button" class="messages-row${active}" data-lead-id="${escapeAttr(lead.id)}">
+            <span class="messages-row-avatar" aria-hidden="true">${escapeHtml(messagesInitial(name))}</span>
+            <span class="messages-row-main">
+              <span class="messages-row-top">
+                <span class="messages-row-name">${escapeHtml(name)}</span>
+                <span class="messages-row-time">${escapeHtml(when)}</span>
+              </span>
+              <span class="messages-row-preview">${escapeHtml(preview.slice(0, 96))}</span>
+            </span>
+          </button>`;
+        })
+        .join('')
+    : `<div class="messages-list-empty">${
+        messagesLoading
+          ? 'Loading…'
+          : messagesQuery
+            ? 'No matching conversations'
+            : 'No conversations yet'
+      }</div>`;
+
+  const thread = messagesLead
+    ? conversationChatHtml(messagesLead, { messagesMode: true })
+    : `<div class="messages-thread-empty">
+        <div class="messages-thread-empty-copy">
+          <p>Select a chat</p>
+          <span class="muted">Pick a lead on the left to open the thread</span>
+        </div>
+      </div>`;
+
+  view.innerHTML = `<div class="messages-page">
+    <aside class="messages-list-pane">
+      <div class="messages-list-search">
+        <form class="messages-search-form" autocomplete="off" onsubmit="return false;">
+          <input type="text" class="messages-autofill-trap" name="username" tabindex="-1" aria-hidden="true" autocomplete="username" value="" />
+          <input type="text" id="messages-search" name="halo-messages-filter-q" role="searchbox" placeholder="Search" value="${escapeAttr(messagesQuery)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly aria-label="Search conversations" />
+        </form>
+      </div>
+      <div class="messages-list-scroll" id="messages-list-scroll">${rows}</div>
+    </aside>
+    <section class="messages-thread-pane" id="messages-thread-pane">${thread}</section>
+  </div>
+  <div id="crm-drawer-slot"></div>`;
+
+  const search = document.getElementById('messages-search');
+  if (search) {
+    const unlock = () => search.removeAttribute('readonly');
+    search.addEventListener('focus', unlock);
+    search.addEventListener('mousedown', unlock);
+  }
+  let searchTimer = null;
+  search?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(async () => {
+      messagesQuery = String(search.value || '').trim();
+      await fetchMessagesLeads();
+      paintMessagesPage();
+    }, 280);
+  });
+
+  document.querySelectorAll('.messages-row[data-lead-id]').forEach((btn) => {
+    btn.onclick = () => {
+      messagesSelectedId = btn.dataset.leadId || '';
+      messagesLead = messagesLeads.find((l) => l.id === messagesSelectedId) || null;
+      paintMessagesPage();
+    };
+  });
+
+  if (messagesLead) {
+    bindMessagesChatHeader();
+    bindConversationCompose();
+    const th = document.querySelector('#messages-thread-pane .halo-chat-thread');
+    if (th) th.scrollTop = th.scrollHeight;
+  }
+  polishUiSelects(view);
+}
+
+async function renderMessages() {
+  const s = settings;
+  setPageHeader('Messages', 'Lead conversations');
+  titleEl.title = 'Messages';
+  document.body.classList.add('is-messages-page');
+  if (!crmInAppEnabled(s)) {
+    view.innerHTML = `<div class="card"><p class="muted">Connect Supabase Network to see conversations.</p>
+      <button type="button" class="btn" id="messages-goto-crm">Open Network</button></div>`;
+    document.getElementById('messages-goto-crm')?.addEventListener('click', () => {
+      page = 'crm';
+      render();
+    });
+    return;
+  }
+  // Warm the empty-state doodle before paint (weak networks).
+  try {
+    const warm = new Image();
+    warm.decoding = 'async';
+    warm.src = '/messages-empty-doodle.jpg?v=20261130vi42';
+  } catch (_) { /* ignore */ }
+  view.innerHTML = `<div class="messages-page"><aside class="messages-list-pane"><div class="messages-list-empty">Loading…</div></aside><section class="messages-thread-pane"><div class="messages-thread-empty"><p>Loading…</p></div></section></div>`;
+  await fetchMessagesLeads();
+  // Keep right pane empty until the user picks a chat.
+  if (messagesSelectedId) {
+    messagesLead = messagesLeads.find((l) => l.id === messagesSelectedId) || null;
+    if (!messagesLead) messagesSelectedId = '';
+  }
+  paintMessagesPage();
 }
 
 function renderCrm() {
@@ -5808,11 +9345,11 @@ function renderCrm() {
   const inApp = crmInAppEnabled(s);
 
   if (!s.notionConfigured) {
-    setPageHeader('CRM', 'Connect Supabase to track leads');
-    titleEl.title = 'CRM setup';
+    setPageHeader('Network', 'Connect Supabase to track leads');
+    titleEl.title = 'Network setup';
     view.innerHTML = `
-      <div class="card card-hero" title="Connect Supabase CRM">
-        <h3>Connect Supabase CRM</h3>
+      <div class="card card-hero" title="Connect Supabase Network">
+        <h3>Connect Supabase Network</h3>
         <p class="muted card-lead">One guided setup: run the SQL schema in Supabase, then paste Project URL and service_role key. H.A.L.O. stores leads with Name, Link, Status, Ice-breaker, Processing at, and Body.</p>
         <div class="row section-actions">
           <button type="button" class="btn btn-supabase" id="btn-supabase-connect-crm">${ICONS.supabase}<span>Connect Supabase</span></button>
@@ -5825,7 +9362,7 @@ function renderCrm() {
   }
 
   if (inApp) {
-    setPageHeader('CRM', 'Kanban pipeline · drag cards to change status');
+    setPageHeader('Network', 'Kanban pipeline · drag cards to change status');
     titleEl.title = 'Supabase CRM';
     view.innerHTML = `
       <div class="crm-toolbar">
@@ -5845,11 +9382,42 @@ function renderCrm() {
               <input type="text" id="crm-search" name="halo-crm-filter-q" role="searchbox" placeholder="Search name or link…" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly />
             </label>
           </form>
-          <button type="button" class="btn primary btn-sm" id="crm-add-lead" title="Add lead">+ Lead</button>
+          <div class="crm-add-lead-wrap" id="crm-add-lead-wrap">
+            <button type="button" class="btn primary btn-sm" id="crm-add-lead" title="Add lead" aria-expanded="false" aria-haspopup="true">Add Lead</button>
+            <div class="crm-add-lead-menu hidden" id="crm-add-lead-menu" role="menu">
+              <button type="button" class="crm-add-lead-item" id="crm-add-lead-one" role="menuitem">
+                <span>One lead</span>
+              </button>
+              <button type="button" class="crm-add-lead-item" id="crm-add-lead-import" role="menuitem">
+                <span>Import file</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div id="crm-leads-root"><div class="crm-loading">Loading leads…</div></div>
-      <div id="crm-drawer-slot"></div>`;
+      <div id="crm-drawer-slot"></div>
+      <div id="crm-import-modal" class="crm-import-modal hidden" aria-hidden="true">
+        <div class="crm-import-backdrop" data-crm-import-close></div>
+        <div class="crm-import-panel" role="dialog" aria-modal="true" aria-labelledby="crm-import-title">
+          <header class="crm-import-head">
+            <h3 id="crm-import-title">Import leads</h3>
+            <button type="button" class="ob-close" data-crm-import-close aria-label="Close">×</button>
+          </header>
+          <p class="muted crm-import-lede">CSV, JSON, or Excel (.xlsx / .xls). Columns like Instagram, LinkedIn, Email, Phone are detected automatically. Up to 500 rows → <strong>Lead😴</strong>.</p>
+          <label class="crm-import-drop" id="crm-import-drop">
+            <input type="file" id="crm-import-file" accept=".csv,.json,.xlsx,.xls,text/csv,application/json,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+            <span class="crm-import-drop-title">Drop a file or click to browse</span>
+            <span class="muted crm-import-drop-sub">.csv · .json · .xlsx · .xls</span>
+          </label>
+          <p class="crm-import-file-name muted hidden" id="crm-import-file-name"></p>
+          <pre class="crm-import-preview muted hidden" id="crm-import-preview"></pre>
+          <div class="crm-import-actions">
+            <button type="button" class="btn ghost" data-crm-import-close>Cancel</button>
+            <button type="button" class="btn primary" id="crm-import-run" disabled>Import to Lead😴</button>
+          </div>
+        </div>
+      </div>`;
     bindCrmToolbar();
     document.getElementById('crm-clear-filter')?.addEventListener('click', () => {
       crmStatusFilter = '';
@@ -5860,8 +9428,8 @@ function renderCrm() {
     return;
   }
 
-  setPageHeader('CRM', 'Connect Supabase to manage leads');
-  titleEl.title = 'CRM';
+  setPageHeader('Network', 'Connect Supabase to manage leads');
+  titleEl.title = 'Network';
   view.innerHTML = `
     <div class="card card-hero">
       <h3>Supabase not connected</h3>
@@ -5890,11 +9458,27 @@ function channelActiveBadge(id) {
       ? '<span class="badge">enabled</span>'
       : '<span class="badge off">off</span>';
   }
-  if (id === 'email') {
+  if (id === 'gmail') {
     if (s.gmail?.connected) {
       return s.channels?.email
         ? '<span class="badge">enabled</span>'
         : '<span class="badge">gmail</span>';
+    }
+    return '<span class="badge off">connect</span>';
+  }
+  if (id === 'outlook') {
+    if (s.outlook?.connected) {
+      return s.channels?.email
+        ? '<span class="badge">enabled</span>'
+        : '<span class="badge">outlook</span>';
+    }
+    return '<span class="badge off">connect</span>';
+  }
+  if (id === 'email') {
+    if (s.gmail?.connected || s.outlook?.connected) {
+      return s.channels?.email
+        ? '<span class="badge">enabled</span>'
+        : '<span class="badge">email</span>';
     }
     return '<span class="badge off">connect</span>';
   }
@@ -5924,8 +9508,16 @@ function channelConnectionStatus(id) {
     const ok = s.igSessionOk === true || (s.instagram?.sessionOk === true && !s.instagram?.needsCookieRepair);
     return { ok: Boolean(ok), label: ok ? 'Connected' : 'Not connected' };
   }
-  if (id === 'email') {
+  if (id === 'gmail') {
     const ok = Boolean(s.gmail?.connected);
+    return { ok, label: ok ? 'Connected' : 'Not connected' };
+  }
+  if (id === 'outlook') {
+    const ok = Boolean(s.outlook?.connected);
+    return { ok, label: ok ? 'Connected' : 'Not connected' };
+  }
+  if (id === 'email') {
+    const ok = Boolean(s.gmail?.connected || s.outlook?.connected);
     return { ok, label: ok ? 'Connected' : 'Not connected' };
   }
   if (id === 'telegram') {
@@ -5954,19 +9546,17 @@ function renderChannels() {
       <span class="channel-tile-status${st.ok ? ' is-on' : ''}">${escapeHtml(st.label)}</span>
     </button>`;
   };
-  const find = CHANNEL_DEFS.filter((c) => c.kind === 'full');
-  const contact = CHANNEL_DEFS.filter((c) => c.kind === 'contact');
-  view.innerHTML = `<div class="channels-page channels-page-minimal">
-    <section class="channels-block" aria-labelledby="channels-find-title">
-      <h2 id="channels-find-title" class="channels-split-title">Find + connect</h2>
-      <div class="channels-grid">${find.map(tile).join('')}</div>
-    </section>
-    <div class="channels-split" role="separator" aria-hidden="true"></div>
-    <section class="channels-block" aria-labelledby="channels-contact-title">
-      <h2 id="channels-contact-title" class="channels-split-title">Contact only</h2>
-      <div class="channels-grid">${contact.map(tile).join('')}</div>
-    </section>
-  </div>`;
+  const blocks = CHANNEL_PAGE_GROUPS.map((g, idx) => {
+    const list = CHANNEL_DEFS.filter((c) => c.group === g.id);
+    if (!list.length) return '';
+    const sep = idx > 0 ? '<div class="channels-split" role="separator" aria-hidden="true"></div>' : '';
+    return `${sep}
+    <section class="channels-block" aria-labelledby="channels-${escapeAttr(g.id)}-title">
+      <h2 id="channels-${escapeAttr(g.id)}-title" class="channels-split-title">${escapeHtml(g.label)}</h2>
+      <div class="channels-grid">${list.map(tile).join('')}</div>
+    </section>`;
+  }).join('');
+  view.innerHTML = `<div class="channels-page channels-page-minimal">${blocks}</div>`;
   view.querySelectorAll('[data-open-channel]').forEach((btn) => {
     btn.onclick = () => {
       page = btn.getAttribute('data-open-channel');
@@ -5980,40 +9570,13 @@ function renderLinkedIn() {
   const s = settings;
   const sess = s.session || {};
   const ok = sess.ok === true && !sess.needsCookieRepair && s.cookies.present;
-  setPageHeader('LinkedIn', 'Session and Stage A prospecting');
+  setPageHeader('LinkedIn', 'Session · prospecting');
   titleEl.title = 'LinkedIn channel';
   touchRecentChannel('linkedin');
 
-  const channelStrip = `<div class="li-channel-strip">
-      <div class="li-channel-strip-copy">
-        <strong>Channel</strong>
-        <span class="muted">Stage A / Stage B outreach</span>
-        ${s.channels.linkedin ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
-      </div>
-      ${switchEl('ch-linkedin', s.channels.linkedin, 'Enable LinkedIn channel')}
-    </div>`;
-
-  const sessionCard = ok
-    ? `<div class="card li-session-card li-session-active" title="LinkedIn session is active">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.linkedin}</span>
-          <div class="li-session-head-text">
-            <h3>LinkedIn session ${sessionStatusDot(true)}</h3>
-            <p class="muted card-lead">Server Chromium signed in · ${s.cookies.count} cookies${sess.updatedAt ? ` · verified ${escapeHtml(sess.updatedAt)}` : ''}</p>
-          </div>
-        </div>
-        ${channelStrip}
-      </div>`
-    : `<div class="card li-session-card li-session-inactive" title="Sign in to LinkedIn for H.A.L.O.">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.linkedin}</span>
-          <div class="li-session-head-text">
-            <h3>LinkedIn session ${sessionStatusDot(false)}</h3>
-            <p class="muted card-lead">Sign in below. Approve the request in your LinkedIn app if asked.</p>
-            ${sess.reason ? `<p class="muted" style="font-size:0.78rem;margin-top:6px">Reason: ${escapeHtml(sess.reason)}</p>` : ''}
-          </div>
-        </div>
-        <form id="li-session-form" class="li-session-form" autocomplete="on">
+  const signInForm = ok
+    ? ''
+    : `<form id="li-session-form" class="li-session-form ch-auth" autocomplete="on">
           <div class="li-auth-stage" id="li-auth-stage" data-stage="credentials">
             <div class="li-auth-track">
               <div class="li-auth-panel li-auth-credentials" id="li-auth-credentials">
@@ -6031,8 +9594,7 @@ function renderLinkedIn() {
                 </div>
               </div>
               <div class="li-auth-panel li-auth-otp" id="li-auth-otp" aria-hidden="true">
-                <p class="li-otp-hint muted">Use the 6-digit code from Google Authenticator / verification app, or from email/SMS if LinkedIn sent one.</p>
-                <label class="field" for="li-email-code">Authenticator / email / SMS code
+                <label class="field" for="li-email-code">Verification code
                   <input id="li-email-code" name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="6-digit code" />
                 </label>
                 <div class="row section-actions">
@@ -6048,64 +9610,93 @@ function renderLinkedIn() {
               <strong class="li-challenge-title">Action required</strong>
               <p class="li-challenge-body">Waiting for LinkedIn…</p>
               <p class="li-challenge-foot">
-                Optional: <a id="li-repair-link" href="#" target="_blank" rel="noopener">open repair page</a> for screenshot / code entry.
+                <a id="li-repair-link" href="#" target="_blank" rel="noopener">Open repair page</a>
               </p>
             </div>
           </div>
-        </form>
-        ${channelStrip}
-      </div>`;
+        </form>`;
 
-  const extensionCard = extensionPromoCard({ platform: 'linkedin' });
-
-  view.innerHTML = `
-    <div class="li-page">
-      ${sessionCard}
-      ${extensionCard}
-      <div class="li-main-grid">
-        <div class="tile tile-stage-a" title="Stage A prospecting">
-          <h3>Stage A prospecting</h3>
-          <p class="muted stage-a-flow-hint">Each run: check <strong>Lead😴</strong> accepts → enrich &amp; ice (still Lead) → <strong>Conversation 💬</strong> → send <strong>N</strong> invites → <strong>Lead😴</strong>.</p>
-          <div class="li-stage-a-body">
-            <div class="li-stage-a-row">
-              <span class="li-stage-a-label">Portrait invites</span>
-              ${switchEl('portraitProspecting', s.linkedin.portraitProspecting, 'Send connection invites from Brain portrait search')}
-            </div>
-            <label class="field" title="Connection invites per Stage A (0 = no new invites; still enrich/ice existing leads)">
-              ${LEADS_PER_CYCLE_LABEL}
-              <input type="number" id="connectInvitesPerRun" min="0" max="100" step="1" value="${s.linkedin.connectMaxPerRun ?? 15}" ${s.linkedin.portraitProspecting ? '' : 'disabled'} />
-            </label>
-            <div class="field-warn" id="connectInvitesWarn" role="status">
-              <strong>0</strong> = process existing CRM only (enrich / score / ice) — no new invites.
-              Recommended <strong>10–15</strong> / run when prospecting (warns above 15). Manual CRM Link leads share this budget and go first.
-            </div>
-            <div class="li-stage-a-row" style="margin-top:4px">
-              <span class="li-stage-a-label">Expire Lead😴 if not accepted</span>
-              ${switchEl('connectAcceptExpire', s.linkedin.connectAcceptExpire !== false, 'Expire Lead😴 if connect not accepted')}
-            </div>
-            <label class="field" title="Days without accept before Lost">
-              Days to wait for connect accept
-              <input type="number" id="connectAcceptWaitDays" min="1" max="365" step="1" value="${Number(s.linkedin.connectAcceptWaitDays ?? 21) || 21}" ${(s.linkedin.portraitProspecting && s.linkedin.connectAcceptExpire !== false) ? '' : 'disabled'} />
-            </label>
-            <p class="muted li-expire-hint">After <strong>N</strong> days without accept, Lead😴 → <strong>Lost❌</strong> (not deleted). Ice-ready / leftover ice never expire. Switch off to keep Lead😴 forever.</p>
-          </div>
+  const sessionCard = `<div class="card ch-card ch-session-card${ok ? ' li-session-active' : ' li-session-inactive'}">
+      <div class="ch-card-head">
+        <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.linkedin}</span>
+        <div class="ch-card-head-text">
+          <h3>Session ${sessionStatusDot(ok)}</h3>
+          ${chSessionMeta(
+            ok
+              ? [`${s.cookies.count} cookies`, sess.updatedAt ? `verified ${sess.updatedAt}` : '']
+              : [sess.reason ? `Reason: ${sess.reason}` : 'Sign in to continue']
+          )}
         </div>
-        <div class="tile li-side-tile" title="Test filter">
-          <h3>Test filter</h3>
-          <p class="muted" style="font-size:0.78rem;margin:0 0 8px">Optional. Limit Stage A/B to one profile while debugging.</p>
-          <label class="field" title="Profile URL filter"><input type="url" id="targetUrl" value="${escapeAttr(s.linkedin.targetUrl || '')}" placeholder="https://www.linkedin.com/in/..." /></label>
+        ${chHeadActions({
+          switchId: 'ch-linkedin',
+          enabled: s.channels.linkedin,
+          title: 'Enable LinkedIn channel',
+          channelKey: 'linkedin',
+        })}
+      </div>
+      ${signInForm}
+    </div>`;
+
+  const expireOn = s.linkedin.connectAcceptExpire !== false;
+  const portraitOn = !!s.linkedin.portraitProspecting;
+  const outboundCard = `<div class="card ch-card ch-settings-card" title="Stage A prospecting">
+      <div class="ch-card-head">
+        <div class="ch-card-head-text">
+          <h3>Prospecting</h3>
         </div>
       </div>
+      <div class="ch-settings-body">
+        <div class="ch-row">
+          <span class="ch-row-label">Portrait invites</span>
+          ${switchEl('portraitProspecting', portraitOn, 'Send connection invites from Brain portrait search')}
+        </div>
+        ${chQuotaField({
+          id: 'connectInvitesPerRun',
+          value: s.linkedin.connectMaxPerRun ?? 15,
+          min: 0,
+          max: leadSearchCapsForInterval().linkedin,
+          disabled: !portraitOn,
+          label: LEADS_PER_CYCLE_LABEL,
+          title: '0 = process CRM only, no new invites',
+        })}
+        <div class="field-warn ch-quota-warn" id="connectInvitesWarn" role="status"></div>
+        ${chExpireBlock({
+          switchId: 'connectAcceptExpire',
+          enabled: expireOn,
+          daysId: 'connectAcceptWaitDays',
+          daysValue: Number(s.linkedin.connectAcceptWaitDays ?? 21) || 21,
+          daysDisabled: !(portraitOn && expireOn),
+        })}
+      </div>
+    </div>`;
+
+  const dangerZone = chDangerZoneHtml({
+    channelId: 'linkedin',
+    disconnectId: 'btn-ch-disconnect-linkedin',
+    label: 'LinkedIn',
+    show: channelHasLinkedSession('linkedin', s),
+  });
+
+  view.innerHTML = `
+    <div class="ch-page">
+      ${sessionCard}
+      ${channelTrustStripHtml('linkedin')}
+      <div class="ch-grid">
+        ${extensionPromoCard({ platform: 'linkedin' })}
+        ${outboundCard}
+      </div>
+      ${dangerZone}
     </div>
   `;
   bindSwitchAutosave();
   bindConnectInvitesWarn();
   bindConnectInvitesAutosave();
-  bindXLeadsAutosave();
   bindConnectAcceptExpireControls();
   bindPortraitProspectingToggle();
   bindLinkedInSessionForm();
   bindExtensionPromo('linkedin');
+  bindChannelTrustStrip();
+  bindChannelDisconnect('btn-ch-disconnect-linkedin', 'linkedin', () => renderLinkedIn());
 }
 
 function igSessionOkFromSettings(s) {
@@ -6119,71 +9710,75 @@ function renderInstagram() {
   const s = settings;
   const ig = s.instagram || {};
   const ok = igSessionOkFromSettings(s);
-  setPageHeader('Instagram', 'Session and message-request outbound');
+  setPageHeader('Instagram', 'Session · outbound');
   titleEl.title = 'Instagram channel';
   touchRecentChannel('instagram');
 
-  const channelStrip = `<div class="li-channel-strip">
-      <div class="li-channel-strip-copy">
-        <strong>Channel</strong>
-        <span class="muted">Enrich → score → ice DM → Lead😴 → accept</span>
-        ${s.channels?.instagram ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
+  const sessionCard = `<div class="card ch-card ch-session-card${ok ? ' li-session-active' : ''}">
+      <div class="ch-card-head">
+        <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.instagram}</span>
+        <div class="ch-card-head-text">
+          <h3>Session ${sessionStatusDot(ok)}</h3>
+          ${chSessionMeta(
+            ok
+              ? [`${ig.cookies?.count || 0} cookies`, ig.session?.updatedAt ? `verified ${ig.session.updatedAt}` : '']
+              : ['Sync with HALO Session Sync']
+          )}
+        </div>
+        ${chHeadActions({
+          switchId: 'ch-instagram',
+          enabled: !!s.channels?.instagram,
+          title: 'Enable Instagram channel',
+          channelKey: 'instagram',
+        })}
       </div>
-      ${switchEl('ch-instagram', !!s.channels?.instagram, 'Enable Instagram channel')}
     </div>`;
-
-  const sessionCard = ok
-    ? `<div class="card li-session-card li-session-active" title="Instagram session is active">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.instagram}</span>
-          <div class="li-session-head-text">
-            <h3>Instagram session ${sessionStatusDot(true)}</h3>
-            <p class="muted card-lead">sessionid linked · ${ig.cookies?.count || 0} cookies${ig.session?.updatedAt ? ` · verified ${escapeHtml(ig.session.updatedAt)}` : ''}</p>
-          </div>
-        </div>
-        ${channelStrip}
-      </div>`
-    : `<div class="card li-session-card" title="Instagram session inactive">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.instagram}</span>
-          <div class="li-session-head-text">
-            <h3>Instagram session ${sessionStatusDot(false)}</h3>
-            <p class="muted card-lead">Sync via HALO Session Sync or paste EditThisCookie JSON (needs sessionid).</p>
-          </div>
-        </div>
-        ${channelStrip}
-      </div>`;
 
   const expireOn = ig.acceptExpire !== false;
-  const stageCard = `<div class="tile tile-stage-a" title="Instagram outbound">
-      <h3>Outbound</h3>
-      <p class="muted stage-a-flow-hint">Per handle: basic enrich (no Apify) → DeepResearch if on → score → one ice DM → <strong>Lead😴</strong>. When the lead accepts the message request → <strong>Conversation 💬</strong>.</p>
-      <div class="li-stage-a-body">
-        <label class="field" title="New Instagram leads per Stage A">
-          New IG leads per Stage A
-          <input type="number" id="igLeadsPerRun" min="0" max="20" step="1" value="${Number(ig.leadsPerRun ?? 3) || 3}" />
-        </label>
-        <div class="li-stage-a-row" style="margin-top:4px">
-          <span class="li-stage-a-label">Expire Lead😴 if not accepted</span>
-          ${switchEl('igAcceptExpire', expireOn, 'Expire Lead😴 if IG message request not accepted')}
-        </div>
-        <label class="field" title="Days without accept before Lost">
-          Days to wait for message accept
-          <input type="number" id="igAcceptWaitDays" min="1" max="365" step="1" value="${Number(ig.acceptWaitDays ?? 21) || 21}" ${expireOn ? '' : 'disabled'} />
-        </label>
-        <p class="muted li-expire-hint">Targets: <code>IG_TARGET_HANDLES</code> or <code>ig_outbound_queue.json</code>. After <strong>N</strong> days without accept → <strong>Lost❌</strong>.</p>
+  const outboundCard = `<div class="card ch-card ch-settings-card" title="Outbound">
+      <div class="ch-card-head">
+        <div class="ch-card-head-text"><h3>Outbound</h3></div>
+      </div>
+      <div class="ch-settings-body">
+        ${chQuotaField({
+          id: 'igLeadsPerRun',
+          value: Number(ig.leadsPerRun ?? 3) || 3,
+          min: 0,
+          max: leadSearchCapsForInterval().instagram,
+          label: NEW_LEADS_PER_STAGE_A_LABEL,
+        })}
+        ${chExpireBlock({
+          switchId: 'igAcceptExpire',
+          enabled: expireOn,
+          daysId: 'igAcceptWaitDays',
+          daysValue: Number(ig.acceptWaitDays ?? 21) || 21,
+          daysDisabled: !expireOn,
+        })}
       </div>
     </div>`;
 
-  view.innerHTML = `<div class="li-page">
+  const dangerZone = chDangerZoneHtml({
+    channelId: 'instagram',
+    disconnectId: 'btn-ch-disconnect-instagram',
+    label: 'Instagram',
+    show: channelHasLinkedSession('instagram', s),
+  });
+
+  view.innerHTML = `<div class="ch-page">
     ${sessionCard}
-    ${extensionPromoCard({ platform: 'instagram' })}
-    ${stageCard}
+    ${channelTrustStripHtml('instagram')}
+    <div class="ch-grid">
+      ${extensionPromoCard({ platform: 'instagram' })}
+      ${outboundCard}
+    </div>
+    ${dangerZone}
   </div>`;
   bindSwitchAutosave();
   bindIgAcceptExpireControls();
   bindIgLeadsAutosave();
   bindExtensionPromo('instagram');
+  bindChannelTrustStrip();
+  bindChannelDisconnect('btn-ch-disconnect-instagram', 'instagram', () => renderInstagram());
 }
 
 function bindIgAcceptExpireControls() {
@@ -6251,26 +9846,12 @@ function renderX() {
   const sess = s.x?.session || s.xSession || {};
   const cookies = s.x?.cookies || s.xCookies || {};
   const ok = xSessionOkFromSettings(s);
-  setPageHeader('X', 'Session and new-lead search');
+  setPageHeader('X', 'Session · outbound');
   titleEl.title = 'X channel';
-
-  const channelStrip = `<div class="li-channel-strip">
-      <div class="li-channel-strip-copy">
-        <strong>Channel</strong>
-        <span class="muted">Stage A searches People and inserts Lead😴 when the chat is open. Enrich comes later.</span>
-        ${s.channels.x ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
-      </div>
-      ${switchEl('ch-x', s.channels.x, 'Enable X channel')}
-    </div>
-    <label class="field field-tight" title="New X leads per Stage A">
-      <span>New X leads per Stage A</span>
-      <input type="number" id="xLeadsPerRun" min="0" max="20" step="1" value="${Number.isFinite(Number(s.x?.leadsPerRun)) ? Number(s.x.leadsPerRun) : 5}" />
-    </label>
-    <p class="muted">0 turns search off. First page of People search, follow the profile, then insert Lead😴 when the chat is open. Enrich comes later.</p>`;
 
   const signInForm = ok
     ? ''
-    : `<form id="x-session-form" class="li-session-form" autocomplete="on">
+    : `<form id="x-session-form" class="li-session-form ch-auth" autocomplete="on">
           <label class="field" for="x-username">Email or username
             <input id="x-username" name="username" type="text" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false" required />
           </label>
@@ -6280,66 +9861,94 @@ function renderX() {
           <p class="muted" id="x-session-status" role="status"></p>
         </form>`;
 
-  const sessionCard = `<div class="card li-session-card ${ok ? 'li-session-active' : 'li-session-inactive'}" title="${ok ? 'X session is active' : 'Sign in to X for H.A.L.O.'}">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.x}</span>
-          <div class="li-session-head-text">
-            <h3>X session ${sessionStatusDot(ok)}</h3>
-            <p class="muted card-lead">${ok
-              ? `Server has auth_token · ${cookies.count || 0} cookies${sess.updatedAt ? ` · verified ${escapeHtml(sess.updatedAt)}` : ''}. Use the extension or cookie paste below to replace the session.`
-              : 'Enter email or username. Code, extra username, and captcha open in a popup — same as LinkedIn.'}</p>
-            ${sess.reason && !ok ? `<p class="muted" style="font-size:0.78rem;margin-top:6px">Reason: ${escapeHtml(sess.reason)}</p>` : ''}
-          </div>
+  const sessionCard = `<div class="card ch-card ch-session-card ${ok ? 'li-session-active' : 'li-session-inactive'}">
+      <div class="ch-card-head">
+        <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.x}</span>
+        <div class="ch-card-head-text">
+          <h3>Session ${sessionStatusDot(ok)}</h3>
+          ${chSessionMeta(
+            ok
+              ? [`${cookies.count || 0} cookies`, sess.updatedAt ? `verified ${sess.updatedAt}` : '']
+              : [sess.reason ? `Reason: ${sess.reason}` : 'Sign in to continue']
+          )}
         </div>
-        ${signInForm}
-        ${channelStrip}
-      </div>`;
-
-  const cookiePasteCard = `<details class="card li-cookie-paste-card nc-manual-advanced" title="Fallback: paste X cookies">
-        <summary>Fallback — paste cookies (EditThisCookie / auth_token)</summary>
-        <p class="muted card-lead">Use this only if Sign in fails. In Chrome: open x.com while signed in → EditThisCookie → Export → paste below. Or paste only the <code>auth_token</code> value.</p>
-        <ol class="li-cookie-steps muted">
-          <li>Export cookies, then <strong>close the X tab immediately</strong>.</li>
-          <li>Do not open that X account in the browser until H.A.L.O. is done with the session.</li>
-        </ol>
-        <label class="field" for="x-cookie-paste">Cookie JSON or auth_token
-          <textarea id="x-cookie-paste" rows="5" spellcheck="false" autocomplete="off" placeholder='[{"domain":".x.com","name":"auth_token","value":"…"}, …]'></textarea>
-        </label>
-        <div class="row section-actions">
-          <button type="button" class="btn primary" id="x-cookie-apply"><span class="btn-spinner" aria-hidden="true"></span><span class="btn-label">Apply cookies</span></button>
-        </div>
-        <p class="muted" id="x-cookie-status" role="status"></p>
-      </details>`;
-
-  const extensionCard = extensionPromoCard({ platform: 'x' });
-  const needsPin = s.x?.needsPasscode === true;
-  const pinSet = s.x?.passcodeSet === true;
-  const passcodeCard = `<div class="card${needsPin ? ' x-passcode-needed' : ''}" id="x-passcode-card">
-      <h3>X chat passcode ${needsPin ? '<span class="badge bad">Required</span>' : pinSet ? '<span class="badge">Saved</span>' : ''}</h3>
-      <p class="muted card-lead">Encrypted X Chat may ask for a 4-digit passcode. Stage A pauses the X channel until it is saved here.</p>
-      <label class="field" for="x-chat-passcode">Passcode
-        <input id="x-chat-passcode" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="${pinSet ? '••••' : '4 digits'}" />
-      </label>
-      <div class="row section-actions">
-        <button type="button" class="btn primary" id="x-passcode-save">Save passcode</button>
+        ${chHeadActions({
+          switchId: 'ch-x',
+          enabled: s.channels.x,
+          title: 'Enable X channel',
+          channelKey: 'x',
+        })}
       </div>
-      <p class="muted" id="x-passcode-status" role="status"></p>
+      ${signInForm}
     </div>`;
 
+  const outboundCard = `<div class="card ch-card ch-settings-card" title="Outbound">
+      <div class="ch-card-head">
+        <div class="ch-card-head-text"><h3>Outbound</h3></div>
+      </div>
+      <div class="ch-settings-body">
+        ${chQuotaField({
+          id: 'xLeadsPerRun',
+          value: Number.isFinite(Number(s.x?.leadsPerRun)) ? Number(s.x.leadsPerRun) : 5,
+          min: 0,
+          max: leadSearchCapsForInterval().x,
+          label: NEW_LEADS_PER_STAGE_A_LABEL,
+          title: '0 turns search off',
+        })}
+      </div>
+    </div>`;
+
+  const needsPin = s.x?.needsPasscode === true;
+  const pinSet = s.x?.passcodeSet === true;
+  const showPasscodeCard = needsPin || !pinSet;
+  const pinInvalid = needsPin && s.x?.passcodeReason === 'pin_invalid';
+  const passcodeCard = showPasscodeCard
+    ? `<div class="card ch-card${needsPin ? ' x-passcode-needed' : ''}" id="x-passcode-card">
+      <div class="ch-card-head">
+        <div class="ch-card-head-text">
+          <h3>Chat passcode ${needsPin ? `<span class="badge bad">${pinInvalid ? 'Incorrect' : 'Required'}</span>` : ''}</h3>
+          ${needsPin || !pinSet ? chSessionMeta([pinInvalid ? 'Saved PIN failed — enter the correct 4 digits' : 'Required for encrypted X Chat']) : ''}
+        </div>
+      </div>
+      <div class="ch-settings-body ch-passcode-body">
+        <label class="field" for="x-chat-passcode">
+          <span class="field-label">Passcode</span>
+          <input id="x-chat-passcode" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="${pinSet ? '••••' : '4 digits'}" />
+        </label>
+        <div class="row section-actions">
+          <button type="button" class="btn primary" id="x-passcode-save">Save</button>
+        </div>
+        <p class="muted" id="x-passcode-status" role="status"></p>
+      </div>
+    </div>`
+    : '';
+
+  const dangerZone = chDangerZoneHtml({
+    channelId: 'x',
+    disconnectId: 'btn-ch-disconnect-x',
+    label: 'X',
+    show: channelHasLinkedSession('x', s),
+  });
+
   view.innerHTML = `
-    <div class="li-page">
+    <div class="ch-page">
       ${sessionCard}
+      ${channelTrustStripHtml('x')}
+      <div class="ch-grid">
+        ${extensionPromoCard({ platform: 'x' })}
+        ${outboundCard}
+      </div>
       ${passcodeCard}
-      ${extensionCard}
-      ${cookiePasteCard}
+      ${dangerZone}
     </div>
   `;
   bindSwitchAutosave();
   bindXLeadsAutosave();
   bindXSessionForm();
-  bindXCookiePaste();
-  bindXPasscodeForm();
+  if (showPasscodeCard) bindXPasscodeForm();
   bindExtensionPromo('x');
+  bindChannelTrustStrip();
+  bindChannelDisconnect('btn-ch-disconnect-x', 'x', () => renderX());
   if (needsPin) openXPasscodePopup();
 }
 
@@ -6421,50 +10030,6 @@ function openXPasscodePopup() {
 
 function closeXPasscodePopup() {
   document.getElementById('x-passcode-modal')?.remove();
-}
-
-function bindXCookiePaste() {
-  const ta = document.getElementById('x-cookie-paste');
-  const btn = document.getElementById('x-cookie-apply');
-  const statusEl = document.getElementById('x-cookie-status');
-  if (!ta || !btn) return;
-
-  btn.onclick = async () => {
-    const text = String(ta.value || '').trim();
-    if (!text) {
-      if (statusEl) statusEl.textContent = 'Paste EditThisCookie JSON or a raw auth_token value.';
-      return;
-    }
-    btn.disabled = true;
-    btn.classList.add('is-loading');
-    if (statusEl) statusEl.textContent = 'Saving X cookies for this cabinet…';
-    try {
-      const res = await api('/api/x/cookies', {
-        method: 'POST',
-        body: JSON.stringify({ cookiePaste: text }),
-      });
-      const mode = res.mode === 'editthiscookie' ? 'EditThisCookie export' : 'auth_token only';
-      const preview = res.authTokenPreview ? ` (${res.authTokenPreview})` : '';
-      const msg = `Saved ${mode}${preview} · ${res.count || 0} cookie(s). Close X in your browser if it is still open.`;
-      if (statusEl) statusEl.textContent = msg;
-      toast(msg);
-      ta.value = '';
-      try {
-        const data = await api('/api/settings');
-        settings = data.settings || settings;
-        if (settings.notifications) notifications = settings.notifications;
-        renderX();
-      } catch {
-        /* ignore */
-      }
-    } catch (err) {
-      if (statusEl) statusEl.textContent = err.message;
-      toast(err.message, true);
-    } finally {
-      btn.disabled = false;
-      btn.classList.remove('is-loading');
-    }
-  };
 }
 
 const X_CHALLENGE_COPY = {
@@ -7160,6 +10725,12 @@ function bindLinkedInSessionForm() {
     linkedInChallengeAlerted = false;
     linkedInCaptchaUserChecked = false;
     hideLinkedInChallengeUI(challengeEls);
+    // Invalidate any in-flight poll from a prior attempt (avoids false "Invalid repair token").
+    linkedInLoginPollGen += 1;
+    if (linkedInLoginPoll) {
+      clearTimeout(linkedInLoginPoll);
+      linkedInLoginPoll = null;
+    }
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
     }
@@ -7176,7 +10747,14 @@ function bindLinkedInSessionForm() {
       activeLoginToken = res.token || '';
       linkedInActiveRepairToken = activeLoginToken;
       if (statusEl) statusEl.textContent = 'Signing in on remote Chromium…';
-      if (repairLink && res.url) repairLink.href = res.url;
+      const liveHref = activeLoginToken
+        ? `/repair.html?token=${encodeURIComponent(activeLoginToken)}`
+        : res.repairUrl || res.url || '';
+      if (repairLink && liveHref) repairLink.href = liveHref;
+      const fallback = document.getElementById('li-captcha-repair-fallback');
+      if (fallback && activeLoginToken) {
+        fallback.href = `/repair.html?token=${encodeURIComponent(activeLoginToken)}`;
+      }
       pollLinkedInLogin(res.token, challengeEls);
     } catch (err) {
       if (statusEl) statusEl.textContent = err.message;
@@ -7372,16 +10950,37 @@ function bindLinkedInCaptchaNativeControls(getToken) {
   }
 }
 
+function isSetupGuideChannelsOpen() {
+  try {
+    return window.HaloOnboarding?.isOpenOnChannels?.() === true;
+  } catch {
+    return false;
+  }
+}
+
+function notifyLinkedInLoginSuccessFromGuide() {
+  try {
+    document.dispatchEvent(new CustomEvent('halo-manual-login-done', { detail: { channel: 'linkedin' } }));
+  } catch {
+    /* ignore */
+  }
+}
+
 function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
   if (linkedInLoginPoll) clearTimeout(linkedInLoginPoll);
+  const pollGen = ++linkedInLoginPollGen;
   if (token) linkedInActiveRepairToken = token;
   const statusEl = challengeEls.statusEl || document.getElementById('li-session-status');
   const bannerEl = challengeEls.bannerEl || document.getElementById('li-session-challenge-banner');
   const repairLink = challengeEls.repairLink || document.getElementById('li-repair-link');
-  const els = { statusEl, bannerEl, repairLink };
-  const btn = document.getElementById('li-signin-btn');
+  const loadingBtn =
+    challengeEls.loadingBtn || document.getElementById('li-signin-btn') || null;
+  const els = { statusEl, bannerEl, repairLink, loadingBtn };
+  const btn = loadingBtn;
   const codeBtn = document.getElementById('li-code-submit-btn');
   let pollN = 0;
+  const isCurrent = () => pollGen === linkedInLoginPollGen;
+  const allowPollHere = () => page === 'linkedin' || isSetupGuideChannelsOpen() || opts.fromGuide === true;
 
   const clearLoading = () => {
     if (btn) {
@@ -7394,8 +10993,30 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
     }
   };
 
+  const finishOk = async (msg) => {
+    linkedInChallengeAlerted = false;
+    hideLinkedInChallengeUI(els);
+    clearLoading();
+    if (statusEl && msg) statusEl.textContent = msg;
+    toast('LinkedIn session Active');
+    try {
+      const data = await api('/api/settings');
+      settings = data.settings;
+      if (settings.notifications) notifications = settings.notifications;
+      updateBell();
+    } catch {
+      /* ignore */
+    }
+    if (isSetupGuideChannelsOpen() || opts.fromGuide === true) {
+      notifyLinkedInLoginSuccessFromGuide();
+      return;
+    }
+    render();
+  };
+
   const tick = async () => {
-    if (page !== 'linkedin') {
+    if (!isCurrent()) return;
+    if (!allowPollHere()) {
       linkedInLoginPoll = null;
       stopLinkedInTitleAlert();
       return;
@@ -7403,34 +11024,24 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
     try {
       pollN++;
       const st = await api('/api/linkedin/session/login/status?token=' + encodeURIComponent(token));
+      if (!isCurrent()) return;
       st.token = token;
       try {
         const data = await api('/api/settings');
+        if (!isCurrent()) return;
         if (data.settings?.session?.ok === true && data.settings?.cookies?.present) {
-          linkedInChallengeAlerted = false;
-          hideLinkedInChallengeUI(els);
-          clearLoading();
           settings = data.settings;
           if (settings.notifications) notifications = settings.notifications;
           updateBell();
-          toast('LinkedIn session Active');
-          render();
+          await finishOk('Session restored.');
           return;
         }
       } catch {
         /* ignore */
       }
+      if (!isCurrent()) return;
       if (st.status === 'captured' || st.liAtCaptured) {
-        linkedInChallengeAlerted = false;
-        hideLinkedInChallengeUI(els);
-        clearLoading();
-        if (statusEl) statusEl.textContent = 'Session restored.';
-        toast('LinkedIn session Active');
-        const data = await api('/api/settings');
-        settings = data.settings;
-        if (settings.notifications) notifications = settings.notifications;
-        updateBell();
-        render();
+        await finishOk('Session restored.');
         return;
       }
       const wrongPassword =
@@ -7490,6 +11101,15 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
         showLinkedInChallengeUI(st, els);
         if (kind === 'app_approval') {
           startLinkedInTitleAlert();
+          // After the first paint, nudge copy so an already-approved phone tap doesn't look stuck.
+          if (linkedInChallengeAlerted && pollN >= 4) {
+            const body = document.getElementById('li-captcha-modal-body');
+            if (body) {
+              body.textContent =
+                'If you already tapped Approve in the LinkedIn app, keep this open — finishing the session…';
+            }
+            if (statusEl) statusEl.textContent = 'Approved? Finishing LinkedIn session…';
+          }
         } else {
           stopLinkedInTitleAlert();
         }
@@ -7504,37 +11124,68 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
         } else if (kind === 'captcha' || kind === 'email_update' || kind === 'pin') {
           dismissLinkedInChallengeToast();
         }
-      } else if (statusEl) {
-        if (st.lastSignInError && st.status === 'running') {
-          statusEl.textContent = st.lastSignInError;
-          if (bannerEl && repairLink) {
-            bannerEl.classList.remove('hidden');
-            const t = bannerEl.querySelector('.li-challenge-title');
-            const b = bannerEl.querySelector('.li-challenge-body');
-            if (t) t.textContent = 'Login did not finish';
-            if (b) {
-              b.textContent =
-                st.lastSignInError +
-                ' Open the repair page to see the live screenshot. If LinkedIn shows a password error, fix credentials and try again.';
+      } else {
+        // Challenge cleared (or never shown) — never leave Approve/captcha popup hanging.
+        if (document.body.classList.contains('li-captcha-modal-open')) {
+          hideLinkedInChallengeUI(els);
+        }
+        if (statusEl) {
+          if (st.lastSignInError && st.status === 'running') {
+            statusEl.textContent = st.lastSignInError;
+            if (bannerEl && repairLink) {
+              bannerEl.classList.remove('hidden');
+              const t = bannerEl.querySelector('.li-challenge-title');
+              const b = bannerEl.querySelector('.li-challenge-body');
+              if (t) t.textContent = 'Login did not finish';
+              if (b) {
+                b.textContent =
+                  st.lastSignInError +
+                  ' Open the repair page to see the live screenshot. If LinkedIn shows a password error, fix credentials and try again.';
+              }
+              repairLink.href = `/repair.html?token=${encodeURIComponent(token)}`;
             }
-            repairLink.href = `/repair.html?token=${encodeURIComponent(token)}`;
+          } else {
+            statusEl.textContent =
+              st.status === 'running' || st.status === 'starting' || st.status === 'awaiting_user'
+                ? 'Signing in on server…'
+                : 'Status: ' + (st.status || '…');
           }
-        } else {
-          statusEl.textContent = st.status === 'running' ? 'Signing in on server…' : 'Status: ' + (st.status || '…');
         }
       }
     } catch (e) {
+      if (!isCurrent()) return;
       const msg = String(e?.message || e || '');
       // Don't paint transient fetch blips onto the page behind the captcha modal.
       if (/failed to fetch|networkerror|load failed/i.test(msg)) {
         if (!document.body.classList.contains('li-captcha-modal-open') && statusEl) {
           /* keep last status */
         }
+      } else if (/Invalid repair token|Sign-in session ended/i.test(msg)) {
+        // Dead token for THIS poll only — ignore if a newer Sign in already replaced us.
+        if (!isCurrent()) return;
+        // Brief grace: status file / container can lag right after Sign in (false "Invalid repair token").
+        if (pollN <= 10) {
+          if (statusEl && pollN >= 3) statusEl.textContent = 'Starting remote Chromium…';
+          linkedInLoginPoll = setTimeout(tick, 900);
+          return;
+        }
+        linkedInChallengeAlerted = false;
+        hideLinkedInChallengeUI(els);
+        stopLinkedInTitleAlert();
+        const tip = 'Sign-in session expired — press Sign in again.';
+        if (statusEl) statusEl.textContent = tip;
+        toast(tip, true, 8000);
+        clearLoading();
+        linkedInLoginPoll = null;
+        linkedInActiveRepairToken = '';
+        return;
       } else if (statusEl) {
         statusEl.textContent = msg;
       }
     }
-    linkedInLoginPoll = setTimeout(tick, 1200);
+    if (!isCurrent()) return;
+    const challengeOpen = document.body.classList.contains('li-captcha-modal-open');
+    linkedInLoginPoll = setTimeout(tick, challengeOpen ? 800 : 1200);
   };
   tick();
 }
@@ -7545,24 +11196,28 @@ function bindConnectInvitesWarn() {
   if (!input || !warn) return;
   const refresh = () => {
     const n = Number(input.value);
-    warn.classList.toggle('field-warn--high', Number.isFinite(n) && n > 15);
+    const maxUser = leadSearchCapsForInterval().linkedin;
+    const high = Number.isFinite(n) && n > maxUser;
+    warn.classList.toggle('field-warn--high', high);
+    warn.textContent = high ? `Max for your Find leads interval is ${maxUser}.` : '';
   };
   input.addEventListener('input', refresh);
   refresh();
 }
 
-/** Dashboard ↔ LinkedIn "Connection invites per Stage A" in sync. */
+/** LinkedIn page — "New invites per Stage A". */
 function bindConnectInvitesAutosave() {
-  const inputs = [
-    document.getElementById('dashConnectInvites'),
-    document.getElementById('connectInvitesPerRun'),
-  ].filter(Boolean);
+  const inputs = [document.getElementById('connectInvitesPerRun')].filter(Boolean);
   if (!inputs.length) return;
 
   const updateWarn = (raw) => {
     const n = Number(raw);
     const warn = document.getElementById('connectInvitesWarn');
-    if (warn) warn.classList.toggle('field-warn--high', Number.isFinite(n) && n > 15);
+    if (!warn) return;
+    const maxUser = leadSearchCapsForInterval().linkedin;
+    const high = Number.isFinite(n) && n > maxUser;
+    warn.classList.toggle('field-warn--high', high);
+    warn.textContent = high ? `Max for your Find leads interval is ${maxUser}.` : '';
   };
 
   const syncPeers = (source, raw) => {
@@ -7575,10 +11230,7 @@ function bindConnectInvitesAutosave() {
   const normalize = (raw) => {
     const trimmed = String(raw ?? '').trim();
     if (trimmed === '') return null;
-    const n = Number(trimmed);
-    if (!Number.isFinite(n)) return null;
-    // 0 allowed: Stage A runs without sending new connection invites
-    return Math.max(0, Math.min(100, Math.round(n)));
+    return capLeadSearchRun('linkedin', trimmed);
   };
 
   const applySaved = (n) => {
@@ -7629,12 +11281,9 @@ function bindConnectInvitesAutosave() {
   updateWarn(settings.linkedin?.connectMaxPerRun ?? inputs[0].value);
 }
 
-/** Dashboard X tile ↔ X page "New X leads per Stage A". 0 disables search. */
+/** X page — "New leads per Stage A". 0 disables search. */
 function bindXLeadsAutosave() {
-  const inputs = [
-    document.getElementById('dashXLeadsPerRun'),
-    document.getElementById('xLeadsPerRun'),
-  ].filter(Boolean);
+  const inputs = [document.getElementById('xLeadsPerRun')].filter(Boolean);
   if (!inputs.length) return;
 
   const syncPeers = (source, raw) => {
@@ -7647,9 +11296,7 @@ function bindXLeadsAutosave() {
   const normalize = (raw) => {
     const trimmed = String(raw ?? '').trim();
     if (trimmed === '') return null;
-    const n = Number(trimmed);
-    if (!Number.isFinite(n)) return null;
-    return Math.max(0, Math.min(20, Math.round(n)));
+    return capLeadSearchRun('x', trimmed);
   };
 
   const applySaved = (n) => {
@@ -7694,12 +11341,9 @@ function bindXLeadsAutosave() {
   });
 }
 
-/** Dashboard IG tile ↔ Instagram page leads-per-run. */
+/** Instagram page — leads per Stage A. */
 function bindIgLeadsAutosave() {
-  const inputs = [
-    document.getElementById('dashIgLeadsPerRun'),
-    document.getElementById('igLeadsPerRun'),
-  ].filter(Boolean);
+  const inputs = [document.getElementById('igLeadsPerRun')].filter(Boolean);
   if (!inputs.length) return;
 
   const syncPeers = (source, raw) => {
@@ -7712,9 +11356,7 @@ function bindIgLeadsAutosave() {
   const normalize = (raw) => {
     const trimmed = String(raw ?? '').trim();
     if (trimmed === '') return null;
-    const n = Number(trimmed);
-    if (!Number.isFinite(n)) return null;
-    return Math.max(0, Math.min(20, Math.round(n)));
+    return capLeadSearchRun('instagram', trimmed);
   };
 
   const applySaved = (n) => {
@@ -7849,195 +11491,9 @@ function bindSyncMaxNewAutosave() {
   updateWarn(settings.linkedin?.syncMaxNew ?? inputs[0].value);
 }
 
-function renderFaq() {
+async function renderFaq() {
   setPageHeader('FAQ', 'Answers and how H.A.L.O. works');
   titleEl.title = 'FAQ';
-
-  const tiles = [
-    {
-      id: 'setup',
-      cat: 'Getting started',
-      q: 'First-time setup',
-      short: 'LinkedIn + LLM keys — that\'s enough',
-      keywords: 'setup onboarding first time start guide linkedin keys llm',
-      openSetup: true,
-      body: '',
-    },
-    {
-      id: 'statuses',
-      cat: 'CRM',
-      q: 'CRM statuses',
-      short: 'Lead → Conversation → Active / Lost',
-      keywords: 'crm status pipeline lead conversation active lost',
-      body: `<ul>
-        <li><strong>Lead😴</strong> — invite sent / waiting, or accepted and in enrich+ice (before first DM).</li>
-        <li><strong>Conversation 💬</strong> — ice DM already sent; Stage B watches the thread.</li>
-        <li><strong>Active ✅</strong> — sales outcome met (e.g. call booked).</li>
-        <li><strong>Lost❌</strong> — dead / declined / silence path.</li>
-      </ul>`,
-    },
-    {
-      id: 'session',
-      cat: 'LinkedIn',
-      q: 'Session died?',
-      short: 'Re-sign in; do not browse in parallel',
-      keywords: 'session linkedin login cookie died inactive sign in',
-      body: `<p>Open <strong>LinkedIn</strong> in the dashboard and sign in again (email/password + app approval if asked).</p>
-        <p><strong>Do not</strong> open that LinkedIn account in your personal browser while Stage A/B runs — parallel use is the #1 way to kill <code>li_at</code>.</p>`,
-    },
-    {
-      id: 'session-activate-tips',
-      cat: 'LinkedIn',
-      q: 'Sign-in asks for code / captcha wrongly?',
-      short: 'Log into the LinkedIn app first',
-      keywords:
-        'session activate tips troubleshooting sign-in request app approval captcha email sms code suspicious activity logout',
-      body: `<p>When H.A.L.O. Sign in looks messy (email/SMS field or captcha while the live screenshot still shows an app <strong>Sign-in request</strong>), LinkedIn is usually treating the VPS login as risky. Prep the phone app first:</p>
-        <ol>
-          <li>If you were logged out in the browser <em>and</em> the LinkedIn mobile app, <strong>sign into the app on your phone first</strong> (not via H.A.L.O.).</li>
-          <li>If LinkedIn shows a <strong>suspicious activity</strong> banner in the app, dismiss/confirm it there.</li>
-          <li>Then press <strong>Sign in</strong> once in H.A.L.O. Prefer approving the <strong>Sign-in request</strong> in the app when it appears.</li>
-          <li>Trust the <strong>live screenshot</strong> over a mismatched banner. Approve in the app and wait; do not solve a captcha or paste a code unless the live shot actually shows that step.</li>
-        </ol>
-        <p><strong>Stay logged into the LinkedIn app for the same account</strong> while you activate the session in H.A.L.O. Logging out of that account on the phone (e.g. to test another cabinet) often makes dashboard Sign-in hit authenticator → ID verification, and LinkedIn may temporarily lock the account for “suspicious activity.” After the app session is healthy again, Sign in in H.A.L.O. usually jumps straight to an app <strong>Sign-in request</strong> (sometimes two notifications) and restores without captcha.</p>
-        <p><strong>What to expect after the image captcha</strong></p>
-        <ul>
-          <li>Most accounts get a <strong>confirmation code</strong> (email/SMS / authenticator) next.</li>
-          <li>Accounts that are already <strong>identity-verified in LinkedIn</strong> and signed into the mobile app more often continue with an app <strong>Sign-in request</strong>.</li>
-          <li>Accounts that are <em>not</em> verified yet (or logged out of the app) often continue with <strong>new LinkedIn email</strong> → <strong>Select an identification document</strong>. H.A.L.O. cannot finish that ID step on the VPS.</li>
-        </ul>
-        <p>If you hit the ID-document screen: cancel Sign in here, log into the LinkedIn app for that account (wait out any temporary lock), complete identity verification if asked, then retry Sign in — or sync the session with HALO Session Sync after a verified personal login.</p>
-        <p>Still stuck: cancel Sign in, close personal LinkedIn tabs for that account, wait a minute, then retry once.</p>`,
-    },
-    {
-      id: 'id-document',
-      cat: 'LinkedIn',
-      q: 'LinkedIn asks for an ID document?',
-      short: 'Unverified accounts; finish ID in LinkedIn app',
-      keywords:
-        'identity document passport driver license verification country select identification document id verify email captcha editthiscookie cookies',
-      body: `<p>After image captcha + code, LinkedIn may show <strong>new email</strong> and then <strong>Select an identification document</strong> (choose country → upload passport / driver’s license). That path is typical for accounts that are <strong>not yet identity-verified</strong> in LinkedIn itself. Verified accounts more often get an app <strong>Sign-in request</strong> instead.</p>
-        <ul>
-          <li>H.A.L.O. <strong>cannot</strong> upload government IDs from the dashboard / VPS.</li>
-          <li><strong>Preferred:</strong> cancel Sign in, complete LinkedIn’s identity verification once in the official LinkedIn app (or personal browser on a normal network), then Sign in again in H.A.L.O.</li>
-          <li><strong>Alternative:</strong> sign in successfully in your personal browser after verification, then sync that session with <strong>HALO Session Sync</strong>. Close the personal LinkedIn tab right after syncing.</li>
-        </ul>`,
-    },
-    {
-      id: 'cookies',
-      cat: 'LinkedIn',
-      q: 'li_at keeps dying',
-      short: 'Parallel use and long scrolls',
-      keywords: 'li_at cookie session kill parallel my network scroll',
-      body: `<ul>
-        <li>Do not use the same LinkedIn account personally while the VPS agent is running.</li>
-        <li>Do not keep Playwright open during Apify enrich (the agent already closes the browser).</li>
-        <li>Do not open public <code>/in/</code> profiles or mwlite for DM — desktop messaging only.</li>
-        <li>After syncing the session, close the LinkedIn tab immediately.</li>
-      </ul>`,
-    },
-    {
-      id: 'acceptance',
-      cat: 'Stage A',
-      q: 'How accepts are detected',
-      short: 'Profile link first, then My Network',
-      keywords: 'acceptance accept connect lead sleep my connections profile link manual lead',
-      body: `<p>Each Stage A opens each <strong>Lead😴</strong> CRM <strong>Link</strong> and reads Connect / Pending / Message on the profile card. Accepted → stay <strong>Lead😴</strong> and run enrich + ice, then move to <strong>Conversation 💬</strong>.</p>
-        <p>If some remain unchecked, My Connections (Recently added) is a fallback (scroll capped). Manual <strong>+ Lead</strong> with only a Link works the same: already connected → enrich/ice next run; Connect still available → invite sent (uses invite budget).</p>`,
-    },
-    {
-      id: 'stage-a',
-      cat: 'Stage A',
-      q: 'Stage A not sending?',
-      short: 'Session, toggle, enrich, limits',
-      keywords: 'stage a ice dm send enrich invite limit',
-      body: `<ul>
-        <li>LinkedIn session must be green.</li>
-        <li>Stage A toggle on; LinkedIn channel on; outreach not paused.</li>
-        <li>Lead must be messageable <strong>Lead😴</strong> (accepted) with a real ice-breaker.</li>
-        <li>Connection-invite caps and LinkedIn daily limits still apply.</li>
-      </ul>`,
-    },
-    {
-      id: 'stage-b',
-      cat: 'Stage B',
-      q: 'Stage B / inbox',
-      short: 'Unread replies; ads skipped',
-      keywords: 'stage b inbox reply silence unread',
-      body: `<p>Stage B checks existing chats on your interval. Real lead replies get LLM answers; sponsored threads are skipped.</p>
-        <p>If idle: confirm Stage B is on, session is alive, and there are Conversation 💬 leads with threads.</p>`,
-    },
-    {
-      id: 'save-restart',
-      cat: 'Dashboard',
-      q: 'Save vs restart',
-      short: 'Save = next run · Restart = now',
-      keywords: 'save restart apply settings cycle',
-      body: `<p><strong>Save</strong> writes settings for the next scheduled run.</p>
-        <p><strong>Save and restart</strong> restarts the agent so stages can run immediately.</p>`,
-    },
-    {
-      id: 'llm-keys',
-      cat: 'Integrations',
-      q: 'Which API keys do I need?',
-      short: 'Three LLM roles — Apify included',
-      keywords: 'llm gemini cohere api key researcher copywriter inspector integrations',
-      body: `<p>Settings → Integrations → <strong>LLM</strong>: Researcher, Copywriter, and Inspector each need an API key (they can share the same key).</p>
-        <p><strong>Apify</strong> profile enrich and shared CRM hosting are provided by HALO — you do not paste Apify or Supabase credentials.</p>
-        <p>Optional: Telegram Chat ID for phone alerts.</p>`,
-    },
-    {
-      id: 'telegram',
-      cat: 'Integrations',
-      q: 'Telegram alerts',
-      short: 'Start bot → paste Chat ID',
-      keywords: 'telegram bot chat id notify waffi',
-      body: `<p>Open <a href="https://t.me/notioncalen_bot" target="_blank" rel="noopener">@notioncalen_bot</a>, tap <strong>Start</strong>, paste Chat ID under Settings → Integrations → Telegram, then Save.</p>`,
-    },
-    {
-      id: 'book-a-call',
-      cat: 'Sales Brain',
-      q: 'Book a call outcome',
-      short: 'Slots → Active; calendar invite link',
-      keywords: 'book a call calendar meet google availability slot active outcome',
-      body: `<p>Outcome <strong>Book a call</strong> opens availability (pencil on the card). Paint half-hour blocks you’re free — empty day = free 24h, full day = busy.</p>
-        <p>When a lead wants a call, the brain proposes only precomputed slots in the <strong>lead’s timezone</strong>. Soft “yes to a call” stays Conversation 💬. After they accept a concrete slot → <strong>Active ✅</strong>.</p>
-        <p>Optional <strong>Google Meet room URL</strong> lives in the availability popup. After accept, the lead gets a calendar invite link.</p>`,
-    },
-    {
-      id: 'support',
-      cat: 'Help',
-      q: 'Support chat',
-      short: 'Headphones button → WAFFi replies here',
-      keywords: 'support chat help headphones fab message',
-      body: `<p>Use the headphones button (bottom-right) to message WAFFi support. Replies appear in the same thread — green bubbles are yours; support replies sit on the other side.</p>`,
-    },
-    {
-      id: 'apify',
-      cat: 'Stage A',
-      q: 'Apify / enrich',
-      short: 'Included with HALO — no setup',
-      keywords: 'apify enrich quota token scrape profile',
-      body: `<p>Stage A enrich uses a shared Apify pool for profile context, location, email (if available), and ice-breaker inputs. You do not configure Apify tokens.</p>
-        <p>If enrich fails with quota errors, contact WAFFi via Support chat.</p>`,
-    },
-    {
-      id: 'brain',
-      cat: 'Sales Brain',
-      q: 'Brain vs prompts',
-      short: 'Portrait steers · prompts write',
-      keywords: 'brain sales portrait outcome prompts learning',
-      body: `<p><strong>Sales</strong> (portrait, filters, outcome) steers targeting and Active/Lost.</p>
-        <p>For <strong>Book a call</strong>, see “Book a call outcome”.</p>
-        <p>Prompt files shape wording. Learning notes improve future copy from CRM outcomes.</p>`,
-    },
-  ];
-
-  const tileHtml = (t) => `<button type="button" class="faq-tile" role="listitem" data-faq-id="${escapeAttr(t.id)}" data-faq-keys="${escapeAttr(`${t.cat} ${t.q} ${t.short} ${t.keywords || ''}`)}" aria-haspopup="${t.openSetup ? 'false' : 'dialog'}">
-            <span class="faq-tile-cat">${escapeHtml(t.cat)}</span>
-            <span class="faq-tile-q">${escapeHtml(t.q)}</span>
-            <span class="faq-tile-short muted">${escapeHtml(t.short)}</span>
-          </button>`;
 
   view.innerHTML = `
     <div class="faq-page">
@@ -8048,7 +11504,7 @@ function renderFaq() {
         </form>
       </div>
       <div class="faq-grid" role="list" id="faq-grid">
-        ${tiles.map(tileHtml).join('')}
+        <p class="faq-empty muted" id="faq-loading">Loading topics…</p>
       </div>
       <p class="faq-empty muted hidden" id="faq-empty">No topics match that search.</p>
       <div id="faq-modal" class="faq-modal hidden" aria-hidden="true">
@@ -8065,6 +11521,25 @@ function renderFaq() {
         </div>
       </div>
     </div>`;
+
+  let tiles = [];
+  try {
+    const data = await api('/api/faq');
+    tiles = Array.isArray(data.tiles) ? data.tiles : [];
+  } catch (e) {
+    const loading = document.getElementById('faq-loading');
+    if (loading) loading.textContent = e.message || 'Failed to load FAQ';
+    return;
+  }
+
+  const tileHtml = (t) => `<button type="button" class="faq-tile" role="listitem" data-faq-id="${escapeAttr(t.id)}" data-faq-keys="${escapeAttr(`${t.cat} ${t.q} ${t.short} ${t.keywords || ''}`)}" aria-haspopup="${t.openSetup ? 'false' : 'dialog'}">
+            <span class="faq-tile-cat">${escapeHtml(t.cat)}</span>
+            <span class="faq-tile-q">${escapeHtml(t.q)}</span>
+            <span class="faq-tile-short muted">${escapeHtml(t.short)}</span>
+          </button>`;
+
+  const grid = document.getElementById('faq-grid');
+  if (grid) grid.innerHTML = tiles.map(tileHtml).join('');
 
   const byId = Object.fromEntries(tiles.map((t) => [t.id, t]));
   const modal = document.getElementById('faq-modal');
@@ -8164,11 +11639,17 @@ const supportBackdrop = document.getElementById('support-backdrop');
 const supportMessagesEl = document.getElementById('support-messages');
 const supportForm = document.getElementById('support-form');
 const supportInput = document.getElementById('support-input');
+const supportFabWrap = document.getElementById('support-fab-wrap');
 const supportFab = document.getElementById('btn-support-fab');
+const supportFabMenu = document.getElementById('support-fab-menu');
 const supportFabDot = document.getElementById('support-fab-dot');
+const supportFabFaqBtn = document.getElementById('btn-support-fab-faq');
+const supportFabChatBtn = document.getElementById('btn-support-fab-chat');
 
 let supportOpen = false;
+let supportFabMenuOpen = false;
 let supportWorkspaceId = '';
+let supportRagPaused = false;
 /** @type {EventSource | null} */
 let supportEs = null;
 let supportPollTimer = null;
@@ -8180,13 +11661,126 @@ function setSupportFabUnread(on) {
   if (haloMe) haloMe.userUnreadSupport = !!on;
 }
 
+function setSupportRagPaused(paused, until = null) {
+  supportRagPaused = !!paused;
+  const subEl = document.getElementById('support-sub');
+  if (!subEl || !supportOpen) return;
+  if (supportRagPaused) {
+    let untilLabel = '';
+    try {
+      if (until) {
+        untilLabel = ` · until ${new Date(until).toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        })}`;
+      }
+    } catch {
+      /* ignore */
+    }
+    subEl.textContent = `Human support${untilLabel}`;
+  } else {
+    subEl.textContent = 'Instant FAQ help · Talk to a person anytime';
+  }
+}
+
 async function refreshSupportFabBadge() {
   try {
     const data = await api('/api/support/status');
     setSupportFabUnread(data.unreadFromSupport === true);
+    if (typeof data.ragPaused === 'boolean') {
+      setSupportRagPaused(data.ragPaused, data.ragPausedUntil || null);
+    }
   } catch {
     /* ignore when signed out */
   }
+}
+
+function supportBubbleWho(m) {
+  if (m.author === 'bot') return 'HALO Help';
+  if (m.author === 'support') return 'Support';
+  return 'You';
+}
+
+function supportBubbleClass(m) {
+  return m.author === 'user' ? 'user' : m.author === 'bot' ? 'support bot' : 'support';
+}
+
+function supportEscalateHtml(m) {
+  if (m.author !== 'bot' || supportRagPaused) return '';
+  // Confirmation line after escalate has no button.
+  if (/paused for 24 hours/i.test(String(m.body || ''))) return '';
+  return `<button type="button" class="support-escalate" data-support-escalate="${escapeAttr(m.id || '')}">Talk to a person</button>`;
+}
+
+function showSupportTyping() {
+  if (!supportMessagesEl) return;
+  hideSupportTyping();
+  const empty = supportMessagesEl.querySelector('.support-empty');
+  if (empty) empty.remove();
+  supportMessagesEl.insertAdjacentHTML(
+    'beforeend',
+    `<div class="support-bubble support bot support-typing" id="support-typing" aria-label="HALO Help is typing">
+      <span class="support-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="s-meta">HALO Help · typing…</span>
+    </div>`
+  );
+  supportMessagesEl.scrollTop = supportMessagesEl.scrollHeight;
+}
+
+function hideSupportTyping() {
+  document.getElementById('support-typing')?.remove();
+}
+
+function appendOptimisticSupportUser(body, imagePending) {
+  if (!supportMessagesEl) return '';
+  const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const empty = supportMessagesEl.querySelector('.support-empty');
+  if (empty) empty.remove();
+  const text = body ? `<div>${escapeHtml(body)}</div>` : '';
+  const media =
+    imagePending?.previewUrl
+      ? `<img class="support-bubble-media" src="${escapeAttr(imagePending.previewUrl)}" alt="" />`
+      : '';
+  supportMessagesEl.insertAdjacentHTML(
+    'beforeend',
+    `<div class="support-bubble user is-pending" data-id="${escapeAttr(tempId)}" data-author="user" data-optimistic="1">
+      ${media}${text}
+      <span class="s-meta">You · just now</span>
+    </div>`
+  );
+  supportMessagesEl.scrollTop = supportMessagesEl.scrollHeight;
+  return tempId;
+}
+
+function removeOptimisticSupportUser(tempId) {
+  if (!tempId || !supportMessagesEl) return;
+  supportMessagesEl.querySelectorAll('[data-optimistic="1"]').forEach((el) => {
+    if (el.getAttribute('data-id') === tempId) el.remove();
+  });
+}
+
+function wireSupportEscalateButtons(root = supportMessagesEl) {
+  root?.querySelectorAll('[data-support-escalate]').forEach((btn) => {
+    if (btn.dataset.wired === '1') return;
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const data = await api('/api/support/escalate', { method: 'POST', body: '{}' });
+        setSupportRagPaused(true, data.until || null);
+        supportMessagesEl
+          ?.querySelectorAll('.support-escalate')
+          .forEach((b) => b.remove());
+        if (data.message) appendSupportMessage(data.message);
+        toast('WAFFi team notified — they will reply here.');
+      } catch (e) {
+        toast(e.message || 'Could not reach human support', true);
+        btn.disabled = false;
+      }
+    });
+  });
 }
 
 function stopSupportLive() {
@@ -8228,6 +11822,63 @@ function pulseSupportFab() {
   window.setTimeout(() => supportFab.classList.remove('is-pressing'), 700);
 }
 
+let supportFabHoverCloseTimer = null;
+
+function setSupportFabMenuOpen(on) {
+  const next = !!on;
+  if (next === supportFabMenuOpen) return;
+  supportFabMenuOpen = next;
+  supportFab?.setAttribute('aria-expanded', supportFabMenuOpen ? 'true' : 'false');
+  if (!supportFabMenu || !supportFabWrap) return;
+  if (supportFabMenuOpen) {
+    if (supportFabHoverCloseTimer) {
+      clearTimeout(supportFabHoverCloseTimer);
+      supportFabHoverCloseTimer = null;
+    }
+    supportFabMenu.hidden = false;
+    // next frame so opacity/translate transition runs
+    requestAnimationFrame(() => supportFabWrap.classList.add('is-menu-open'));
+  } else {
+    supportFabWrap.classList.remove('is-menu-open');
+    window.setTimeout(() => {
+      if (!supportFabMenuOpen) supportFabMenu.hidden = true;
+    }, 220);
+  }
+}
+
+function toggleSupportFabMenu() {
+  pulseSupportFab();
+  setSupportFabMenuOpen(!supportFabMenuOpen);
+}
+
+/** Hover opens FAQ/Chat immediately; leave closes after a short grace (touch still uses click). */
+function bindSupportFabHover() {
+  if (!supportFabWrap) return;
+  supportFabWrap.addEventListener('mouseenter', () => {
+    if (supportOpen) return;
+    if (supportFabHoverCloseTimer) {
+      clearTimeout(supportFabHoverCloseTimer);
+      supportFabHoverCloseTimer = null;
+    }
+    setSupportFabMenuOpen(true);
+  });
+  supportFabWrap.addEventListener('mouseleave', () => {
+    if (supportFabHoverCloseTimer) clearTimeout(supportFabHoverCloseTimer);
+    supportFabHoverCloseTimer = window.setTimeout(() => {
+      supportFabHoverCloseTimer = null;
+      if (!supportOpen) setSupportFabMenuOpen(false);
+    }, 160);
+  });
+}
+
+function goFaqFromSupportFab() {
+  setSupportFabMenuOpen(false);
+  page = 'faq';
+  setNavOpen(false);
+  setNotifyOpen(false);
+  render();
+}
+
 function supportAttachmentUrl(m, workspaceId = '') {
   if (!m?.attachment?.url && !m?.id) return '';
   const base = m.attachment?.url || `/api/support/attachment/${m.id}`;
@@ -8236,14 +11887,128 @@ function supportAttachmentUrl(m, workspaceId = '') {
   return `${base}${base.includes('?') ? '&' : '?'}workspaceId=${encodeURIComponent(ws)}`;
 }
 
+function parseSupportActionsFromBody(body) {
+  const raw = String(body || '');
+  const m = raw.match(/<!--halo:actions:(\{[\s\S]*?\})-->\s*$/);
+  if (!m) return { text: raw.trim(), actions: null };
+  let actions = null;
+  try {
+    actions = JSON.parse(m[1]);
+  } catch {
+    actions = null;
+  }
+  return { text: raw.replace(/<!--halo:actions:(\{[\s\S]*?\})-->\s*$/, '').trim(), actions };
+}
+
+function supportSessionActionsHtml(actions) {
+  if (!actions || typeof actions !== 'object') return '';
+  const open = String(actions.openExtension || '').trim();
+  const confirm = actions.suggestConfirm === true;
+  if (!open && !confirm) return '';
+  const openBtn = open
+    ? `<button type="button" class="btn outline-accent btn-sm" data-support-open-ext="${escapeAttr(open)}">Open extension</button>`
+    : '';
+  const confirmBtn = confirm
+    ? `<button type="button" class="btn ghost btn-sm" data-support-confirm-session="${escapeAttr(open || 'linkedin')}">I restored the session</button>`
+    : '';
+  return `<div class="support-session-actions">${openBtn}${confirmBtn}</div>`;
+}
+
+/** Safe light markdown → HTML (bot/support bubbles). Escapes first, then formats. */
+function supportMarkdownToHtml(raw) {
+  let s = escapeHtml(String(raw || ''));
+  // fenced code blocks
+  s = s.replace(/```([\s\S]*?)```/g, (_m, code) => `<pre class="support-md-pre"><code>${code.trim()}</code></pre>`);
+  // inline code
+  s = s.replace(/`([^`\n]+)`/g, '<code class="support-md-code">$1</code>');
+  // bold / italic
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  // links [label](https://...)
+  s = s.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
+  // bullet lists
+  s = s.replace(/(?:^|\n)((?:[ \t]*[-*][ \t]+.+(?:\n|$))+)/g, (block) => {
+    const items = block
+      .trim()
+      .split(/\n/)
+      .map((line) => line.replace(/^[ \t]*[-*][ \t]+/, '').trim())
+      .filter(Boolean)
+      .map((item) => `<li>${item}</li>`)
+      .join('');
+    return `\n<ul class="support-md-list">${items}</ul>\n`;
+  });
+  // numbered lists
+  s = s.replace(/(?:^|\n)((?:[ \t]*\d+\.[ \t]+.+(?:\n|$))+)/g, (block) => {
+    const items = block
+      .trim()
+      .split(/\n/)
+      .map((line) => line.replace(/^[ \t]*\d+\.[ \t]+/, '').trim())
+      .filter(Boolean)
+      .map((item) => `<li>${item}</li>`)
+      .join('');
+    return `\n<ol class="support-md-list">${items}</ol>\n`;
+  });
+  // paragraphs / line breaks
+  s = s
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/\n/g, '<br />');
+  if (!s.startsWith('<ul') && !s.startsWith('<ol') && !s.startsWith('<pre')) {
+    s = `<p>${s}</p>`;
+  }
+  return s.replace(/<p>\s*<\/p>/g, '');
+}
+
 function supportMessageBodyHtml(m, workspaceId = '') {
-  const text = m.body ? `<div>${escapeHtml(m.body)}</div>` : '';
+  const parsed = parseSupportActionsFromBody(m.body || '');
+  const useMd = m.author === 'bot' || m.author === 'support';
+  const text = parsed.text
+    ? `<div class="support-md">${useMd ? supportMarkdownToHtml(parsed.text) : escapeHtml(parsed.text)}</div>`
+    : '';
   const media = m.attachment
     ? `<a href="${escapeAttr(supportAttachmentUrl(m, workspaceId))}" target="_blank" rel="noopener noreferrer">
         <img class="support-bubble-media" src="${escapeAttr(supportAttachmentUrl(m, workspaceId))}" alt="${escapeAttr(m.attachment.name || 'image')}" loading="lazy" />
       </a>`
     : '';
-  return `${media}${text}`;
+  const actions =
+    m.author === 'bot' && !supportRagPaused ? supportSessionActionsHtml(parsed.actions) : '';
+  return `${media}${text}${actions}`;
+}
+
+function wireSupportSessionActionButtons(root = supportMessagesEl) {
+  root?.querySelectorAll('[data-support-open-ext]').forEach((btn) => {
+    if (btn.dataset.wired === '1') return;
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', () => {
+      const platform = btn.getAttribute('data-support-open-ext') || 'linkedin';
+      openHaloExtension(platform);
+      toast('Look for the HALO icon in the toolbar — Sync, then close the personal tab.');
+    });
+  });
+  root?.querySelectorAll('[data-support-confirm-session]').forEach((btn) => {
+    if (btn.dataset.wired === '1') return;
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const platform = btn.getAttribute('data-support-confirm-session') || 'linkedin';
+      const label =
+        platform === 'x' ? 'X' : platform === 'instagram' ? 'Instagram' : 'LinkedIn';
+      try {
+        // Refresh settings so RAG sees the latest session status on the next reply.
+        const data = await api('/api/settings');
+        if (data?.settings) settings = data.settings;
+        if (supportInput) {
+          supportInput.value = `I restored the ${label} session — please re-check status.`;
+        }
+        await sendSupportChatMessage();
+      } catch (e) {
+        toast(e.message || 'Could not confirm session', true);
+        btn.disabled = false;
+      }
+    });
+  });
 }
 
 const SUPPORT_MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -8321,19 +12086,22 @@ function renderSupportMessages(messages) {
   list.forEach((m) => m?.id && supportSeenIds.add(m.id));
   if (!list.length) {
     supportMessagesEl.innerHTML =
-      '<p class="support-empty">No messages yet. Ask anything about H.A.L.O. — we reply here.</p>';
+      '<p class="support-empty">Ask anything about H.A.L.O. — instant FAQ help replies here. Tap <strong>Talk to a person</strong> under a reply for the WAFFi team.</p>';
     return;
   }
   supportMessagesEl.innerHTML = list
     .map((m) => {
-      const who = m.author === 'support' ? 'Support' : 'You';
-      const cls = m.author === 'support' ? 'support' : 'user';
-      return `<div class="support-bubble ${cls}" data-id="${escapeAttr(m.id || '')}">
+      const who = supportBubbleWho(m);
+      const cls = supportBubbleClass(m);
+      return `<div class="support-bubble ${cls}" data-id="${escapeAttr(m.id || '')}" data-author="${escapeAttr(m.author || '')}">
         ${supportMessageBodyHtml(m, supportWorkspaceId)}
+        ${supportEscalateHtml(m)}
         <span class="s-meta">${escapeHtml(who)} · ${escapeHtml(formatSupportTime(m.createdAt))}</span>
       </div>`;
     })
     .join('');
+  wireSupportEscalateButtons();
+  wireSupportSessionActionButtons();
   supportMessagesEl.scrollTop = supportMessagesEl.scrollHeight;
 }
 
@@ -8342,20 +12110,28 @@ function appendSupportMessage(m) {
   supportSeenIds.add(m.id);
   const empty = supportMessagesEl.querySelector('.support-empty');
   if (empty) empty.remove();
-  const who = m.author === 'support' ? 'Support' : 'You';
-  const cls = m.author === 'support' ? 'support' : 'user';
-  supportMessagesEl.insertAdjacentHTML(
-    'beforeend',
-    `<div class="support-bubble ${cls}" data-id="${escapeAttr(m.id)}">
+  // Drop optimistic user bubble once the real row lands (SSE or POST).
+  if (m.author === 'user') {
+    supportMessagesEl.querySelectorAll('[data-optimistic="1"]').forEach((el) => el.remove());
+  }
+  if (m.author === 'bot' || m.author === 'support') hideSupportTyping();
+  const who = supportBubbleWho(m);
+  const cls = supportBubbleClass(m);
+  const typing = document.getElementById('support-typing');
+  const html = `<div class="support-bubble ${cls}" data-id="${escapeAttr(m.id)}" data-author="${escapeAttr(m.author || '')}">
       ${supportMessageBodyHtml(m, supportWorkspaceId)}
+      ${supportEscalateHtml(m)}
       <span class="s-meta">${escapeHtml(who)} · ${escapeHtml(formatSupportTime(m.createdAt))}</span>
-    </div>`
-  );
+    </div>`;
+  if (typing) typing.insertAdjacentHTML('beforebegin', html);
+  else supportMessagesEl.insertAdjacentHTML('beforeend', html);
+  wireSupportEscalateButtons();
+  wireSupportSessionActionButtons();
   supportMessagesEl.scrollTop = supportMessagesEl.scrollHeight;
-  if (m.author === 'support' && supportOpen) {
+  if ((m.author === 'support' || m.author === 'bot') && supportOpen) {
     api('/api/support/mark-read', { method: 'POST', body: '{}' }).catch(() => {});
     setSupportFabUnread(false);
-  } else if (m.author === 'support' && !supportOpen) {
+  } else if ((m.author === 'support' || m.author === 'bot') && !supportOpen) {
     setSupportFabUnread(true);
   }
 }
@@ -8394,16 +12170,17 @@ async function openSupportChat() {
   const ws = String(haloMe?.workspaceId || '').trim();
   supportWorkspaceId = ws;
   const titleEl = document.getElementById('support-title');
-  const subEl = document.getElementById('support-sub');
   if (titleEl) titleEl.textContent = 'Support';
-  if (subEl) subEl.textContent = 'Chat with WAFFi';
 
   supportOpen = true;
+  setSupportFabMenuOpen(false);
   supportPanel?.classList.remove('hidden');
   supportBackdrop?.classList.remove('hidden');
+  supportFabWrap?.classList.add('is-chat-open');
   supportFab?.classList.add('is-chat-open');
   setNotifyOpen(false);
   setNavOpen(false);
+  setSupportRagPaused(false);
 
   api('/api/support/mark-read', { method: 'POST', body: '{}' })
     .then(() => setSupportFabUnread(false))
@@ -8411,6 +12188,7 @@ async function openSupportChat() {
 
   try {
     const data = await api('/api/support/messages');
+    setSupportRagPaused(data.ragPaused === true, data.ragPausedUntil || null);
     renderSupportMessages(data.messages || []);
   } catch (e) {
     if (supportMessagesEl) {
@@ -8426,35 +12204,53 @@ function closeSupportChat() {
   supportOpen = false;
   supportPanel?.classList.add('hidden');
   supportBackdrop?.classList.add('hidden');
+  supportFabWrap?.classList.remove('is-chat-open');
   supportFab?.classList.remove('is-chat-open');
   stopSupportLive();
-}
-
-function toggleSupportChat() {
-  pulseSupportFab();
-  if (supportOpen) closeSupportChat();
-  else openSupportChat();
 }
 
 async function sendSupportChatMessage(e) {
   e?.preventDefault?.();
   const body = String(supportInput?.value || '').trim();
-  const image = supportPendingImage
-    ? { mime: supportPendingImage.mime, name: supportPendingImage.name, base64: supportPendingImage.base64 }
+  const pendingSnap = supportPendingImage
+    ? {
+        mime: supportPendingImage.mime,
+        name: supportPendingImage.name,
+        base64: supportPendingImage.base64,
+        previewUrl: supportPendingImage.previewUrl,
+      }
+    : null;
+  const image = pendingSnap
+    ? { mime: pendingSnap.mime, name: pendingSnap.name, base64: pendingSnap.base64 }
     : null;
   if (!body && !image) return;
   const btn = document.getElementById('btn-support-send');
   if (btn) btn.disabled = true;
+  if (supportInput) supportInput.value = '';
+  resizeSupportInput();
+  clearSupportPendingImage();
+  const tempId = appendOptimisticSupportUser(body, pendingSnap);
+  const expectBot = !supportRagPaused;
+  if (expectBot) showSupportTyping();
   try {
     const data = await api('/api/support/messages', {
       method: 'POST',
       body: JSON.stringify({ body, image }),
     });
-    if (supportInput) supportInput.value = '';
-    resizeSupportInput();
-    clearSupportPendingImage();
+    removeOptimisticSupportUser(tempId);
     if (data.message) appendSupportMessage(data.message);
+    if (typeof data.ragPaused === 'boolean') {
+      setSupportRagPaused(data.ragPaused);
+    }
+    if (data.botMessage) {
+      hideSupportTyping();
+      appendSupportMessage(data.botMessage);
+    } else {
+      hideSupportTyping();
+    }
   } catch (err) {
+    hideSupportTyping();
+    removeOptimisticSupportUser(tempId);
     toast(err.message || 'Send failed', true);
   } finally {
     if (btn) btn.disabled = false;
@@ -8580,32 +12376,28 @@ function renderTelegram() {
   const repair = tg.repair || {};
   const authKind = tg.cookies?.kind || (ok ? 'storage' : 'none');
   const tgActiveLogin = isTgLoginActive(repair.status);
-  setPageHeader('Telegram', 'Contact only — personal Telegram Web session');
+  setPageHeader('Telegram', 'Messengers');
   titleEl.title = 'Telegram channel';
 
-  const channelStrip = `<div class="li-channel-strip">
-      <div class="li-channel-strip-copy">
-        <strong>Channel</strong>
-        <span class="muted">Contact only · no prospecting search</span>
-        ${s.channels?.telegram ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
-      </div>
-      ${switchEl('ch-telegram', !!s.channels?.telegram && ok, 'Enable Telegram channel')}
-    </div>`;
-
-  const sessionLead = ok
-    ? `Web A session active (${authKind === 'storage' ? 'localStorage' : authKind})${tg.session?.updatedAt ? ` · ${escapeHtml(tg.session.updatedAt)}` : ''}`
-    : 'Telegram Web does not expose login cookies. Connect with phone + code below — HALO Session Sync cannot sync this channel.';
-
-  const sessionCard = `<div class="card li-session-card${ok ? ' li-session-active' : ''}" title="${ok ? 'Telegram session active' : 'Connect Telegram Web'}">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.telegram}</span>
-          <div class="li-session-head-text">
-            <h3>Telegram Web ${sessionStatusDot(ok)}</h3>
-            <p class="muted card-lead">${sessionLead}</p>
-          </div>
+  const sessionCard = `<div class="card ch-card ch-session-card${ok ? ' li-session-active' : ''}">
+      <div class="ch-card-head">
+        <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.telegram}</span>
+        <div class="ch-card-head-text">
+          <h3>Session ${sessionStatusDot(ok)}</h3>
+          ${chSessionMeta(
+            ok
+              ? [authKind === 'storage' ? 'localStorage' : authKind, tg.session?.updatedAt || '']
+              : ['Sign in with phone']
+          )}
         </div>
-        ${channelStrip}
-      </div>`;
+        ${chHeadActions({
+          switchId: 'ch-telegram',
+          enabled: !!s.channels?.telegram,
+          title: 'Enable Telegram channel',
+          channelKey: 'telegram',
+        })}
+      </div>
+    </div>`;
 
   const countryIso = readTgCountryIso();
   const loginBusy = tgActiveLogin;
@@ -8618,45 +12410,55 @@ function renderTelegram() {
       : 'Continue';
   const loginCard = ok
     ? ''
-    : `<div class="card tg-login-card">
-        <h3>Sign in with phone</h3>
-        <p class="muted card-lead">Pick your country, then enter the number without the country code. HALO opens <code>web.telegram.org/a</code> and asks for the login code in a popup only after Telegram sends it.</p>
-        <div class="tg-phone-row">
-          <label class="field tg-cc-field">Country
-            <div class="tg-cc-wrap">
-              <img id="tg-flag-img" class="tg-flag-img" src="${escapeAttr(tgFlagUrl(countryIso))}" width="20" height="15" alt="" decoding="async" />
-              <select id="tg-country" ${loginBusy ? 'disabled' : ''}>${tgCountryOptionsHtml(countryIso)}</select>
-            </div>
-          </label>
-          <label class="field tg-num-field">Phone number
-            <input type="tel" id="tg-phone-national" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 4567" value="" ${loginBusy ? 'disabled' : ''} />
-          </label>
+    : `<div class="card ch-card ch-settings-card tg-login-card">
+        <div class="ch-card-head">
+          <div class="ch-card-head-text"><h3>Sign in</h3></div>
         </div>
-        <p class="muted tg-phone-preview" id="tg-phone-preview" aria-live="polite"></p>
-        <div class="row section-actions">
-          <button type="button" class="btn primary${requestingCode ? ' is-loading' : ''}" id="tg-phone-start" ${loginBusy ? 'disabled' : ''}>
-            <span class="btn-spinner" aria-hidden="true"></span>
-            <span class="btn-label">${startLabel}</span>
-          </button>
-          ${loginBusy ? '<button type="button" class="btn ghost" id="tg-login-cancel-inline">Cancel</button>' : ''}
+        <div class="ch-settings-body">
+          <div class="tg-phone-row">
+            <label class="field tg-cc-field">Country
+              <div class="tg-cc-wrap">
+                <img id="tg-flag-img" class="tg-flag-img" src="${escapeAttr(tgFlagUrl(countryIso))}" width="20" height="15" alt="" decoding="async" />
+                <select id="tg-country" ${loginBusy ? 'disabled' : ''}>${tgCountryOptionsHtml(countryIso)}</select>
+              </div>
+            </label>
+            <label class="field tg-num-field">Phone number
+              <input type="tel" id="tg-phone-national" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 4567" value="" ${loginBusy ? 'disabled' : ''} />
+            </label>
+          </div>
+          <p class="muted tg-phone-preview" id="tg-phone-preview" aria-live="polite"></p>
+          <div class="row section-actions">
+            <button type="button" class="btn primary${requestingCode ? ' is-loading' : ''}" id="tg-phone-start" ${loginBusy ? 'disabled' : ''}>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">${startLabel}</span>
+            </button>
+            ${loginBusy ? '<button type="button" class="btn ghost" id="tg-login-cancel-inline">Cancel</button>' : ''}
+          </div>
+          ${repair.error ? `<p class="muted" style="color:var(--danger)">${escapeHtml(repair.error)}</p>` : ''}
+          <p class="muted" id="tg-login-status" role="status">${requestingCode ? escapeHtml(tgStatusLabel(repair.status)) : ''}</p>
         </div>
-        ${repair.error ? `<p class="muted" style="color:var(--danger)">${escapeHtml(repair.error)}</p>` : ''}
-        <p class="muted" id="tg-login-status" role="status">${requestingCode ? escapeHtml(tgStatusLabel(repair.status)) : ''}</p>
       </div>`;
 
-  const advancedCard = `<details class="card tg-advanced-card">
-      <summary>Advanced — paste Web A storage (not cookies)</summary>
-      <p class="muted card-lead">EditThisCookie on <code>web.telegram.org</code> is empty by design (GramJS keeps auth in <strong>localStorage</strong>). Prefer phone + code. Fallback only: DevTools → Application → Local Storage → export JSON, or Playwright <code>storageState</code>.</p>
-      <textarea id="tg-cookie-paste" placeholder='{"dc2_auth_key":"..."} or {"cookies":[],"origins":[{"origin":"https://web.telegram.org","localStorage":[...]}]}'></textarea>
+  const advancedCard = `<details class="card ch-card tg-advanced-card">
+      <summary>Advanced — paste Web A storage</summary>
+      <textarea id="tg-cookie-paste" placeholder='{"dc2_auth_key":"..."} or storageState JSON'></textarea>
       <div class="row section-actions">
-        <button type="button" class="btn primary" id="tg-cookie-apply">Save Telegram session</button>
+        <button type="button" class="btn primary" id="tg-cookie-apply">Save session</button>
       </div>
       <p class="muted" id="tg-cookie-status" role="status"></p>
     </details>`;
 
-  view.innerHTML = `<div class="li-page tg-page">${sessionCard}${loginCard}${ok ? '' : advancedCard}</div>`;
+  const dangerZone = chDangerZoneHtml({
+    channelId: 'telegram',
+    disconnectId: 'btn-ch-disconnect-telegram',
+    label: 'Telegram',
+    show: channelHasLinkedSession('telegram', s),
+  });
+
+  view.innerHTML = `<div class="ch-page tg-page">${sessionCard}${channelTrustStripHtml('telegram')}${loginCard}${ok ? '' : advancedCard}${dangerZone}</div>`;
   bindSwitchAutosave();
   bindTelegramLogin();
+  bindChannelDisconnect('btn-ch-disconnect-telegram', 'telegram', () => renderTelegram());
   // Modal only after Telegram confirmed the login-code step (awaiting_code+).
   if (awaitingCodeUi && !ok && !tgCodeModalDismissed) {
     openTgCodeModal({
@@ -9079,60 +12881,67 @@ function renderWhatsApp() {
       : repair.status === 'awaiting_code' || repair.status === 'enter_phone'
         ? 'Linking…'
         : 'Continue';
-  setPageHeader('WhatsApp', 'Contact only — personal WhatsApp Web session');
+  setPageHeader('WhatsApp', 'Messengers');
   titleEl.title = 'WhatsApp channel';
 
-  const channelStrip = `<div class="li-channel-strip">
-      <div class="li-channel-strip-copy">
-        <strong>Channel</strong>
-        <span class="muted">Contact only · no prospecting search</span>
-        ${s.channels?.whatsapp ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
-      </div>
-      ${switchEl('ch-whatsapp', !!s.channels?.whatsapp && ok, 'Enable WhatsApp channel')}
-    </div>`;
-
-  const sessionCard = `<div class="card li-session-card${ok ? ' li-session-active' : ''}">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.whatsapp}</span>
-          <div class="li-session-head-text">
-            <h3>WhatsApp Web ${sessionStatusDot(ok)}</h3>
-            <p class="muted card-lead">${ok ? `Session active${wa.session?.updatedAt ? ` · ${escapeHtml(wa.session.updatedAt)}` : ''}` : 'Continue opens a popup with the WhatsApp Web QR. You can scan it, or switch to a phone linking code in the same popup.'}</p>
-          </div>
+  const sessionCard = `<div class="card ch-card ch-session-card${ok ? ' li-session-active' : ''}">
+      <div class="ch-card-head">
+        <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.whatsapp}</span>
+        <div class="ch-card-head-text">
+          <h3>Session ${sessionStatusDot(ok)}</h3>
+          ${chSessionMeta(ok ? ['Active', wa.session?.updatedAt || ''] : ['QR or linking code'])}
         </div>
-        ${channelStrip}
-      </div>`;
+        ${chHeadActions({
+          switchId: 'ch-whatsapp',
+          enabled: !!s.channels?.whatsapp,
+          title: 'Enable WhatsApp channel',
+          channelKey: 'whatsapp',
+        })}
+      </div>
+    </div>`;
 
   const loginCard = ok
     ? ''
-    : `<div class="card tg-login-card">
-        <h3>Sign in</h3>
-        <p class="muted card-lead">Enter your WhatsApp number (needed if you use the linking-code option). Continue shows a QR first — scan it in the app, or tap <strong>Show linking code</strong> in the popup.</p>
-        <div class="tg-phone-row">
-          <label class="field tg-cc-field">Country
-            <div class="tg-cc-wrap">
-              <img id="wa-flag-img" class="tg-flag-img" src="${escapeAttr(tgFlagUrl(countryIso))}" width="20" height="15" alt="" decoding="async" />
-              <select id="wa-country" ${loginBusy ? 'disabled' : ''}>${tgCountryOptionsHtml(countryIso)}</select>
-            </div>
-          </label>
-          <label class="field tg-num-field">Phone number
-            <input type="tel" id="wa-phone-national" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 4567" ${loginBusy ? 'disabled' : ''} />
-          </label>
+    : `<div class="card ch-card ch-settings-card tg-login-card">
+        <div class="ch-card-head">
+          <div class="ch-card-head-text"><h3>Sign in</h3></div>
         </div>
-        <p class="muted tg-phone-preview" id="wa-phone-preview"></p>
-        <div class="row section-actions">
-          <button type="button" class="btn primary${requestingCode ? ' is-loading' : ''}" id="wa-phone-start" ${loginBusy ? 'disabled' : ''}>
-            <span class="btn-spinner" aria-hidden="true"></span>
-            <span class="btn-label">${startLabel}</span>
-          </button>
-          ${loginBusy ? '<button type="button" class="btn ghost" id="wa-login-cancel-inline">Cancel</button>' : ''}
+        <div class="ch-settings-body">
+          <div class="tg-phone-row">
+            <label class="field tg-cc-field">Country
+              <div class="tg-cc-wrap">
+                <img id="wa-flag-img" class="tg-flag-img" src="${escapeAttr(tgFlagUrl(countryIso))}" width="20" height="15" alt="" decoding="async" />
+                <select id="wa-country" ${loginBusy ? 'disabled' : ''}>${tgCountryOptionsHtml(countryIso)}</select>
+              </div>
+            </label>
+            <label class="field tg-num-field">Phone number
+              <input type="tel" id="wa-phone-national" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 4567" ${loginBusy ? 'disabled' : ''} />
+            </label>
+          </div>
+          <p class="muted tg-phone-preview" id="wa-phone-preview"></p>
+          <div class="row section-actions">
+            <button type="button" class="btn primary${requestingCode ? ' is-loading' : ''}" id="wa-phone-start" ${loginBusy ? 'disabled' : ''}>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">${startLabel}</span>
+            </button>
+            ${loginBusy ? '<button type="button" class="btn ghost" id="wa-login-cancel-inline">Cancel</button>' : ''}
+          </div>
+          ${repair.error ? `<p class="muted" style="color:var(--danger)">${escapeHtml(repair.error)}</p>` : ''}
+          <p class="muted" id="wa-login-status" role="status">${requestingCode ? escapeHtml(waStatusLabel(repair.status)) : ''}</p>
         </div>
-        ${repair.error ? `<p class="muted" style="color:var(--danger)">${escapeHtml(repair.error)}</p>` : ''}
-        <p class="muted" id="wa-login-status" role="status">${requestingCode ? escapeHtml(waStatusLabel(repair.status)) : ''}</p>
       </div>`;
 
-  view.innerHTML = `<div class="li-page tg-page">${sessionCard}${loginCard}</div>`;
+  const dangerZone = chDangerZoneHtml({
+    channelId: 'whatsapp',
+    disconnectId: 'btn-ch-disconnect-whatsapp',
+    label: 'WhatsApp',
+    show: channelHasLinkedSession('whatsapp', s),
+  });
+
+  view.innerHTML = `<div class="ch-page tg-page">${sessionCard}${channelTrustStripHtml('whatsapp')}${loginCard}${dangerZone}</div>`;
   bindSwitchAutosave();
   bindWhatsAppLogin();
+  bindChannelDisconnect('btn-ch-disconnect-whatsapp', 'whatsapp', () => renderWhatsApp());
   if (modalPhase && !ok && !waCodeModalDismissed) {
     openWaCodeModal({
       phoneMasked: repair.phoneMasked || '',
@@ -9468,56 +13277,130 @@ function pollWhatsAppRepair() {
   }, 2000);
 }
 
-function renderEmail() {
-  touchRecentChannel('email');
+/** @param {'gmail'|'outlook'|'email'} focus */
+function renderEmail(focus = 'email') {
+  const kind = focus === 'outlook' ? 'outlook' : focus === 'gmail' ? 'gmail' : 'email';
+  touchRecentChannel(kind === 'email' ? 'gmail' : kind);
   const s = settings || {};
   const g = s.gmail || {};
-  const connected = Boolean(g.connected);
-  const oauthOk = g.oauthConfigured !== false;
-  setPageHeader('Email', 'Connect Gmail to send from your Google account');
-  titleEl.title = 'Email channel';
+  const o = s.outlook || {};
+  const gConnected = Boolean(g.connected);
+  const oConnected = Boolean(o.connected);
+  const gOauthOk = g.oauthConfigured !== false;
+  const oOauthOk = o.oauthConfigured !== false;
 
-  const channelStrip = `<div class="li-channel-strip">
-      <div class="li-channel-strip-copy">
-        <strong>Channel</strong>
-        <span class="muted">Contact only — Gmail send (outreach pipeline next)</span>
-        ${s.channels?.email ? '<span class="badge">on</span>' : '<span class="badge off">off</span>'}
+  const showGmail = kind === 'email' || kind === 'gmail';
+  const showOutlook = kind === 'email' || kind === 'outlook';
+
+  if (kind === 'outlook') {
+    setPageHeader('Outlook', 'Microsoft mailbox');
+    titleEl.title = 'Outlook channel';
+  } else if (kind === 'gmail') {
+    setPageHeader('Gmail', 'Google mailbox');
+    titleEl.title = 'Gmail channel';
+  } else {
+    setPageHeader('Email', 'Email');
+    titleEl.title = 'Email channel';
+  }
+
+  const cards = [];
+
+  if (showGmail) {
+    const meta = gConnected
+      ? [g.email || 'Google account', g.connectedAt ? `since ${g.connectedAt}` : '']
+      : ['Connect Google to send'];
+    const connectAction = gConnected
+      ? ''
+      : `<button type="button" class="btn primary" id="btn-gmail-connect" ${gOauthOk ? '' : 'disabled'}>
+          ${ICONS.google || ''} Connect Google
+        </button>`;
+    cards.push(`<div class="card ch-card ch-session-card${gConnected ? ' li-session-active' : ''}">
+        <div class="ch-card-head">
+          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.gmail || ICONS.google}</span>
+          <div class="ch-card-head-text">
+            <h3>Gmail ${sessionStatusDot(gConnected)}</h3>
+            ${chSessionMeta(meta)}
+          </div>
+          ${
+            kind === 'gmail'
+              ? chHeadActions({
+                  switchId: 'ch-email',
+                  enabled: !!s.channels?.email,
+                  title: 'Enable Email outreach (Gmail + Outlook)',
+                  channelKey: 'email',
+                })
+              : ''
+          }
+        </div>
+        ${connectAction ? `<div class="row section-actions">${connectAction}</div>` : ''}
+        ${!gOauthOk ? '<p class="muted ch-meta">Owner must configure Google OAuth on the VPS first.</p>' : ''}
+      </div>`);
+  }
+
+  if (showOutlook) {
+    const meta = oConnected
+      ? [o.email || 'Microsoft account', o.connectedAt ? `since ${o.connectedAt}` : '']
+      : ['Connect Outlook to send'];
+    const connectAction = oConnected
+      ? ''
+      : `<button type="button" class="btn primary" id="btn-outlook-connect" ${oOauthOk ? '' : 'disabled'}>
+          Connect Outlook
+        </button>`;
+    cards.push(`<div class="card ch-card ch-session-card${oConnected ? ' li-session-active' : ''}">
+        <div class="ch-card-head">
+          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.outlook}</span>
+          <div class="ch-card-head-text">
+            <h3>Outlook ${sessionStatusDot(oConnected)}</h3>
+            ${chSessionMeta(meta)}
+          </div>
+          ${
+            kind === 'outlook'
+              ? chHeadActions({
+                  switchId: 'ch-email',
+                  enabled: !!s.channels?.email,
+                  title: 'Enable Email outreach (Gmail + Outlook)',
+                  channelKey: 'email',
+                })
+              : ''
+          }
+        </div>
+        ${connectAction ? `<div class="row section-actions">${connectAction}</div>` : ''}
+        ${!oOauthOk ? '<p class="muted ch-meta">Owner must configure Microsoft OAuth on the VPS first.</p>' : ''}
+      </div>`);
+  }
+
+  if (kind === 'email') {
+    cards.unshift(`<div class="card ch-card">
+      <div class="ch-card-head">
+        <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.email}</span>
+        <div class="ch-card-head-text">
+          <h3>Email outreach</h3>
+          ${chSessionMeta(['Arms Gmail + Outlook send/reply'])}
+        </div>
+        ${chHeadActions({
+          switchId: 'ch-email',
+          enabled: !!s.channels?.email,
+          title: 'Enable Email channel',
+          channelKey: 'email',
+        })}
       </div>
-      ${switchEl('ch-email', !!s.channels?.email && connected, 'Enable Email channel')}
-    </div>`;
+    </div>`);
+  }
 
-  const sessionCard = connected
-    ? `<div class="card li-session-card li-session-active" title="Gmail connected">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.email}</span>
-          <div class="li-session-head-text">
-            <h3>Gmail <span class="badge">Connected</span></h3>
-            <p class="muted card-lead">${escapeHtml(g.email || 'Google account')}${g.connectedAt ? ` · since ${escapeHtml(g.connectedAt)}` : ''}</p>
-          </div>
-        </div>
-        ${channelStrip}
-        <div class="row section-actions" style="margin-top:12px">
-          <button type="button" class="btn ghost" id="btn-gmail-disconnect">Disconnect</button>
-        </div>
-      </div>`
-    : `<div class="card li-session-card" title="Connect Gmail">
-        <div class="li-session-head">
-          <span class="li-brand-icon brand-mark" aria-hidden="true">${ICONS.email}</span>
-          <div class="li-session-head-text">
-            <h3>Gmail <span class="badge off">Not connected</span></h3>
-            <p class="muted card-lead">Sign in with Google on this dashboard. HALO only requests send access (gmail.send) and your email address.</p>
-          </div>
-        </div>
-        ${channelStrip}
-        <div class="row section-actions" style="margin-top:12px">
-          <button type="button" class="btn primary" id="btn-gmail-connect" ${oauthOk ? '' : 'disabled'}>
-            ${ICONS.google || ''} Connect Google
-          </button>
-        </div>
-        ${oauthOk ? '' : '<p class="muted" style="margin-top:8px">Owner must set GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET and PUBLIC_DASHBOARD_URL on the VPS first.</p>'}
-      </div>`;
+  const trustKey = kind === 'gmail' ? 'gmail' : kind === 'outlook' ? 'outlook' : 'email';
+  const dangerItems =
+    kind === 'gmail'
+      ? [{ channelId: 'gmail', disconnectId: 'btn-gmail-disconnect', label: 'Gmail', show: gConnected }]
+      : kind === 'outlook'
+        ? [{ channelId: 'outlook', disconnectId: 'btn-outlook-disconnect', label: 'Outlook', show: oConnected }]
+        : [
+            { channelId: 'gmail', disconnectId: 'btn-gmail-disconnect', label: 'Gmail', show: gConnected },
+            { channelId: 'outlook', disconnectId: 'btn-outlook-disconnect', label: 'Outlook', show: oConnected },
+          ];
+  const dangerZone = chDangerZoneHtml(dangerItems);
 
-  view.innerHTML = `<div class="li-page">${sessionCard}</div>`;
+  // Trust / policy copy sits under the session cards — same order as LinkedIn / X / IG / TG / WA.
+  view.innerHTML = `<div class="ch-page">${cards.join('')}${channelTrustStripHtml(trustKey)}${dangerZone}</div>`;
   bindSwitchAutosave();
 
   const connectBtn = document.getElementById('btn-gmail-connect');
@@ -9526,20 +13409,13 @@ function renderEmail() {
       window.location.href = '/api/email/google/start?redirect=1';
     };
   }
-  const disconnectBtn = document.getElementById('btn-gmail-disconnect');
-  if (disconnectBtn) {
-    disconnectBtn.onclick = async () => {
-      disconnectBtn.disabled = true;
-      try {
-        await api('/api/email/google/disconnect', { method: 'POST', body: '{}' });
-        const data = await api('/api/settings');
-        settings = data.settings || settings;
-        toast('Gmail disconnected');
-        renderEmail();
-      } catch (e) {
-        toast(e.message || 'Disconnect failed', true);
-        disconnectBtn.disabled = false;
-      }
+  bindChannelDisconnect('btn-gmail-disconnect', 'gmail', () => renderEmail(kind));
+  bindChannelDisconnect('btn-outlook-disconnect', 'outlook', () => renderEmail(kind));
+  bindChannelDisconnect('btn-ch-disconnect-email', 'email', () => renderEmail(kind));
+  const outlookConnect = document.getElementById('btn-outlook-connect');
+  if (outlookConnect) {
+    outlookConnect.onclick = () => {
+      window.location.href = '/api/email/microsoft/start?redirect=1';
     };
   }
 }
@@ -9745,94 +13621,40 @@ function llmKeyField(api, label = 'API key') {
   </label>`;
 }
 
-const LLM_ROLE_DEFS = [
-  {
-    id: 'researcher',
-    title: 'Researcher',
-    hint: 'Reads lead profiles and threads. Extracts facts, pain points, and angles — never writes the final DM.',
-    apiKey: 'GEMINI_API_KEY',
-    modelKey: 'GEMINI_RESEARCHER_MODEL',
-    modelGroups: GEMINI_MODEL_GROUPS,
-    modelDefault: 'gemini-2.0-flash-lite',
-    accent: 'researcher',
-  },
-  {
-    id: 'copywriter',
-    title: 'Copywriter',
-    hint: 'Writes ice-breakers, replies, and follow-ups in your voice using the Researcher brief.',
-    apiKey: 'GEMINI_API_KEY_2',
-    modelKey: 'GEMINI_COPYWRITER_MODEL',
-    modelGroups: GEMINI_MODEL_GROUPS,
-    modelDefault: 'gemini-2.5-flash',
-    accent: 'copywriter',
-  },
-  {
-    id: 'inspector',
-    title: 'Inspector',
-    hint: 'Quality gate — checks tone, facts, and compliance before a message is sent.',
-    apiKey: 'COHERE_API_KEY',
-    modelKey: 'COHERE_MODEL',
-    modelGroups: COHERE_MODEL_GROUPS,
-    modelDefault: 'command-a-03-2025',
-    accent: 'inspector',
-  },
-];
-
 function renderLlmIntegrationsBody(items) {
   const byKey = Object.fromEntries(items.map((it) => [it.key, it]));
+  const api = byKey.OPENAI_API_KEY_OVERRIDE;
   const health = settings.brainLlmHealth || {};
+  const runtimeFail = health.copywriter?.ok === false;
+  const problem = api?.problem || (runtimeFail ? health.copywriter?.error : null);
+  const platformReady = settings?.llmRolesConfigured !== false;
 
-  const rolesHtml = LLM_ROLE_DEFS.map((role) => {
-    const api = byKey[role.apiKey];
-    const model = byKey[role.modelKey];
-    if (!api) return '';
-    const runtimeFail = health[role.id]?.ok === false;
-    const problem = api.problem || model?.problem || (runtimeFail ? health[role.id]?.error : null);
-  return `<article class="llm-role-card llm-role-${role.accent}${problem ? ' llm-role-error' : ''}" data-llm-role="${role.id}">
+  const overrideCard = api
+    ? `<article class="llm-role-card llm-role-copywriter${problem ? ' llm-role-error' : ''}" data-llm-role="openai">
       <header class="llm-role-head">
-        <span class="llm-role-ico" aria-hidden="true">${LLM_ROLE_ICONS[role.id] || ''}</span>
+        <span class="llm-role-ico" aria-hidden="true">${LLM_ROLE_ICONS.copywriter || ''}</span>
         <div class="llm-role-head-copy">
-          <h4 class="llm-role-title">${escapeHtml(role.title)} ${llmInfoIcon(role.hint)}</h4>
-          <p class="llm-role-sub muted">API key + model</p>
+          <h4 class="llm-role-title">OpenAI override ${llmInfoIcon(
+            'Optional. Leave empty to use the included H.A.L.O. OpenAI key (never shown here). Paste your own key only if you want billing on your OpenAI account.'
+          )}</h4>
+          <p class="llm-role-sub muted">Optional — platform key stays hidden; paste only your own override</p>
         </div>
         ${problem ? llmWarnIcon(problem) : ''}
       </header>
       ${problem ? `<div class="secret-problem">${escapeHtml(problem)}</div>` : ''}
-      ${llmKeyField(api)}
-      <label class="field">Model
-        ${modelSelectHtml(role.modelKey, model?.value, role.modelGroups, role.modelDefault)}
-      </label>
-    </article>`;
-  }).join('');
-
-  const fbKey = byKey.OPENROUTER_API_KEY;
-  const fbModel = byKey.OPENROUTER_FALLBACK_MODEL;
-  const fallbackHtml =
-    fbKey && fbModel
-      ? `<article class="llm-role-card llm-role-fallback">
-      <header class="llm-role-head">
-        <div class="llm-role-head-copy">
-          <h4 class="llm-role-title">Shared fallback ${llmInfoIcon('Optional. If any brain role fails, H.A.L.O. retries once with this API key and model.')}</h4>
-          <p class="llm-role-sub muted">Optional backup model</p>
-        </div>
-      </header>
-      ${llmKeyField(fbKey, 'Fallback API key')}
-      <label class="field">Fallback model
-        ${modelSelectHtml('OPENROUTER_FALLBACK_MODEL', fbModel.value, FALLBACK_MODEL_GROUPS, 'google/gemini-2.5-flash')}
-      </label>
+      ${llmKeyField(api, 'Your OpenAI API key (override)')}
     </article>`
-      : '';
+    : '';
 
-  const hiddenKeys = new Set([
-    ...LLM_ROLE_DEFS.flatMap((r) => [r.apiKey, r.modelKey]),
-    'OPENROUTER_API_KEY',
-    'OPENROUTER_FALLBACK_MODEL',
-  ]);
+  const statusLine = platformReady
+    ? `<p class="llm-intro muted">H.A.L.O. Brain is included: <strong>OpenAI</strong> writes ice &amp; replies; lighter models handle research, scoring, and Master-prompt help. Platform keys are never shown — override is optional.</p>`
+    : `<p class="llm-intro muted secret-problem">Platform Brain is not fully configured on the server yet. Contact WAFFi if Activate stays blocked.</p>`;
+
+  const hiddenKeys = new Set(['OPENAI_API_KEY', 'OPENAI_API_KEY_OVERRIDE', 'OPENAI_MODEL']);
   const extras = items.filter((it) => !hiddenKeys.has(it.key));
 
-  return `<p class="llm-intro muted">Paste each role’s API key — it stays in the field (hidden as dots). Show or copy with the icons. Apify enrich &amp; CRM hosting are included.</p>
-    <div class="llm-roles-stack">${rolesHtml}</div>
-    ${fallbackHtml}
+  return `${statusLine}
+    <div class="llm-roles-stack">${overrideCard}</div>
     ${extras.length ? `<div class="llm-extras">${extras.map(secretBlockHtml).join('')}</div>` : ''}`;
 }
 
@@ -10091,20 +13913,20 @@ function renderProfile() {
   const section = openProfileTile || profileTileFromHash();
   openProfileTile = section;
   const titles = {
-    general: ['General', 'Account details for this cabinet'],
+    general: ['Settings', ''],
     integrations: ['Integrations', 'API keys, LLM, Telegram'],
     billing: ['Billing', 'Plans & subscription'],
     admin: ['Admin', 'HALO cabinets, leads, and support inbox'],
   };
   if (section && titles[section]) setPageHeader(titles[section][0], titles[section][1]);
   else setPageHeader('Settings', 'Account, billing, and integrations');
-  titleEl.title = section && titles[section] ? titles[section][1] : 'Account, billing, and integrations';
+  titleEl.title = section && titles[section] ? titles[section][1] || titles[section][0] : 'Account, billing, and integrations';
   view.innerHTML = `<div class="card"><p class="muted">Loading account…</p></div>`;
   fetch('/api/auth/me', { credentials: 'same-origin' })
     .then((r) => r.json())
     .then((me) => {
       if (!me?.ok) {
-        view.innerHTML = `<div class="card"><p class="muted">Sign in required. <a href="/login.html">Sign in</a></p></div>`;
+        view.innerHTML = `<div class="card"><p class="muted">Sign in required. <a href="/dashboard/login">Sign in</a></p></div>`;
         return;
       }
       const t = me.tenant || {};
@@ -10149,7 +13971,7 @@ function renderProfile() {
         });
         document.getElementById('btn-logout-cabinet')?.addEventListener('click', async () => {
           await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-          location.href = '/login.html';
+          location.href = '/dashboard/login';
         });
         api('/api/billing/status')
           .then((st) => {
@@ -10167,35 +13989,173 @@ function renderProfile() {
           view.innerHTML = `<div class="card"><p class="muted">Admin is only available on the WAFFi cabinet.</p></div>`;
           return;
         }
-        const generalBody = `
-          <div class="grid-2" style="gap:12px">
-            <div><span class="muted">Name</span><div>${escapeHtml(displayName || '—')}</div></div>
-            <div><span class="muted">Email</span><div>${escapeHtml(t.email || '')}</div></div>
-            <div><span class="muted">Company</span><div>${escapeHtml(t.company || '—')}</div></div>
-            <div><span class="muted">Workspace</span><div><code>${escapeHtml(t.workspaceId || '')}</code></div></div>
-            <div><span class="muted">Role</span><div>${escapeHtml(t.role || 'user')}</div></div>
-          </div>
-          <div class="theme-toggle-row" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
-            <div class="tile-compact-head" style="margin:0">
-              <div>
-                <h3 style="margin:0;font-size:0.95rem">Appearance</h3>
-                <p class="hint" style="margin:4px 0 0">Dashboard color theme</p>
+        const lostReviveOn = settings?.lostReviveEnabled !== false;
+        if (section === 'general') {
+          const accountRows = [
+            ['Name', displayName || '—'],
+            ['Email', t.email || '—'],
+            ['Company', t.company || '—'],
+            ['Workspace', t.workspaceId || '—'],
+            ['Role', t.role || 'user'],
+          ]
+            .map(
+              ([k, v]) => `<div class="gs-kv-row">
+                <span class="gs-kv-key">${escapeHtml(k)}</span>
+                <span class="gs-kv-val" title="${escapeAttr(String(v))}">${
+                  k === 'Workspace' ? `<code>${escapeHtml(String(v))}</code>` : escapeHtml(String(v))
+                }</span>
+              </div>`
+            )
+            .join('');
+          const avatarUrl = String(t.avatarUrl || haloMe?.avatarUrl || '').trim();
+          const avatarInitial = (() => {
+            const n = String(displayName || t.email || '').trim();
+            if (!n) return '?';
+            const parts = n.split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return n.slice(0, 1).toUpperCase();
+          })();
+          view.innerHTML = `
+            <div class="profile-page profile-page-general">
+              ${backBtn}
+              <section class="gs-section" aria-labelledby="profile-account-h">
+                <h3 id="profile-account-h" class="gs-section-title">Account</h3>
+                <div class="gs-stack">
+                  <article class="gs-card gs-card-static">
+                    <div class="gs-avatar-row">
+                      <div class="gs-avatar-preview" aria-hidden="true">
+                        ${
+                          avatarUrl
+                            ? `<img class="gs-avatar-img" src="${escapeAttr(avatarUrl)}" alt="" width="56" height="56" decoding="async" />`
+                            : `<span class="gs-avatar-fallback">${escapeHtml(avatarInitial)}</span>`
+                        }
+                      </div>
+                      <div class="gs-avatar-meta">
+                        <div class="gs-avatar-title">Profile photo</div>
+                        <div class="gs-avatar-hint muted">Shown on the account button. Google photo is used when you sign in with Google.</div>
+                        <div class="gs-avatar-actions">
+                          <button type="button" class="btn ghost" id="btn-profile-avatar-change">Change photo</button>
+                          <input type="file" id="profile-avatar-file" class="hidden" accept="image/png,image/jpeg,image/webp" hidden />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="gs-kv-list">${accountRows}</div>
+                  </article>
+                </div>
+              </section>
+              <section class="gs-section" aria-labelledby="profile-appearance-h">
+                <h3 id="profile-appearance-h" class="gs-section-title">Appearance</h3>
+                <div class="gs-stack">
+                  ${gsSettingCard({
+                    title: 'Theme',
+                    desc: 'Light or dark dashboard',
+                    controlHtml: themeToggleBtnHtml(),
+                  })}
+                </div>
+              </section>
+              <section class="gs-section" aria-labelledby="profile-outreach-h">
+                <h3 id="profile-outreach-h" class="gs-section-title">Outreach</h3>
+                ${renderOutreachControlsHtml(settings)}
+              </section>
+              <section class="gs-section" aria-labelledby="profile-conversation-h">
+                <h3 id="profile-conversation-h" class="gs-section-title">Conversation</h3>
+                <div class="gs-stack">
+                  ${gsSettingCard({
+                    title: 'Revive Lost leads',
+                    desc: 'If a Lost lead writes back, reopen Conversation and reply',
+                    controlHtml: switchEl('set-lost-revive', lostReviveOn, 'Revive Lost leads who write back'),
+                  })}
+                </div>
+              </section>
+              <div class="gs-footer">
+                <button type="button" class="btn danger gs-signout" id="btn-logout-cabinet">
+                  <span>Sign out</span>
+                  <svg class="gs-signout-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 4a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0V6H6v12h3v-2a1 1 0 1 1 2 0v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5zm5.3 3.3a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1 0 1.4l-4 4a1 1 0 1 1-1.4-1.4L17.58 13H10a1 1 0 1 1 0-2h7.58l-2.28-2.3a1 1 0 0 1 0-1.4z"/></svg>
+                </button>
               </div>
-              ${themeToggleBtnHtml()}
-            </div>
-          </div>
-          <div style="margin-top:16px">
-            <button type="button" class="btn ghost" id="btn-logout-cabinet">Sign out of cabinet</button>
-          </div>`;
+              <section class="gs-danger-account" aria-labelledby="profile-delete-account-h">
+                <h3 id="profile-delete-account-h" class="gs-danger-account-title">Delete account</h3>
+                <p class="muted gs-danger-account-hint">Permanently deletes this cabinet, leads, and saved channel sessions. This cannot be undone.</p>
+                <button type="button" class="btn danger gs-delete-account" id="btn-delete-account">Delete account</button>
+              </section>
+            </div>`;
+          document.getElementById('btn-profile-back')?.addEventListener('click', () => openProfileSection(''));
+          wireBillingAndLogout();
+          document.getElementById('btn-delete-account')?.addEventListener('click', async () => {
+            const typed = window.prompt(
+              'Type DELETE to permanently remove this account and all its data.'
+            );
+            if (String(typed || '').trim().toUpperCase() !== 'DELETE') {
+              if (typed != null) toast('Account not deleted', true);
+              return;
+            }
+            if (!window.confirm('Delete this account forever? You will be signed out immediately.')) return;
+            const btn = document.getElementById('btn-delete-account');
+            if (btn) btn.disabled = true;
+            try {
+              await api('/api/account/delete', {
+                method: 'POST',
+                body: JSON.stringify({ confirm: 'DELETE' }),
+              });
+              toast('Account deleted');
+              location.href = '/dashboard/login';
+            } catch (err) {
+              if (btn) btn.disabled = false;
+              toast(err?.message || 'Could not delete account', true);
+            }
+          });
+          document.getElementById('btn-profile-avatar-change')?.addEventListener('click', () => {
+            document.getElementById('profile-avatar-file')?.click();
+          });
+          document.getElementById('profile-avatar-file')?.addEventListener('change', async (e) => {
+            const file = e.target?.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+              await uploadAccountAvatarFile(file);
+              if (haloMe) {
+                /* keep avatar on tenant object used by this page */
+              }
+              openProfileSection('general');
+            } catch (err) {
+              toast(err?.message || 'Upload failed', true);
+            }
+          });
+          const themeBtn = document.getElementById('btn-theme-toggle');
+          if (themeBtn) {
+            themeBtn.onclick = () => {
+              const next = getHaloTheme() === 'light' ? 'dark' : 'light';
+              applyHaloTheme(next);
+              toast(next === 'light' ? 'Light theme on' : 'Dark theme on');
+            };
+          }
+          bindOutreachControls();
+          const reviveEl = document.getElementById('set-lost-revive');
+          if (reviveEl) {
+            reviveEl.addEventListener('change', async () => {
+              const on = reviveEl.checked;
+              try {
+                const data = await api('/api/settings', {
+                  method: 'POST',
+                  body: JSON.stringify({ lostReviveEnabled: on }),
+                });
+                if (data?.settings) settings = data.settings;
+                toast(on ? 'Lost leads will re-enter the flow' : 'Lost leads stay Lost');
+              } catch (err) {
+                reviveEl.checked = !on;
+                toast(err.message || 'Could not save', true);
+              }
+            });
+          }
+          return;
+        }
         const billingBody = billingPlansMarkup({ status, leads, limit, trialEnded });
         const body =
-          section === 'general'
-            ? generalBody
-            : section === 'billing'
-              ? billingBody
-              : section === 'admin'
-                ? `<div id="profile-admin-body"><p class="muted">Loading cabinets…</p></div>`
-                : `<div id="profile-integrations-body" class="profile-integrations-page"></div>`;
+          section === 'billing'
+            ? billingBody
+            : section === 'admin'
+              ? `<div id="profile-admin-body"><p class="muted">Loading cabinets…</p></div>`
+              : `<div id="profile-integrations-body" class="profile-integrations-page"></div>`;
         const wide = section === 'integrations' || section === 'admin' || section === 'billing';
         view.innerHTML = `
           <div class="profile-page${wide ? ' profile-page-wide' : ''}">
@@ -10213,14 +14173,6 @@ function renderProfile() {
           renderAdminPanel(document.getElementById('profile-admin-body'));
         } else {
           wireBillingAndLogout();
-          const themeBtn = document.getElementById('btn-theme-toggle');
-          if (themeBtn) {
-            themeBtn.onclick = () => {
-              const next = getHaloTheme() === 'light' ? 'dark' : 'light';
-              applyHaloTheme(next);
-              toast(next === 'light' ? 'Light theme on' : 'Dark theme on');
-            };
-          }
         }
         return;
       }
@@ -10244,7 +14196,7 @@ function renderProfile() {
 
       view.innerHTML = `
         <div class="profile-tiles" id="profile-tiles">
-          ${tileBtn('general', 'General', ICONS.general, 'Account details for this cabinet')}
+          ${tileBtn('general', 'Settings', ICONS.general, 'Account, theme, and outreach defaults')}
           ${tileBtn('integrations', 'Integrations', ICONS.integrations, 'API keys, LLM, Telegram')}
           ${tileBtn('billing', 'Billing', ICONS.billing, 'Plans, trial, and subscription')}
           ${showAdmin ? tileBtn('admin', 'Admin', ICONS.admin, 'Cabinets, leads, and support inbox') : ''}
@@ -10361,8 +14313,9 @@ function fillAdminFocusCard(meta = {}) {
 }
 
 function adminMessageHtml(m) {
-  const who = m.author === 'support' ? 'You (support)' : 'User';
-  const cls = m.author === 'support' ? 'support' : 'user';
+  const who =
+    m.author === 'support' ? 'You (support)' : m.author === 'bot' ? 'HALO Help (FAQ bot)' : 'User';
+  const cls = m.author === 'user' ? 'user' : m.author === 'bot' ? 'support bot' : 'support';
   return `<div class="support-bubble ${cls} admin-msg-row" data-id="${escapeAttr(m.id || '')}">
     <button type="button" class="admin-msg-del" data-admin-del-msg="${escapeAttr(m.id || '')}" title="Delete message" aria-label="Delete message">×</button>
     ${supportMessageBodyHtml(m, adminSelectedWs)}
@@ -10659,7 +14612,7 @@ function buildIntegrationsMarkup() {
   const warnIcon =
     '<svg class="integ-warn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path fill="#fff" d="M12 7.25a1 1 0 0 1 1 1v5a1 1 0 1 1-2 0v-5a1 1 0 0 1 1-1zm0 9.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>';
 
-  return groupNames
+  const groupsHtml = groupNames
     .map((group) => {
       const items = groups[group] || [];
       const hasProblem = items.some((it) => it.problem);
@@ -10677,6 +14630,112 @@ function buildIntegrationsMarkup() {
       </section>`;
     })
     .join('');
+
+  const apiTokenCard = `
+    <section class="integ-section halo-api-token-card" data-group="Halo API">
+      <div class="integ-section-head">
+        <span class="integ-section-left">
+          <span class="integ-group-title">Halo API</span>
+          <span class="muted integ-count">AI agents</span>
+        </span>
+      </div>
+      <div class="integ-body">
+        <p class="muted" style="margin:0 0 12px;line-height:1.45">
+          Personal Bearer token for Cursor, Claude, Antigravity, and similar tools.
+          Scoped to <code>/api/v1</code> only — CRM leads and safe cabinet switches.
+          Cannot touch infrastructure, secrets, or other cabinets. Actions appear in this CRM.
+        </p>
+        <div id="halo-api-token-status" class="muted">Loading…</div>
+        <div class="row section-actions" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="btn-halo-api-mint">Generate token</button>
+          <button type="button" class="btn ghost" id="btn-halo-api-revoke" hidden>Revoke</button>
+          <button type="button" class="btn ghost" id="btn-halo-api-copy" hidden>Copy token</button>
+        </div>
+        <pre id="halo-api-token-once" class="halo-api-token-once hidden" aria-live="polite"></pre>
+        <p class="hint" style="margin-top:10px">Docs: <code>GET /api/v1</code> with <code>Authorization: Bearer …</code></p>
+      </div>
+    </section>`;
+
+  return groupsHtml + apiTokenCard;
+}
+
+
+async function wireHaloApiTokenUi(root) {
+  const statusEl = root.querySelector('#halo-api-token-status');
+  const onceEl = root.querySelector('#halo-api-token-once');
+  const mintBtn = root.querySelector('#btn-halo-api-mint');
+  const revokeBtn = root.querySelector('#btn-halo-api-revoke');
+  const copyBtn = root.querySelector('#btn-halo-api-copy');
+  if (!statusEl || !mintBtn) return;
+  let lastToken = '';
+  const paint = async () => {
+    try {
+      const st = await api('/api/cabinet/api-token');
+      if (st.configured) {
+        statusEl.innerHTML = `Active · <code>${escapeHtml(st.prefix || 'halo_v1.…')}</code>${st.createdAt ? ` · created ${escapeHtml(st.createdAt)}` : ''}`;
+        if (revokeBtn) revokeBtn.hidden = false;
+      } else {
+        statusEl.textContent = 'No token yet — generate one to connect an AI agent.';
+        if (revokeBtn) revokeBtn.hidden = true;
+        if (copyBtn) copyBtn.hidden = true;
+        lastToken = '';
+      }
+    } catch (e) {
+      statusEl.textContent = e.message || 'Could not load token status';
+    }
+  };
+  mintBtn.onclick = async () => {
+    if (statusEl.textContent.includes('Active') && !confirm('Replace the existing API token? Agents using the old one will stop working.')) return;
+    mintBtn.disabled = true;
+    try {
+      const data = await api('/api/cabinet/api-token', { method: 'POST', body: '{}' });
+      lastToken = data.token || '';
+      if (onceEl) {
+        onceEl.classList.remove('hidden');
+        onceEl.textContent = lastToken;
+      }
+      if (copyBtn) copyBtn.hidden = !lastToken;
+      toast(data.warning || 'Token created — copy it now');
+      await paint();
+    } catch (e) {
+      toast(e.message || 'Generate failed', true);
+    } finally {
+      mintBtn.disabled = false;
+    }
+  };
+  if (revokeBtn) {
+    revokeBtn.onclick = async () => {
+      if (!confirm('Revoke this Halo API token?')) return;
+      try {
+        await api('/api/cabinet/api-token', { method: 'DELETE' });
+        if (onceEl) {
+          onceEl.textContent = '';
+          onceEl.classList.add('hidden');
+        }
+        lastToken = '';
+        if (copyBtn) copyBtn.hidden = true;
+        toast('API token revoked');
+        await paint();
+      } catch (e) {
+        toast(e.message || 'Revoke failed', true);
+      }
+    };
+  }
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      if (!lastToken) {
+        toast('Generate a new token to copy — the full value is shown only once', true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(lastToken);
+        toast('Copied');
+      } catch (e) {
+        toast(e.message || 'Copy failed', true);
+      }
+    };
+  }
+  await paint();
 }
 
 function wireIntegrationsUi(root = view) {
@@ -10684,6 +14743,8 @@ function wireIntegrationsUi(root = view) {
     if (root.querySelector('#btn-supabase-connect-open')?.disabled) return;
     window.HaloSupabaseConnect?.openConnect();
   });
+
+  void wireHaloApiTokenUi(root);
 
   root.querySelectorAll('[data-reveal]').forEach((btn) => {
     btn.onclick = async () => {
@@ -10798,7 +14859,8 @@ function escapeAttr(s) {
 function collectPatch() {
   const patch = { channels: {}, linkedin: {}, prompts: {}, integrations: {}, removeIntegrationKeys: [] };
 
-  if (page === 'dashboard') {
+  // Outreach controls live in Settings → General (autosaved); also collect if present
+  {
     const master = document.getElementById('master');
     const stageA = document.getElementById('stageA');
     const stageB = document.getElementById('stageB');
@@ -10807,64 +14869,70 @@ function collectPatch() {
     if (stageB) patch.stageBEnabled = stageB.checked;
     const av = document.getElementById('stageAValue');
     const au = document.getElementById('stageAUnit');
-    const bv = document.getElementById('stageBValue');
-    const bu = document.getElementById('stageBUnit');
     if (av && au) {
       patch.stageAIntervalValue = av.value;
       patch.stageAIntervalUnit = au.value;
-    }
-    if (bv && bu) {
-      patch.stageBIntervalValue = bv.value;
-      patch.stageBIntervalUnit = bu.value;
     }
     const sd = document.getElementById('silenceDays');
     const sw = document.getElementById('silenceWeekends');
     if (sd) patch.silenceBusinessDays = sd.value;
     if (sw) patch.silenceSkipWeekends = sw.checked;
-    const li = document.getElementById('ch-linkedin');
-    const chX = document.getElementById('ch-x');
-    const chIg = document.getElementById('ch-instagram');
-    const chTg = document.getElementById('ch-telegram');
-    const chWa = document.getElementById('ch-whatsapp');
-    if (li) patch.channels.linkedin = li.checked;
-    if (chX) patch.channels.x = chX.checked;
-    if (chIg) patch.channels.instagram = chIg.checked;
-    if (chTg) patch.channels.telegram = chTg.checked;
-    if (chWa) patch.channels.whatsapp = chWa.checked;
   }
 
-  if (page === 'brain') {
-    const outcomeVal = document.getElementById('brain-outcome')?.value || 'book_a_call';
+  if (page === 'brain' || page === 'brain-sales') {
     const booking = ensureBrainBookingDraft();
-    if (outcomeVal === 'book_a_call' && !validateBookingClient(booking).ok) {
-      toast('Complete Book a call availability for every weekday first', true);
-      openBookCallSettingsModal({ activateOnSave: true });
+    if (page === 'brain') snapshotOutcomeFormIntoBrain();
+    const outcomeVal =
+      normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value) ||
+      normalizeBrainOutcomeId(settings.brain?.outcome) ||
+      'meeting';
+    if (outcomeVal === 'meeting' && !validateBookingClient(booking).ok) {
+      toast('Complete Book a meeting availability for every weekday first', true);
+      if (page === 'brain') openBookCallSettingsModal({ activateOnSave: true });
       return null;
     }
+    let userPrompt =
+      page === 'brain'
+        ? document.getElementById('brain-user-prompt')?.value ?? settings.brain?.userPrompt ?? ''
+        : settings.brain?.userPrompt ?? '';
+    if (String(userPrompt).trim() === MASTER_HELP_CMD) userPrompt = '';
     patch.brain = {
-      userPrompt: document.getElementById('brain-user-prompt')?.value ?? '',
+      userPrompt,
       portrait: collectPortraitFromDom(),
-      linkedInSearch: collectLinkedInSearchFromDom(),
+      linkedInSearch:
+        page === 'brain-sales' ? collectLinkedInSearchFromDom() : settings.brain?.linkedInSearch,
       outcome: outcomeVal,
-      searchUrlOverride: document.getElementById('brain-search-url-override')?.value?.trim() ?? '',
+      conversion: settings.brain?.conversion,
+      qualification: settings.brain?.qualification,
+      insight: settings.brain?.insight,
+      introduction: settings.brain?.introduction,
+      custom: settings.brain?.custom,
+      searchUrlOverride: '',
       booking,
-      smartTiming: {
-        enabled: document.getElementById('smartTimingEnabled')?.checked === true,
-        windowStart: Number(document.getElementById('smartTimingWindowStart')?.value ?? 9),
-        windowEnd: Number(document.getElementById('smartTimingWindowEnd')?.value ?? 17),
-      },
+      smartTiming:
+        page === 'brain-sales'
+          ? {
+              enabled: document.getElementById('smartTimingEnabled')?.checked === true,
+              windowStart: Number(document.getElementById('smartTimingWindowStart')?.value ?? 9),
+              windowEnd: Number(document.getElementById('smartTimingWindowEnd')?.value ?? 17),
+            }
+          : settings.brain?.smartTiming || { enabled: false, windowStart: 9, windowEnd: 17 },
     };
-    document.querySelectorAll('[data-prompt-key]').forEach((ta) => {
-      const key = ta.dataset.promptKey;
-      if (key) patch.prompts[key] = ta.value;
-    });
-    const ba = document.getElementById('brainAnalysis');
-    if (ba) patch.brainAnalysisEnabled = ba.checked;
-    const bv = document.getElementById('brainIntervalValue');
-    const bu = document.getElementById('brainIntervalUnit');
-    if (bv && bu) {
-      patch.brainAnalysisIntervalValue = bv.value;
-      patch.brainAnalysisIntervalUnit = bu.value;
+    if (page === 'brain') {
+      const ba = document.getElementById('brainAnalysis');
+      if (ba) patch.brainAnalysisEnabled = ba.checked;
+      const bv = document.getElementById('brainIntervalValue');
+      if (bv) {
+        patch.brainAnalysisIntervalValue = String(Math.max(1, Number(bv.value) || 7));
+        patch.brainAnalysisIntervalUnit = 'days';
+      }
+      if (outcomeVal === 'meeting') {
+        const meetUrl = String(
+          document.getElementById('outcome-book-meet')?.value ?? settings.googleCalendar?.meetUrl ?? ''
+        ).trim();
+        patch.integrations.GOOGLE_MEET_URL = meetUrl;
+        if (!meetUrl) patch.removeIntegrationKeys.push('GOOGLE_MEET_URL');
+      }
     }
   }
 
@@ -10877,7 +14945,6 @@ function collectPatch() {
     const li = document.getElementById('ch-linkedin');
     if (li) patch.channels.linkedin = li.checked;
     patch.linkedin = {
-      targetUrl: document.getElementById('targetUrl')?.value || '',
       portraitProspecting: document.getElementById('portraitProspecting')?.checked,
       connectMaxPerRun: document.getElementById('connectInvitesPerRun')?.value,
       connectAcceptExpire: document.getElementById('connectAcceptExpire')?.checked,
@@ -10895,6 +14962,23 @@ function collectPatch() {
     };
   }
 
+  if (page === 'x') {
+    const ch = document.getElementById('ch-x');
+    if (ch) patch.channels.x = ch.checked;
+  }
+  if (page === 'telegram') {
+    const ch = document.getElementById('ch-telegram');
+    if (ch) patch.channels.telegram = ch.checked;
+  }
+  if (page === 'whatsapp') {
+    const ch = document.getElementById('ch-whatsapp');
+    if (ch) patch.channels.whatsapp = ch.checked;
+  }
+  if (page === 'email' || page === 'gmail' || page === 'outlook') {
+    const ch = document.getElementById('ch-email');
+    if (ch) patch.channels.email = ch.checked;
+  }
+
   if (page === 'profile') {
     view.querySelectorAll('[data-set]').forEach((el) => {
       if (el.tagName === 'SELECT' || el.value) patch.integrations[el.dataset.set] = el.value;
@@ -10907,24 +14991,166 @@ function collectPatch() {
   return patch;
 }
 
-async function save({ restart = false } = {}) {
-  if (restart && settings) {
-    if (settings.llmRolesConfigured === false) {
-      toast('Add Researcher, Copywriter, and Inspector API keys in Settings → Integrations → LLM before restarting.', true, 7000);
-      page = 'profile';
-      openProfileTile = 'integrations';
-      location.hash = '#profile-integrations';
-      openIntegrationGroups.LLM = true;
-      render();
-      return;
+function isCampaignRunning() {
+  // Messaging is tied to Activate/Pause (stage B), not the old Master = A∧B.
+  return Boolean(settings?.stageB?.enabled);
+}
+
+function pageNeedsManualSave() {
+  return page === 'brain' || page === 'brain-sales' || page === 'profile';
+}
+
+function formatCampaignRemaining(remainingMs) {
+  const ms = Number(remainingMs);
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  if (ms >= 60 * 60 * 1000) {
+    const h = Math.max(1, Math.ceil(ms / (60 * 60 * 1000)));
+    return `${h}h`;
+  }
+  const m = Math.max(1, Math.ceil(ms / 60_000));
+  return `${m}m`;
+}
+
+function campaignRemainingMsNow() {
+  const sched = settings?.campaignSchedule;
+  if (!sched || sched.phase !== 'running_window') return null;
+  if (sched.runUntil) {
+    const until = Date.parse(sched.runUntil);
+    if (Number.isFinite(until)) return Math.max(0, until - Date.now());
+  }
+  return Number.isFinite(sched.remainingMs) ? sched.remainingMs : null;
+}
+
+let campaignRemainTimer = null;
+function ensureCampaignRemainTimer() {
+  if (campaignRemainTimer) return;
+  campaignRemainTimer = setInterval(() => {
+    if (!isCampaignRunning()) return;
+    syncCampaignButton();
+  }, 15000);
+}
+
+function setCampaignPanelOpen(open) {
+  const panel = document.getElementById('campaign-panel');
+  const btn = document.getElementById('btn-campaign');
+  if (!panel || !btn) return;
+  const on = !!open;
+  panel.classList.toggle('hidden', !on);
+  panel.hidden = !on;
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) syncCampaignPanelFields();
+}
+
+function syncCampaignPanelFields() {
+  const mode =
+    document.querySelector('input[name="campaign-mode"]:checked')?.value || 'until_stop';
+  const win = document.getElementById('campaign-window-fields');
+  const go = document.getElementById('campaign-panel-go');
+  const showWin = mode === 'window';
+  if (win) {
+    win.classList.toggle('hidden', !showWin);
+    win.hidden = !showWin;
+  }
+  const fromMode =
+    document.querySelector('input[name="campaign-from"]:checked')?.value || 'now';
+  const fromAt = document.getElementById('campaign-from-at');
+  if (fromAt) {
+    fromAt.disabled = fromMode !== 'later';
+    if (fromMode === 'later' && !fromAt.value) {
+      const d = new Date(Date.now() + 60 * 60 * 1000);
+      fromAt.value = toDatetimeLocalValue(d);
     }
   }
-  const applyBtn = document.getElementById('btn-apply');
-  const saveBtn = document.getElementById('btn-save');
-  const loadingBtn = restart ? applyBtn : saveBtn;
+  const untilAt = document.getElementById('campaign-until-at');
+  if (untilAt && !untilAt.value) {
+    const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    untilAt.value = toDatetimeLocalValue(d);
+  }
+  if (go) {
+    go.textContent =
+      showWin && fromMode === 'later' ? 'Schedule' : 'Start';
+  }
+  const cancel = document.getElementById('campaign-panel-cancel');
+  const scheduled = settings?.campaignSchedule?.phase === 'scheduled';
+  if (cancel) {
+    cancel.classList.toggle('hidden', !scheduled);
+    cancel.hidden = !scheduled;
+  }
+}
+
+function toDatetimeLocalValue(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (!Number.isFinite(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function datetimeLocalToIso(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  const t = Date.parse(raw);
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
+function syncCampaignButton() {
+  const btn = document.getElementById('btn-campaign');
+  if (!btn) return;
+  const running = isCampaignRunning();
+  const sched = settings?.campaignSchedule || {};
+  const scheduled = !running && sched.phase === 'scheduled';
+  btn.classList.toggle('is-activate', !running);
+  btn.classList.toggle('is-pause', running);
+  const label = btn.querySelector('.btn-campaign-label');
+  if (label && !btn.classList.contains('is-loading')) {
+    if (running) {
+      const rem = formatCampaignRemaining(campaignRemainingMsNow());
+      label.textContent = rem ? `Pause · ${rem}` : 'Pause';
+      ensureCampaignRemainTimer();
+    } else if (scheduled) {
+      label.textContent = 'Scheduled';
+    } else {
+      label.textContent = 'Activate';
+    }
+  }
+  if (running) {
+    const rem = formatCampaignRemaining(campaignRemainingMsNow());
+    btn.title = rem
+      ? `Pause outreach — auto-pauses in ${rem}`
+      : 'Pause outreach — automation stops until you Activate again';
+    btn.setAttribute('aria-label', rem ? `Pause outreach, ${rem} left` : 'Pause outreach');
+  } else if (scheduled) {
+    const when = sched.runFrom ? new Date(sched.runFrom).toLocaleString() : '';
+    btn.title = when
+      ? `Scheduled to start ${when} — click to change or cancel via Pause after start`
+      : 'Outreach is scheduled';
+    btn.setAttribute('aria-label', 'Scheduled outreach');
+  } else {
+    btn.title = 'Activate outreach — choose until pause or a time window';
+    btn.setAttribute('aria-label', 'Activate outreach');
+  }
+}
+
+function updateCampaignChrome() {
+  if (!topActions) return;
+  const hide = page === 'faq' || page === 'channels' || page === 'messages';
+  topActions.classList.toggle('no-campaign', hide);
+  const savePage = document.getElementById('btn-save-page');
+  if (savePage) {
+    const show = !hide && pageNeedsManualSave();
+    savePage.hidden = !show;
+    savePage.classList.toggle('hidden', !show);
+  }
+  syncCampaignButton();
+}
+
+/** Persist current page fields (Agent / Settings). Used by Save changes. */
+async function save({ restart = false } = {}) {
+  const savePageBtn = document.getElementById('btn-save-page');
+  const campaignBtn = document.getElementById('btn-campaign');
+  const loadingBtn = savePageBtn || campaignBtn;
   loadingBtn?.classList.add('is-loading');
-  if (saveBtn) saveBtn.disabled = true;
-  if (applyBtn) applyBtn.disabled = true;
+  if (savePageBtn) savePageBtn.disabled = true;
+  if (campaignBtn) campaignBtn.disabled = true;
   try {
     const patch = collectPatch();
     if (!patch) return;
@@ -10934,23 +15160,170 @@ async function save({ restart = false } = {}) {
     if (settings.notifications) notifications = settings.notifications;
     updateBell();
     if (restart) {
-      const r = await api('/api/agent/restart', { method: 'POST', body: '{}' });
-      const msg = r.ok
-        ? r.hint
-          ? `Saved — H.A.L.O. restarted. ${r.hint}`
-          : 'Saved — H.A.L.O. restarted.'
-        : `Saved, restart failed: ${r.output || r.error || ''}`.slice(0, 160);
-      toast(msg, !r.ok, 8000);
-      refreshNotifications().catch(() => {});
+      try {
+        const r = await api('/api/agent/restart', { method: 'POST', body: '{}' });
+        toast(
+          r.hint ? `Saved — running now. ${r.hint}` : 'Saved — running now.',
+          false,
+          8000
+        );
+        refreshNotifications().catch(() => {});
+      } catch (e) {
+        toast(`Saved — could not force a run: ${e.message}`.slice(0, 160), true, 7000);
+      }
     } else toast('Saved — next cycle will use these settings');
+    if (page === 'brain' || page === 'brain-sales') {
+      refreshGoalHeadline({
+        masterPrompt: settings?.brain?.userPrompt,
+        outcome: settings?.brain?.outcome,
+        immediate: true,
+      });
+    }
     render();
   } catch (e) {
     toast(e.message, true, 6000);
   } finally {
     loadingBtn?.classList.remove('is-loading');
-    if (saveBtn) saveBtn.disabled = false;
-    if (applyBtn) applyBtn.disabled = false;
+    if (savePageBtn) savePageBtn.disabled = false;
+    if (campaignBtn) campaignBtn.disabled = false;
   }
+}
+
+async function activateOutreach(campaignSchedule = { kind: 'until_stop' }) {
+  if (settings?.llmRolesConfigured === false) {
+    toast(
+      'Platform Brain is not ready yet (OpenAI + Gemini + Cohere on the server). Contact WAFFi before activating.',
+      true,
+      7000
+    );
+    page = 'profile';
+    openProfileTile = 'integrations';
+    location.hash = '#profile-integrations';
+    openIntegrationGroups.LLM = true;
+    render();
+    return;
+  }
+  const btn = document.getElementById('btn-campaign');
+  const label = btn?.querySelector('.btn-campaign-label');
+  btn?.classList.add('is-loading');
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = 'Activating…';
+  setCampaignPanelOpen(false);
+  try {
+    const patch = collectPatch();
+    if (!patch) return;
+    patch.campaignSchedule = campaignSchedule || { kind: 'until_stop' };
+    patch._masterSource = true;
+    const data = await api('/api/settings', { method: 'POST', body: JSON.stringify(patch) });
+    settings = data.settings;
+    brainBookingDraft = normalizeBookingClient(settings.brain?.booking);
+    if (settings.notifications) notifications = settings.notifications;
+    updateBell();
+    const plan = data.settings?._campaignSchedulePlan || {};
+    if (plan.scheduled) {
+      const when = plan.runFrom ? new Date(plan.runFrom).toLocaleString() : 'the scheduled time';
+      toast(`Scheduled — outreach will start ${when}. You’ll get a notification.`, false, 7500);
+      enqueueLiveTermLine(`Outreach scheduled — starts ${when}`);
+      setLiveTermPhaseUi('waiting');
+      refreshNotifications().catch(() => {});
+      render();
+      return;
+    }
+    try {
+      const r = await api('/api/agent/restart', { method: 'POST', body: '{}' });
+      const untilHint = plan.runUntil
+        ? ` Auto-pauses ${new Date(plan.runUntil).toLocaleString()}.`
+        : '';
+      toast(
+        r.hint
+          ? `Activated — running now.${untilHint} Watch the live line + bell. ${r.hint}`
+          : `Activated — running now.${untilHint} Watch the live line + notifications bell.`,
+        false,
+        8000
+      );
+      enqueueLiveTermLine('Outreach activated — running enabled stages now');
+      setLiveTermPhaseUi('busy');
+      liveTermLastActivityAt = Date.now();
+      refreshNotifications().catch(() => {});
+    } catch {
+      toast('Activated — outreach is on; the next cycle will run. Watch the live line + bell.', false, 6500);
+      enqueueLiveTermLine('Outreach on — waiting for the next cycle');
+      setLiveTermPhaseUi('waiting');
+    }
+    render();
+  } catch (e) {
+    toast(e.message, true, 6000);
+  } finally {
+    btn?.classList.remove('is-loading');
+    if (btn) btn.disabled = false;
+    syncCampaignButton();
+  }
+}
+
+async function pauseOutreach() {
+  const btn = document.getElementById('btn-campaign');
+  const label = btn?.querySelector('.btn-campaign-label');
+  btn?.classList.add('is-loading');
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = 'Pausing…';
+  setCampaignPanelOpen(false);
+  try {
+    const ok = await persistSwitches({
+      masterEnabled: false,
+      stageAEnabled: false,
+      stageBEnabled: false,
+      _masterSource: true,
+      clearCampaignSchedule: true,
+    });
+    if (!ok) return;
+    toast('Paused — outreach stopped. Activate anytime to continue.');
+    enqueueLiveTermLine('Paused — outreach stopped until you Activate');
+    setLiveTermPhaseUi('paused');
+    liveTermLastActivityAt = Date.now();
+    render();
+  } finally {
+    btn?.classList.remove('is-loading');
+    if (btn) btn.disabled = false;
+    syncCampaignButton();
+  }
+}
+
+function readCampaignPanelSchedule() {
+  const mode =
+    document.querySelector('input[name="campaign-mode"]:checked')?.value || 'until_stop';
+  if (mode !== 'window') return { kind: 'until_stop' };
+  const fromMode =
+    document.querySelector('input[name="campaign-from"]:checked')?.value || 'now';
+  const untilIso = datetimeLocalToIso(document.getElementById('campaign-until-at')?.value);
+  if (!untilIso) {
+    toast('Pick an end date and time', true);
+    return null;
+  }
+  if (fromMode === 'now') {
+    return { kind: 'window', from: 'now', until: untilIso };
+  }
+  const fromIso = datetimeLocalToIso(document.getElementById('campaign-from-at')?.value);
+  if (!fromIso) {
+    toast('Pick a start date and time', true);
+    return null;
+  }
+  return { kind: 'window', from: fromIso, until: untilIso };
+}
+
+async function onCampaignPanelGo() {
+  const schedule = readCampaignPanelSchedule();
+  if (!schedule) return;
+  await activateOutreach(schedule);
+}
+
+async function onCampaignButtonClick() {
+  if (isCampaignRunning()) {
+    await pauseOutreach();
+    return;
+  }
+  const panel = document.getElementById('campaign-panel');
+  const open = panel && !panel.classList.contains('hidden') && !panel.hidden;
+  setCampaignPanelOpen(!open);
 }
 
 function setNotifyOpen(open) {
@@ -10964,26 +15337,33 @@ function setNotifyOpen(open) {
 }
 
 function updateSaveVisibility() {
-  if (!topActions) return;
-  const hide = page === 'faq' || page === 'channels';
-  topActions.classList.toggle('no-save', hide);
+  updateCampaignChrome();
 }
 
 function consumeGmailOAuthQuery() {
   try {
     const u = new URL(window.location.href);
     const gmail = u.searchParams.get('gmail');
-    if (!gmail) return;
+    const outlook = u.searchParams.get('outlook');
+    if (!gmail && !outlook) return;
     const msg = u.searchParams.get('msg') || '';
     const email = u.searchParams.get('email') || '';
     u.searchParams.delete('gmail');
+    u.searchParams.delete('outlook');
     u.searchParams.delete('msg');
     u.searchParams.delete('email');
     history.replaceState({}, '', u.pathname + u.search + u.hash);
     if (gmail === 'connected') {
       toast(email ? `Gmail connected: ${email}` : 'Gmail connected');
+      refreshNotifications().catch(() => {});
     } else if (gmail === 'error') {
       toast(msg || 'Google sign-in failed', true);
+    }
+    if (outlook === 'connected') {
+      toast(email ? `Outlook connected: ${email}` : 'Outlook connected');
+      refreshNotifications().catch(() => {});
+    } else if (outlook === 'error') {
+      toast(msg || 'Outlook sign-in failed', true);
     }
   } catch {
     /* ignore */
@@ -10995,15 +15375,26 @@ function render() {
     view._faqCleanup();
     view._faqCleanup = null;
   }
+  document.body.classList.toggle('is-messages-page', page === 'messages');
   renderNav();
+  const accountBtn = document.getElementById('btn-account');
+  if (accountBtn) {
+    accountBtn.classList.toggle('is-active', page === 'profile');
+    if (page === 'profile') accountBtn.setAttribute('aria-current', 'page');
+    else accountBtn.removeAttribute('aria-current');
+  }
+  syncAccountAvatarUi();
   setNotifyOpen(notifyOpen);
   updateSaveVisibility();
   if (page === 'dashboard') renderDashboard();
   else if (page === 'crm') renderCrm();
+  else if (page === 'messages') void renderMessages();
   else if (page === 'channels') renderChannels();
   else if (page === 'linkedin') renderLinkedIn();
   else if (page === 'instagram') renderInstagram();
-  else if (page === 'email') renderEmail();
+  else if (page === 'email') renderEmail('email');
+  else if (page === 'gmail') renderEmail('gmail');
+  else if (page === 'outlook') renderEmail('outlook');
   else if (page === 'x') renderX();
   else if (page === 'telegram') renderTelegram();
   else if (page === 'whatsapp') renderWhatsApp();
@@ -11012,20 +15403,112 @@ function render() {
   else if (page === 'brain') renderBrain();
   else if (page === 'brain-sales') renderBrainSales();
   else if (page === 'faq') renderFaq();
+  polishUiSelects(document);
 }
 
 async function boot() {
   applyHaloTheme(getHaloTheme());
   consumeGmailOAuthQuery();
-  document.getElementById('btn-save').onclick = () => save({ restart: false });
-  document.getElementById('btn-apply').onclick = () => save({ restart: true });
-  document.getElementById('btn-bell').onclick = () => setNotifyOpen(!notifyOpen);
+  document.getElementById('btn-save-page')?.addEventListener('click', () => save({ restart: false }));
+  document.getElementById('btn-campaign')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    void onCampaignButtonClick();
+  });
+  document.getElementById('campaign-panel-close')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setCampaignPanelOpen(false);
+  });
+  document.getElementById('campaign-panel-go')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    void onCampaignPanelGo();
+  });
+  document.getElementById('campaign-panel-cancel')?.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const ok = await persistSwitches({
+      masterEnabled: false,
+      stageAEnabled: false,
+      stageBEnabled: false,
+      _masterSource: true,
+      clearCampaignSchedule: true,
+    });
+    if (!ok) return;
+    setCampaignPanelOpen(false);
+    toast('Schedule cancelled');
+    enqueueLiveTermLine('Scheduled activate cancelled');
+    render();
+  });
+  document.getElementById('campaign-panel')?.addEventListener('click', (e) => e.stopPropagation());
+  document.querySelectorAll('input[name="campaign-mode"], input[name="campaign-from"]').forEach((el) => {
+    el.addEventListener('change', () => syncCampaignPanelFields());
+  });
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('campaign-wrap');
+    if (!wrap || wrap.contains(e.target)) return;
+    setCampaignPanelOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setCampaignPanelOpen(false);
+  });
+  document.getElementById('btn-account')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setAccountMenuOpen(!accountMenuOpen);
+  });
+  document.getElementById('account-menu')?.addEventListener('click', (e) => e.stopPropagation());
+  document.querySelectorAll('[data-account-action]').forEach((el) => {
+    el.addEventListener('click', async () => {
+      const action = el.getAttribute('data-account-action');
+      if (action === 'notifications') {
+        setAccountMenuOpen(false);
+        setNotifyOpen(true);
+        return;
+      }
+      if (action === 'general' || action === 'integrations' || action === 'billing' || action === 'admin') {
+        openProfileFromAccount(action);
+        return;
+      }
+      if (action === 'logout') {
+        setAccountMenuOpen(false);
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        location.href = '/dashboard/login';
+      }
+    });
+  });
+  document.addEventListener('click', () => setAccountMenuOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setAccountMenuOpen(false);
+  });
   if (notifyBackdrop) notifyBackdrop.onclick = () => setNotifyOpen(false);
   const closeBtn = document.getElementById('btn-notify-close');
   if (closeBtn) closeBtn.onclick = () => setNotifyOpen(false);
   document.getElementById('btn-support-close')?.addEventListener('click', () => closeSupportChat());
   supportBackdrop?.addEventListener('click', () => closeSupportChat());
-  supportFab?.addEventListener('click', () => toggleSupportChat());
+  bindSupportFabHover();
+  supportFab?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (supportOpen) {
+      closeSupportChat();
+      return;
+    }
+    // Desktop: hover already reveals FAQ/Chat. Click keeps toggle for touch / keyboard.
+    toggleSupportFabMenu();
+  });
+  supportFabFaqBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goFaqFromSupportFab();
+  });
+  supportFabChatBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pulseSupportFab();
+    openSupportChat();
+  });
+  document.addEventListener('click', (e) => {
+    if (!supportFabMenuOpen) return;
+    if (supportFabWrap?.contains(e.target)) return;
+    setSupportFabMenuOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && supportFabMenuOpen) setSupportFabMenuOpen(false);
+  });
   supportForm?.addEventListener('submit', sendSupportChatMessage);
   supportInput?.addEventListener('input', () => resizeSupportInput());
   supportInput?.addEventListener('keydown', (e) => {
@@ -11052,6 +15535,7 @@ async function boot() {
   if (menuBtn) menuBtn.onclick = () => setNavOpen(!document.body.classList.contains('nav-open'));
   if (navBackdrop) navBackdrop.onclick = () => setNavOpen(false);
   if (navClose) navClose.onclick = () => setNavOpen(false);
+  bindSidebarCollapse();
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       setNavOpen(false);
@@ -11061,6 +15545,7 @@ async function boot() {
   });
   window.addEventListener('resize', () => {
     if (window.innerWidth > 900) setNavOpen(false);
+    syncSidebarCollapseUi();
   });
   document.getElementById('btn-read-all').onclick = async () => {
     try {
@@ -11082,6 +15567,11 @@ async function boot() {
       api('/api/notifications').catch(() => ({ items: [], unread: 0 })),
     ]);
     settings = s.settings;
+    syncChannelOrderFromSettings(settings);
+    // First visit: push local order to server if cabinet has none yet.
+    if (!Array.isArray(settings.channelContactOrder) || !settings.channelContactOrder.length) {
+      void persistChannelNavOrderToServer(readChannelNavOrder());
+    }
     brainBookingDraft = normalizeBookingClient(settings.brain?.booking);
     counts = c;
     notifications = { items: n.items || settings.notifications?.items || [], unread: n.unread || settings.notifications?.unread || 0 };
@@ -11106,7 +15596,15 @@ async function boot() {
       const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => r.json());
       if (me?.ok) {
         haloMe = me.tenant || null;
+        if (haloMe && me.isWaffiAdmin) haloMe.isWaffiAdmin = true;
+        syncAccountAvatarUi();
         setSupportFabUnread(me.tenant?.userUnreadSupport === true);
+        if (haloMe?.workspaceId) {
+          const want = `/dashboard/${encodeURIComponent(haloMe.workspaceId)}`;
+          if (location.pathname !== want) {
+            history.replaceState(null, '', want + location.search + location.hash);
+          }
+        }
         if (me.trialEnded) {
           let ban = document.getElementById('halo-trial-banner');
           if (!ban) {
@@ -11122,9 +15620,22 @@ async function boot() {
     } catch {
       /* optional auth/me */
     }
+    // OAuth / repair deep-links use ?page=outlook|gmail|linkedin — apply once, then strip
+    // so a normal reload does not stick on that channel forever.
     const pageParam = new URLSearchParams(location.search).get('page');
     if (pageParam && NAV.some((n) => n.id === pageParam)) page = pageParam;
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('page')) {
+        u.searchParams.delete('page');
+        const q = u.searchParams.toString();
+        history.replaceState({}, '', u.pathname + (q ? `?${q}` : '') + u.hash);
+      }
+    } catch {
+      /* ignore */
+    }
     render();
+    startLiveTerminal();
     setInterval(refreshNotifications, 30000);
     refreshSupportFabBadge().catch(() => {});
     if (supportBadgeTimer) clearInterval(supportBadgeTimer);
@@ -11139,5 +15650,203 @@ async function boot() {
 document.addEventListener('halo-session-sync-ready', () => {
   if (page === 'linkedin' || page === 'x' || page === 'instagram') render();
 });
+
+/** Bridge for the interactive first-run setup guide (onboarding.js). */
+window.HaloSetupGuide = {
+  getSettings: () => settings,
+  goalHeadline: () =>
+    String(settings?.brain?.goalHeadline || '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  storeUrl: HALO_CHROME_STORE_URL,
+  extensionInstalled: () => haloExtensionInstalled(),
+  openExtension: (platform) => openHaloExtension(platform),
+  toast: (msg, err = false, ms = 3200) => toast(msg, err, ms),
+  /**
+   * In-tile Manual login from the setup guide (LinkedIn).
+   * Challenges (captcha / PIN / app approve) reuse the existing popup modal.
+   */
+  async startLinkedInManualLogin({ username, password, statusEl, loadingBtn } = {}) {
+    const user = String(username || '').trim();
+    const pass = String(password || '');
+    if (!user || !pass) throw new Error('Enter email/phone and password.');
+    linkedInChallengeAlerted = false;
+    linkedInCaptchaUserChecked = false;
+    linkedInLoginPollGen += 1;
+    if (linkedInLoginPoll) {
+      clearTimeout(linkedInLoginPoll);
+      linkedInLoginPoll = null;
+    }
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+    ensureLinkedInCaptchaModalOnBody();
+    bindLinkedInCaptchaNativeControls(() => linkedInActiveRepairToken);
+    if (loadingBtn) {
+      loadingBtn.disabled = true;
+      loadingBtn.classList.add('is-loading');
+    }
+    if (statusEl) statusEl.textContent = 'Starting remote Chromium…';
+    const res = await api('/api/linkedin/session/login', {
+      method: 'POST',
+      body: JSON.stringify({ username: user, password: pass }),
+    });
+    linkedInActiveRepairToken = res.token || '';
+    if (statusEl) statusEl.textContent = 'Signing in on remote Chromium…';
+    const fallback = document.getElementById('li-captcha-repair-fallback');
+    if (fallback && linkedInActiveRepairToken) {
+      fallback.href = `/repair.html?token=${encodeURIComponent(linkedInActiveRepairToken)}`;
+    }
+    pollLinkedInLogin(res.token, { statusEl, loadingBtn, bannerEl: null, repairLink: null }, { fromGuide: true });
+    return { token: res.token || '' };
+  },
+  /** After soft-dock from setup guide — land on the channel connect UI. */
+  focusConnect(channelId, method) {
+    const id = String(channelId || '').toLowerCase();
+    const m = String(method || '').toLowerCase();
+    const allowed = new Set(['linkedin', 'instagram', 'x', 'gmail', 'outlook', 'telegram', 'whatsapp']);
+    if (!allowed.has(id)) return;
+    page = id;
+    setNavOpen(false);
+    setNotifyOpen(false);
+    render();
+    requestAnimationFrame(() => {
+      const selectors =
+        m === 'password'
+          ? ['#li-signin-btn', '#x-signin-btn', '#li-login-email', '#x-login-email', 'input[type="password"]']
+          : m === 'phone'
+            ? ['#tg-phone', '#tg-start', 'input[type="tel"]']
+            : m === 'qr'
+              ? ['#wa-start', '#wa-show-phone-code', '#wa-qr']
+              : [];
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el) {
+          try {
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          } catch {
+            /* ignore */
+          }
+          if (typeof el.focus === 'function' && el.tabIndex !== -1) {
+            try {
+              el.focus({ preventScroll: true });
+            } catch {
+              try {
+                el.focus();
+              } catch {
+                /* ignore */
+              }
+            }
+          }
+          break;
+        }
+      }
+    });
+  },
+  async refreshSettings() {
+    const data = await api('/api/settings');
+    settings = data.settings;
+    syncCampaignButton();
+    return settings;
+  },
+  openChannel(id) {
+    const allowed = new Set(['linkedin', 'instagram', 'x', 'gmail', 'outlook', 'email', 'telegram', 'whatsapp', 'channels']);
+    if (!allowed.has(id)) return;
+    page = id;
+    setNavOpen(false);
+    setNotifyOpen(false);
+    render();
+  },
+  async savePatch(patch) {
+    const data = await api('/api/settings', { method: 'POST', body: JSON.stringify(patch || {}) });
+    settings = data.settings;
+    brainBookingDraft = normalizeBookingClient(settings.brain?.booking);
+    syncCampaignButton();
+    return settings;
+  },
+  /** Outcome detail markup reused from Agent (meeting schedule, conversion fields, …). */
+  outcomeBodyHtml(outcomeId) {
+    return brainOutcomeBodyHtml(outcomeId, settings.brain || {});
+  },
+  snapshotOutcome() {
+    snapshotOutcomeFormIntoBrain();
+    return settings.brain || {};
+  },
+  wireOutcomeBody() {
+    wireOutcomeBodyControls();
+    const body = document.getElementById('ob-outcome-body') || document.getElementById('brain-outcome-body');
+    if (body) polishUiSelects(body);
+  },
+  async helpWrite(brief) {
+    return api('/api/brain/help-write', {
+      method: 'POST',
+      body: JSON.stringify({ brief: String(brief || '') }),
+    });
+  },
+  refreshGoalHeadline(opts) {
+    refreshGoalHeadline(opts || {});
+  },
+  /** Full-color channel marks used across the dashboard (for setup guide rows). */
+  channelIconSvg(id) {
+    const key = String(id || '').toLowerCase();
+    if (key === 'linkedin') return ICONS.linkedin;
+    if (key === 'instagram') return ICONS.instagram;
+    if (key === 'x') return ICONS.x;
+    if (key === 'telegram') return ICONS.telegram;
+    if (key === 'whatsapp') return ICONS.whatsapp;
+    if (key === 'gmail') return ICONS.gmail || ICONS.email;
+    if (key === 'email') return ICONS.email;
+    if (key === 'outlook') return ICONS.outlook;
+    return '';
+  },
+  /** Activate without depending on the current page's collectPatch(). Accepts campaignSchedule fork. */
+  async activate(campaignSchedule = { kind: 'until_stop' }) {
+    if (settings?.llmRolesConfigured === false) {
+      const err = new Error('Platform Brain is not ready yet — contact WAFFi.');
+      err.code = 'LLM_KEYS';
+      throw err;
+    }
+    const schedule =
+      campaignSchedule && typeof campaignSchedule === 'object'
+        ? campaignSchedule
+        : { kind: 'until_stop' };
+    const data = await api('/api/settings', {
+      method: 'POST',
+      body: JSON.stringify({
+        campaignSchedule: schedule,
+        _masterSource: true,
+      }),
+    });
+    settings = data.settings;
+    brainBookingDraft = normalizeBookingClient(settings.brain?.booking);
+    syncCampaignButton();
+    const plan = data.settings?._campaignSchedulePlan || {};
+    if (plan.scheduled) {
+      const when = plan.runFrom ? new Date(plan.runFrom).toLocaleString() : 'the scheduled time';
+      toast(`Scheduled — outreach will start ${when}.`, false, 7500);
+      enqueueLiveTermLine(`Outreach scheduled — starts ${when}`);
+      setLiveTermPhaseUi('waiting');
+      refreshNotifications().catch(() => {});
+      return settings;
+    }
+    const untilHint = plan.runUntil
+      ? ` Auto-pauses ${new Date(plan.runUntil).toLocaleString()}.`
+      : '';
+    try {
+      await api('/api/agent/restart', { method: 'POST', body: '{}' });
+      toast(`Activated — running now.${untilHint}`, false, 7000);
+      enqueueLiveTermLine('Outreach activated — running enabled stages now');
+      setLiveTermPhaseUi('busy');
+      liveTermLastActivityAt = Date.now();
+      refreshNotifications().catch(() => {});
+    } catch {
+      toast(`Activated — next cycle will run.${untilHint}`, false, 6500);
+      enqueueLiveTermLine('Outreach on — waiting for the next cycle');
+      setLiveTermPhaseUi('waiting');
+    }
+    return settings;
+  },
+  isRunning: () => isCampaignRunning(),
+};
 
 boot();

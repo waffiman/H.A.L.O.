@@ -15,22 +15,24 @@
       } catch (_) { /* ignore */ }
     })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-  <link rel="apple-touch-icon" href="/logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261124vi9" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=20261124vi9" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261124vi9" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261005d" />
+  <link rel="stylesheet" href="/styles.css?v=20260309vi61" />
+  <link rel="preload" as="image" href="/messages-empty-doodle.jpg?v=20261130vi42" />
+  <link rel="preload" as="image" href="/onboarding/tip-channels.webp?v=20261130vi41" type="image/webp" />
 </head>
 <body>
   <div id="nav-backdrop" class="nav-backdrop hidden" aria-hidden="true"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
       <div class="brand" title="Headless Automated Lead Operator">
-        <img class="brand-logo" src="/logo.svg" width="32" height="32" alt="H.A.L.O." />
-        <span class="brand-copy">
-          <span class="brand-name">H.A.L.O.</span>
-          <span class="brand-sub">Lead Operator</span>
+        <span class="brand-swap" aria-hidden="false">
+          <img class="brand-logo brand-logo-lockup" src="/halo-sidebar-logo.png" width="112" height="41" alt="H.A.L.O." decoding="async" />
+          <img class="brand-logo brand-logo-mark" src="/halo-sidebar-mark.png" width="36" height="36" alt="" decoding="async" />
         </span>
       </div>
       <button type="button" id="btn-nav-close" class="nav-close" title="Close menu" aria-label="Close menu">
@@ -39,6 +41,13 @@
     </div>
     <nav id="nav" class="sidebar-nav"></nav>
     <div id="nav-brain-slot" class="sidebar-brain-slot"></div>
+    <!-- Outside scroll/clip boxes so half can sit past the right border -->
+    <button type="button" id="btn-sidebar-collapse" class="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar">
+      <svg class="sidebar-collapse-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+        <rect x="1.75" y="2.5" width="12.5" height="11" rx="2.25" stroke="currentColor" stroke-width="1.25"/>
+        <path d="M5.75 2.5v11" stroke="currentColor" stroke-width="1.25"/>
+      </svg>
+    </button>
   </aside>
   <main class="main">
     <header class="topbar">
@@ -46,27 +55,129 @@
         <button type="button" id="btn-menu" class="menu-toggle" title="Open menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
         </button>
-        <div class="topbar-title">
-          <h1 id="page-title" title="">Dashboard</h1>
-          <p id="page-subtitle" class="page-subtitle"></p>
+        <h1 id="page-title" class="sr-only">Dashboard</h1>
+        <div class="halo-live-term" id="halo-live-term" title="Live automation activity" aria-live="polite">
+          <div class="halo-live-term-field" role="status">
+            <span class="halo-live-term-logo" id="halo-live-term-logo" aria-hidden="true"></span>
+            <div class="halo-live-term-viewport">
+              <div class="halo-live-term-line" id="halo-live-term-line">Waiting for HALO activity…</div>
+            </div>
+          </div>
         </div>
+        <p id="page-subtitle" class="page-subtitle hidden" hidden></p>
       </div>
       <div class="top-actions">
-        <button type="button" id="btn-save" class="btn primary" title="Save settings. Cycles are not started; the next scheduled run will use these values."><span class="btn-spinner" aria-hidden="true"></span><span class="btn-label">Save</span></button>
-        <button type="button" id="btn-apply" class="btn ghost btn-restart" title="Save settings and recreate H.A.L.O. Runs enabled stage(s) immediately: A then B when both are on; one stage when only one is on. Save alone does not force a run."><span class="btn-spinner" aria-hidden="true"></span><span class="btn-label-full">Save and restart</span><span class="btn-label-short">Restart</span></button>
-        <button type="button" id="btn-bell" class="bell" title="Notifications">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm8-6V11a8 8 0 1 0-16 0v5l-2 2v1h20v-1l-2-2Z"/></svg>
-          <span id="bell-badge" class="bell-badge hidden">0</span>
+        <button type="button" id="btn-save-page" class="btn ghost btn-save-page hidden" title="Save changes on this page" hidden>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">Save changes</span>
         </button>
+        <div class="campaign-wrap" id="campaign-wrap">
+          <button type="button" id="btn-campaign" class="btn btn-campaign is-activate" title="Activate outreach — turn on automation and run soon" aria-label="Activate outreach" aria-haspopup="dialog" aria-expanded="false" aria-controls="campaign-panel">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-campaign-ico" aria-hidden="true">
+              <svg class="btn-campaign-ico-play" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              <svg class="btn-campaign-ico-pause" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+            </span>
+            <span class="btn-label btn-campaign-label">Activate</span>
+          </button>
+          <div id="campaign-panel" class="campaign-panel hidden" role="dialog" aria-label="Activate outreach" hidden>
+            <div class="campaign-panel-head">
+              <strong>Activate outreach</strong>
+              <button type="button" class="campaign-panel-close" id="campaign-panel-close" title="Close" aria-label="Close">×</button>
+            </div>
+            <label class="campaign-opt">
+              <input type="radio" name="campaign-mode" value="until_stop" checked />
+              <span>
+                <span class="campaign-opt-title">Until I pause</span>
+                <span class="campaign-opt-hint">Runs until you hit Pause</span>
+              </span>
+            </label>
+            <label class="campaign-opt">
+              <input type="radio" name="campaign-mode" value="window" />
+              <span>
+                <span class="campaign-opt-title">Time window</span>
+                <span class="campaign-opt-hint">Auto-pauses when the end time hits</span>
+              </span>
+            </label>
+            <div id="campaign-window-fields" class="campaign-window-fields hidden" hidden>
+              <div class="campaign-field">
+                <span class="campaign-field-label">From</span>
+                <div class="campaign-from-row">
+                  <label class="campaign-chip"><input type="radio" name="campaign-from" value="now" checked /> Now</label>
+                  <label class="campaign-chip"><input type="radio" name="campaign-from" value="later" /> Later</label>
+                </div>
+                <input type="datetime-local" id="campaign-from-at" class="campaign-dt" disabled />
+              </div>
+              <div class="campaign-field">
+                <span class="campaign-field-label">Until</span>
+                <input type="datetime-local" id="campaign-until-at" class="campaign-dt" />
+              </div>
+            </div>
+            <button type="button" class="btn primary campaign-panel-go" id="campaign-panel-go">Start</button>
+            <button type="button" class="btn ghost campaign-panel-cancel hidden" id="campaign-panel-cancel" hidden>Cancel schedule</button>
+          </div>
+        </div>
+        <div class="account-wrap" id="account-wrap">
+          <button type="button" id="btn-account" class="account-avatar-btn" title="Account menu" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
+            <img id="account-avatar-img" class="account-avatar-img hidden" alt="" width="36" height="36" decoding="async" />
+            <span id="account-avatar-fallback" class="account-avatar-fallback" aria-hidden="true">?</span>
+            <span id="account-badge" class="bell-badge account-badge hidden">0</span>
+          </button>
+          <div id="account-menu" class="account-menu hidden" role="menu" hidden aria-label="Account">
+            <div class="account-menu-profile">
+              <div class="account-menu-avatar" aria-hidden="true">
+                <img id="account-menu-avatar-img" class="account-menu-avatar-img hidden" alt="" width="44" height="44" decoding="async" />
+                <span id="account-menu-avatar-fallback" class="account-menu-avatar-fallback">?</span>
+              </div>
+              <div class="account-menu-profile-copy">
+                <div id="account-menu-name" class="account-menu-name">Account</div>
+                <div id="account-menu-email" class="account-menu-email">Signed in</div>
+              </div>
+            </div>
+            <div class="account-menu-sep" role="separator"></div>
+            <button type="button" class="account-menu-item" role="menuitem" data-account-action="notifications">
+              <span class="account-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6 9.5a6 6 0 1 1 12 0v3.2l1.4 2.1H4.6L6 12.7V9.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M9.6 18.2a2.5 2.5 0 0 0 4.8 0"/></svg></span>
+              <span class="account-menu-label">Notifications</span>
+              <span id="account-menu-bell-badge" class="account-menu-count hidden">0</span>
+            </button>
+            <button type="button" class="account-menu-item" role="menuitem" data-account-action="general">
+              <span class="account-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+              <span class="account-menu-label">Settings</span>
+            </button>
+            <button type="button" class="account-menu-item" role="menuitem" data-account-action="integrations">
+              <span class="account-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="8.2" cy="14.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M11 12.3 19 4.3M16.3 4.4h2.7v2.7M14.7 7l2.1 2.1"/></svg></span>
+              <span class="account-menu-label">Integrations</span>
+            </button>
+            <button type="button" class="account-menu-item" role="menuitem" data-account-action="billing">
+              <span class="account-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3.5" y="6" width="17" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M3.5 10h17"/></svg></span>
+              <span class="account-menu-label">Billing</span>
+            </button>
+            <button type="button" class="account-menu-item hidden" role="menuitem" data-account-action="admin" id="account-menu-admin" hidden>
+              <span class="account-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 3.2 4.5 6.4v5.1c0 4.6 3.2 8.9 7.5 10 4.3-1.1 7.5-5.4 7.5-10V6.4L12 3.2Z"/></svg></span>
+              <span class="account-menu-label">Admin</span>
+            </button>
+            <div class="account-menu-sep" role="separator"></div>
+            <button type="button" class="account-menu-item account-menu-item-danger" role="menuitem" data-account-action="logout">
+              <span class="account-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M10 5H6.5A2.5 2.5 0 0 0 4 7.5v9A2.5 2.5 0 0 0 6.5 19H10M14.5 8.5 19 12l-4.5 3.5M19 12H10"/></svg></span>
+              <span class="account-menu-label">Sign out</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
-    <div id="toast" class="toast hidden"></div>
+    <div id="toast-host" class="toast-host" aria-live="polite" aria-relevant="additions">
+      <div id="toast" class="toast hidden" role="status">
+        <span class="toast-glow" aria-hidden="true"></span>
+        <span class="toast-icon" aria-hidden="true"></span>
+        <span class="toast-msg"></span>
+      </div>
+    </div>
     <div class="workspace">
       <section id="view" class="view"></section>
     </div>
     <footer class="site-footer" role="contentinfo">
       <div class="site-footer-inner">
-        <a href="/landing.html" class="footer-landing-link" title="Open HALO landing page" target="_blank" rel="noopener noreferrer">
+        <a href="/landing" class="footer-landing-link" title="Open HALO landing page" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3.5 10.2V21h5.2v-6.2h6.6V21h5.2V10.2L12 3.2zm0 2.5 6.8 5.5V19h-2.2v-6.2H7.4V19H5.2v-7.8L12 5.7z"/></svg>
           <span>HALO landing</span>
         </a>
@@ -148,39 +259,63 @@
       </div>
     </form>
   </aside>
-  <button type="button" id="btn-support-fab" class="support-fab" title="Contact support" aria-label="Contact support">
-    <span class="support-fab-waves" aria-hidden="true">
-      <span class="support-fab-wave"></span>
-      <span class="support-fab-wave"></span>
-    </span>
-    <svg class="support-fab-svg" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-      <path fill="currentColor" d="M12 1a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1v-6H5v-1a7 7 0 0 1 14 0v1h-2v6h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9zm-1 18.5c0 .83.67 1.5 1.5 1.5h1c.28 0 .5.22.5.5v1h-4.5A2.5 2.5 0 0 1 7 20v-1h4z"/>
-    </svg>
-    <span id="support-fab-dot" class="support-fab-dot hidden" aria-hidden="true"></span>
-  </button>
+  <div id="support-fab-wrap" class="support-fab-wrap">
+    <div id="support-fab-menu" class="support-fab-menu" hidden>
+      <button type="button" id="btn-support-fab-faq" class="support-fab-child" title="FAQ — setup guide and quick answers" aria-label="Open FAQ">
+        <svg class="support-fab-child-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/>
+        </svg>
+        <span class="support-fab-child-label">FAQ</span>
+      </button>
+      <button type="button" id="btn-support-fab-chat" class="support-fab-child" title="Chat with WAFFi support" aria-label="Open support chat">
+        <svg class="support-fab-child-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
+        </svg>
+        <span class="support-fab-child-label">Chat</span>
+      </button>
+    </div>
+    <button type="button" id="btn-support-fab" class="support-fab" title="Help — FAQ or support chat" aria-label="Help menu" aria-expanded="false" aria-controls="support-fab-menu">
+      <span class="support-fab-waves" aria-hidden="true">
+        <span class="support-fab-wave"></span>
+        <span class="support-fab-wave"></span>
+      </span>
+      <svg class="support-fab-svg" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path fill="currentColor" d="M12 1a9 9 0 0 0-9 9v4a3 3 0 0 0 3 3h1v-6H5v-1a7 7 0 0 1 14 0v1h-2v6h1a3 3 0 0 0 3-3v-4a9 9 0 0 0-9-9zm-1 18.5c0 .83.67 1.5 1.5 1.5h1c.28 0 .5.22.5.5v1h-4.5A2.5 2.5 0 0 1 7 20v-1h4z"/>
+      </svg>
+      <span id="support-fab-dot" class="support-fab-dot hidden" aria-hidden="true"></span>
+    </button>
+  </div>
   <div id="onboarding-root" class="onboarding-root hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="H.A.L.O. setup guide">
     <div class="onboarding-backdrop"></div>
-    <article class="onboarding-card">
+    <article class="onboarding-card onboarding-card-wide">
       <button type="button" class="ob-close" aria-label="Close setup guide" title="Close">×</button>
-      <div class="onboarding-body">
-        <div class="onboarding-copy">
+      <div class="onboarding-body onboarding-body-guide">
+        <header class="ob-head">
           <span class="ob-kicker"></span>
           <h2 class="ob-title"></h2>
-          <p class="ob-lead"></p>
-          <ul class="ob-bullets"></ul>
-        </div>
-        <div class="ob-art-wrap">
-          <div class="ob-art"></div>
-        </div>
+        </header>
+        <div class="ob-interactive" id="ob-interactive" hidden></div>
+        <p class="ob-step-error hidden" id="ob-step-error" role="alert"></p>
       </div>
       <footer class="onboarding-foot">
         <div class="ob-foot-left">
           <div class="ob-progress" aria-hidden="true"><span class="ob-progress-bar"></span></div>
           <div class="ob-dots" role="tablist" aria-label="Setup steps"></div>
         </div>
-        <button type="button" class="btn ob-next onboarding-next-btn" title="Next step">Next</button>
+        <div class="ob-foot-actions">
+          <button type="button" class="btn ghost ob-back hidden" title="Previous step">Back</button>
+          <button type="button" class="btn ob-skip" title="Skip setup guide for now">Skip guide</button>
+          <button type="button" class="btn ob-next onboarding-next-btn" title="Next step">Next</button>
+        </div>
       </footer>
     </article>
+  </div>
+  <div id="onboarding-dock" class="onboarding-dock hidden" aria-hidden="true">
+    <div class="ob-dock-copy">
+      <strong>Setup guide</strong>
+      <span class="ob-dock-hint muted">Connect the channel, then continue</span>
+    </div>
+    <button type="button" class="btn primary ob-dock-resume" id="ob-dock-resume">Back to guide</button>
   </div>
   <div id="onboarding-plane" class="onboarding-plane hidden" aria-hidden="true">
     <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -306,9 +441,10 @@
     </article>
   </div>
   <script src="/regions/catalog.js?v=20260929a1"></script>
-  <script src="/onboarding.js?v=20260914a"></script>
+  <script src="/onboarding.js?v=20261207vi60"></script>
   <script src="/notion-connect.js?v=20260914a"></script>
   <script src="/supabase-connect.js?v=20260914a"></script>
-  <script src="/app.js?v=20261006b"></script>
+  <script src="/haloTermMatrix.js?v=20261125vi23"></script>
+  <script src="/app.js?v=20261207vi60"></script>
 </body>
 </html>
