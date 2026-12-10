@@ -4905,6 +4905,36 @@ html[data-theme="light"] .li-otp-cell:focus {
   font-size: 0.9rem;
   line-height: 1.4;
   color: #c5d0de;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.li-finish-spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, #93c5fd 35%, transparent);
+  border-top-color: #93c5fd;
+  border-radius: 50%;
+  animation: li-finish-spin 0.75s linear infinite;
+}
+.li-captcha-modal.is-finishing .li-challenge-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.li-captcha-modal.is-finishing .li-challenge-title::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, #93c5fd 35%, transparent);
+  border-top-color: #93c5fd;
+  border-radius: 50%;
+  animation: li-finish-spin 0.75s linear infinite;
+}
+@keyframes li-finish-spin {
+  to { transform: rotate(360deg); }
 }
 .li-captcha-grid--overlay .li-captcha-tile {
   pointer-events: auto;
@@ -9622,6 +9652,35 @@ html[data-theme="light"] .account-menu-sep {
   outline: none !important;
   border: none !important;
   box-shadow: none !important;
+}
+.ob-ch-manual-pass-toggle {
+  appearance: none;
+  flex-shrink: 0;
+  width: 34px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ob-ch-manual-pass-toggle:hover {
+  color: #0f172a;
+  background: #f8fafc;
+}
+.ob-ch-manual-pass-toggle:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.ob-ch-manual-pass-toggle svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 .ob-ch-manual-go {
   appearance: none;

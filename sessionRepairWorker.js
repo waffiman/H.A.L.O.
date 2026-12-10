@@ -118,6 +118,19 @@ async function waitForPostApproval(context, page) {
   const url = page.url() || '';
   if (onAppUrl(url)) return true;
 
+  const st = readState() || {};
+  const waitingApp =
+    st.challengeKind === 'app_approval' ||
+    st.challengeKind === 'generic' ||
+    !!st.challengeSince;
+
+  // Never reload /login while waiting for phone Approve — it resets the handshake and li_at never lands.
+  if (waitingApp && /login|uas\/login|session_redirect/i.test(url)) {
+    await page.waitForTimeout(1200);
+    if (hasLiAt(await context.cookies())) return true;
+    return false;
+  }
+
   const now = Date.now();
   if (now - lastChallengeReloadAt < 15000) {
     await page.waitForTimeout(1000);
@@ -2340,18 +2353,18 @@ async function runRepair() {
             } else {
               await page.waitForTimeout(2000);
             }
-          } else if (
-            (liveKind === 'app_approval' || liveKind === 'generic') &&
-            nudgeN >= 2 &&
-            (nudgeN === 2 || (nudgeN - 2) % 2 === 0)
-          ) {
-            // App/generic: probe feed early. LinkedIn often leaves /login while li_at is ready.
-            console.log('Post-challenge feed fallback (after waiting on app approval)…');
-            await page
-              .goto('https://www.linkedin.com/feed/', { waitUntil: 'domcontentloaded', timeout: 60000 })
-              .catch(() => {});
-            await page.waitForTimeout(4000);
+          } else if (liveKind === 'app_approval' || liveKind === 'generic') {
+            // Cookie poll only — no /login reload and no early /feed/ hop without li_at
+            // (both reset LinkedIn's phone Approve handshake).
             if (await tryHarvest(context, page, { requireLive: false })) break;
+            console.log('Post-challenge cookie wait —', liveKind, '(no login reload / no feed probe)…');
+            await waitForPostApproval(context, page);
+            if (await tryHarvest(context, page, { requireLive: false })) break;
+            // Feed only after li_at already exists (requireLive validates the jar).
+            const jarHasLiAt = (await context.cookies()).some(
+              (c) => c.name === 'li_at' && c.value && c.value.length > 20
+            );
+            if (jarHasLiAt && (await tryHarvest(context, page, { requireLive: true }))) break;
           } else {
             console.log('Post-challenge passive wait —', liveKind || 'challenge', '…');
             await waitForPostApproval(context, page);

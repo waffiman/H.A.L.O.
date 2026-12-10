@@ -427,13 +427,17 @@
       return `<span class="ob-ch-trail ob-ch-trail--manual" data-ob-manual-trail="${escapeHtml(ch.id)}">
         <form class="ob-ch-manual" data-ob-manual="${escapeHtml(ch.id)}" data-phase="password" autocomplete="on">
           ${cancel}
-          <label class="ob-ch-manual-field">
+          <div class="ob-ch-manual-field">
             <input class="ob-ch-manual-input" name="password" type="password" autocomplete="current-password" placeholder="Password" required ${busy ? 'disabled' : ''} />
+            <button type="button" class="ob-ch-manual-pass-toggle" data-ob-pass-toggle aria-label="Show password" title="Show password" ${busy ? 'disabled' : ''}>
+              <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7 1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.5A2.5 2.5 0 1 0 12 9.5a2.5 2.5 0 0 0 0 5z"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M2.1 3.51 3.51 2.1l18.39 18.39-1.41 1.41-3.13-3.13A12.3 12.3 0 0 1 12 19c-5 0-9.27-3.11-11-7a13.6 13.6 0 0 1 4.2-4.86L2.1 3.51zM12 7a5 5 0 0 1 4.9 6.1l-1.57-1.57A2.5 2.5 0 0 0 12 9.5c-.3 0-.58.05-.84.15L9.65 8.14A4.96 4.96 0 0 1 12 7zm-4.68 2.9 1.62 1.62A2.5 2.5 0 0 0 12 14.5c.3 0 .58-.05.84-.15l1.62 1.62A4.98 4.98 0 0 1 7.32 9.9zM12 5c1.2 0 2.34.2 3.4.57l-1.6 1.6A5 5 0 0 0 7.9 13.07L6.1 11.27A13.4 13.4 0 0 1 12 5z"/></svg>
+            </button>
             <button type="submit" class="ob-ch-manual-go${busy ? ' is-loading' : ''}" ${busy ? 'disabled' : ''}>
               <span class="ob-ch-manual-spin" aria-hidden="true"></span>
               <span class="ob-ch-manual-go-label">Sign in</span>
             </button>
-          </label>
+          </div>
         </form>
         <span class="ob-ch-manual-status" role="status"></span>
       </span>`;
@@ -498,6 +502,22 @@
       cancel.onclick = (e) => {
         e.preventDefault();
         clearManualUi(chId);
+      };
+    }
+    const passToggle = form.querySelector('[data-ob-pass-toggle]');
+    if (passToggle) {
+      passToggle.onclick = (e) => {
+        e.preventDefault();
+        const input = form.querySelector('input[name="password"]');
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        const open = passToggle.querySelector('.eye-open');
+        const off = passToggle.querySelector('.eye-off');
+        if (open) open.hidden = show;
+        if (off) off.hidden = !show;
+        passToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        passToggle.title = show ? 'Hide password' : 'Show password';
       };
     }
     form.onsubmit = async (e) => {

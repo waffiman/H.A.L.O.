@@ -1657,10 +1657,10 @@ function ensureLinkedInCaptchaModalOnBody() {
               </div>
             </div>
             <div class="li-challenge-extra-block hidden" id="li-challenge-app-block">
-              <p class="li-challenge-status">Phone → LinkedIn → <strong>Approve</strong>. Keep this open.</p>
+              <p class="li-challenge-status" id="li-challenge-app-status"><span class="li-finish-spinner" aria-hidden="true"></span><span>Phone → LinkedIn → <strong>Approve</strong>. Keep this open.</span></p>
             </div>
             <div class="li-challenge-extra-block hidden" id="li-challenge-generic-block">
-              <p class="li-challenge-status">Waiting for LinkedIn’s next step…</p>
+              <p class="li-challenge-status" id="li-challenge-generic-status"><span class="li-finish-spinner" aria-hidden="true"></span><span>Waiting for LinkedIn’s next step…</span></p>
             </div>
           </div>
           <p class="muted li-captcha-fallback">
@@ -1700,6 +1700,7 @@ function closeLinkedInCaptchaModal() {
   const modal = document.getElementById('li-captcha-modal');
   if (!modal) return;
   modal.classList.add('hidden');
+  modal.classList.remove('is-finishing');
   modal.setAttribute('aria-hidden', 'true');
   modal.style.display = 'none';
   document.body.classList.remove('li-captcha-modal-open');
@@ -11106,19 +11107,28 @@ function pollLinkedInLogin(token, challengeEls = {}, opts = {}) {
         showLinkedInChallengeUI(st, els);
         if (kind === 'app_approval' || kind === 'generic') {
           startLinkedInTitleAlert();
+          const modal = document.getElementById('li-captcha-modal');
+          const finishing = linkedInChallengeAlerted && pollN >= 4;
+          modal?.classList.toggle('is-finishing', finishing);
           // After the first paint, nudge copy so an already-approved phone tap doesn't look stuck.
-          if (linkedInChallengeAlerted && pollN >= 4) {
-            const body = document.getElementById('li-captcha-modal-title');
+          if (finishing) {
+            const title = document.getElementById('li-captcha-modal-title');
             const copy = document.getElementById('li-captcha-modal-body');
-            if (body) body.textContent = 'Finishing LinkedIn sign-in…';
+            const appStatus = document.getElementById('li-challenge-app-status');
+            if (title) title.textContent = 'Finishing LinkedIn sign-in…';
             if (copy) {
               copy.textContent =
-                'If you already tapped Approve in the LinkedIn app, keep this open — H.A.L.O. is collecting the session.';
+                'Waiting for LinkedIn to hand over the session after Approve. Keep this open — do not close personal LinkedIn tabs for this account.';
+            }
+            if (appStatus) {
+              appStatus.innerHTML =
+                '<span class="li-finish-spinner" aria-hidden="true"></span><span>Collecting session after Approve…</span>';
             }
             if (statusEl) statusEl.textContent = 'Approved? Finishing LinkedIn session…';
           }
         } else {
           stopLinkedInTitleAlert();
+          document.getElementById('li-captcha-modal')?.classList.remove('is-finishing');
         }
         if (!linkedInChallengeAlerted) {
           linkedInChallengeAlerted = true;
