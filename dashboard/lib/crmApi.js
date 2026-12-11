@@ -195,6 +195,58 @@ export async function listLeadsPage(
   };
 }
 
+export async function getLead(id, env = readEnvFile(), workspaceId) {
+  const sb = client(env);
+  const workspace = ws(env, workspaceId);
+  const { data, error } = await sb
+    .from('leads')
+    .select('*')
+    .eq('id', id)
+    .eq('workspace_id', workspace)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? rowToLead(data) : null;
+}
+
+/**
+ * Leads that have at least one parsed chat note (inbound/outbound/full message).
+ * Used by the Messages inbox page.
+ */
+export async function listMessageThreads(
+  { q = '', limit = 200, workspaceId } = {},
+  env = readEnvFile()
+) {
+  const sb = client(env);
+  const workspace = ws(env, workspaceId);
+  const pageSize = Math.min(Math.max(Number(limit) || 200, 1), 300);
+  const { data, error } = await sb
+    .from('leads')
+    .select('*')
+    .eq('workspace_id', workspace)
+    .or(
+      'notes.ilike.%outbound full:%,notes.ilike.%inbound full:%,notes.ilike.%full message:%'
+    )
+    .order('updated_at', { ascending: false })
+    .limit(pageSize);
+  if (error) throw new Error(error.message);
+
+  let leads = (data || []).map(rowToLead);
+  const needle = String(q || '').trim().toLowerCase();
+  if (needle) {
+    leads = leads.filter((lead) => {
+      const hay = [lead.name, lead.url, lead.notes, lead.email]
+        .map((v) => String(v || '').toLowerCase())
+        .join('\n');
+      return hay.includes(needle);
+    });
+  }
+  return {
+    ok: true,
+    leads,
+    workspaceId: workspace,
+  };
+}
+
 export async function patchLead(id, fields, env = readEnvFile(), workspaceId) {
   const sb = client(env);
   const workspace = ws(env, workspaceId);

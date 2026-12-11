@@ -29,6 +29,8 @@ import {
 import {
   crmBackend,
   listLeadsPage,
+  listMessageThreads,
+  getLead,
   patchLead,
   createLead,
   deleteLead,
@@ -798,6 +800,30 @@ app.get('/api/crm/leads', requireSupabaseCrm, async (req, res) => {
     res.json(data);
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message, leads: [], total: 0 });
+  }
+});
+
+/** Inbox threads — leads with chat notes (Messages page). */
+app.get('/api/crm/messages', requireSupabaseCrm, async (req, res) => {
+  try {
+    const data = await listMessageThreads({
+      q: String(req.query.q || '').trim() || undefined,
+      limit: Number(req.query.limit) || 200,
+      workspaceId: req.tenant.workspaceId,
+    });
+    res.json(data);
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message, leads: [] });
+  }
+});
+
+app.get('/api/crm/leads/:id', requireSupabaseCrm, async (req, res) => {
+  try {
+    const lead = await getLead(req.params.id, readEnvFile(), req.tenant.workspaceId);
+    if (!lead?.id) return res.status(404).json({ ok: false, error: 'Lead not found' });
+    res.json({ ok: true, lead });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
   }
 });
 
