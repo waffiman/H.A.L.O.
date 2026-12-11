@@ -5652,7 +5652,7 @@ html[data-theme="light"] .li-otp-cell:focus {
   background-size: cover;
   background-position: center 40%;
   background-repeat: no-repeat;
-  filter: blur(3.3px) saturate(0.92) brightness(0.78);
+  filter: blur(1.65px) saturate(0.92) brightness(0.78);
   transform: scale(1.04);
   opacity: 0.82;
   pointer-events: none;
@@ -5725,7 +5725,7 @@ html[data-theme='light'] .dash-outcome-hero {
 }
 html[data-theme='light'] .dash-outcome-hero::before {
   opacity: 0.32;
-  filter: blur(4px) saturate(0.8) brightness(1.05);
+  filter: blur(2px) saturate(0.8) brightness(1.05);
 }
 html[data-theme='light'] .dash-outcome-hero::after {
   background: linear-gradient(
