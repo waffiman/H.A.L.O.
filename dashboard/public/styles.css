@@ -5652,9 +5652,9 @@ html[data-theme="light"] .li-otp-cell:focus {
   background-size: cover;
   background-position: center 40%;
   background-repeat: no-repeat;
-  filter: blur(1.65px) saturate(0.92) brightness(0.78);
+  filter: blur(1.65px) saturate(0.9) brightness(0.68);
   transform: scale(1.04);
-  opacity: 0.82;
+  opacity: 0.78;
   pointer-events: none;
 }
 .dash-outcome-hero::after {
@@ -5665,9 +5665,9 @@ html[data-theme="light"] .li-otp-cell:focus {
   background:
     linear-gradient(
       145deg,
-      rgba(14, 14, 14, 0.62) 0%,
-      rgba(14, 14, 14, 0.42) 48%,
-      rgba(14, 14, 14, 0.58) 100%
+      rgba(14, 14, 14, 0.72) 0%,
+      rgba(14, 14, 14, 0.55) 48%,
+      rgba(14, 14, 14, 0.68) 100%
     );
   pointer-events: none;
 }
