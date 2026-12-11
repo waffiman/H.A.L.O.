@@ -8936,17 +8936,38 @@ function collectListField(field) {
   );
 }
 
+function setupGuideIsOpen() {
+  const root = document.getElementById('onboarding-root');
+  return Boolean(root && !root.classList.contains('hidden') && root.getAttribute('aria-hidden') !== 'true');
+}
+
 function currentOutcomeId() {
+  const brainEl = document.getElementById('brain-outcome');
+  const guideOpen = setupGuideIsOpen();
+  // On Agent page ignore leftover .ob-outcome-item.is-active from a closed guide.
+  if (brainEl && !guideOpen) {
+    return (
+      normalizeBrainOutcomeId(brainEl.value) ||
+      normalizeBrainOutcomeId(settings?.brain?.outcome) ||
+      ''
+    );
+  }
   return (
-    normalizeBrainOutcomeId(document.getElementById('brain-outcome')?.value) ||
-    normalizeBrainOutcomeId(document.querySelector('.ob-outcome-item.is-active')?.dataset?.obOutcome) ||
+    normalizeBrainOutcomeId(brainEl?.value) ||
+    (guideOpen
+      ? normalizeBrainOutcomeId(document.querySelector('.ob-outcome-item.is-active')?.dataset?.obOutcome)
+      : '') ||
     normalizeBrainOutcomeId(settings?.brain?.outcome) ||
     ''
   );
 }
 
 function outcomeBodyHost() {
-  return document.getElementById('ob-outcome-body') || document.getElementById('brain-outcome-body');
+  const guide = document.getElementById('ob-outcome-body');
+  const brain = document.getElementById('brain-outcome-body');
+  // Closed guide keeps #ob-outcome-body in the DOM — never prefer it over the Agent tile.
+  if (setupGuideIsOpen() && guide) return guide;
+  return brain || guide || null;
 }
 
 function collectCustomRules(polarity) {
@@ -16085,7 +16106,7 @@ window.HaloSetupGuide = {
   },
   wireOutcomeBody() {
     wireOutcomeBodyControls();
-    const body = document.getElementById('ob-outcome-body') || document.getElementById('brain-outcome-body');
+    const body = outcomeBodyHost();
     if (body) polishUiSelects(body);
   },
   async helpWrite(brief) {
