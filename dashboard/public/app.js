@@ -1777,7 +1777,7 @@ function openLinkedInCaptchaModal() {
   const panel = modal.querySelector('.li-captcha-modal-panel');
   if (panel) {
     panel.style.cssText =
-      'position:relative;z-index:1;width:min(520px,100%);max-height:min(90vh,820px);overflow:auto;border-radius:14px;border:1px solid rgba(252,211,77,0.35);background:#181d26;background-color:#181d26;color:#e8edf5;opacity:1;isolation:isolate;box-shadow:0 28px 72px rgba(0,0,0,0.65);padding:16px 18px 18px;';
+      'position:relative;z-index:1;width:min(520px,100%);max-height:min(90vh,820px);overflow:auto;border-radius:14px;border:1px solid rgba(252,211,77,0.35);background:#1c1c1c;background-color:#1c1c1c;color:#e0e0e0;opacity:1;isolation:isolate;box-shadow:0 28px 72px rgba(0,0,0,0.65);padding:16px 18px 18px;';
   }
   const backdrop = modal.querySelector('.li-captcha-modal-backdrop');
   if (backdrop) {
@@ -10343,7 +10343,7 @@ function openXChallengeModal() {
   const panel = modal.querySelector('.li-captcha-modal-panel');
   if (panel) {
     panel.style.cssText =
-      'position:relative;z-index:1;width:min(440px,100%);max-height:min(90vh,720px);overflow:auto;border-radius:14px;border:1px solid rgba(252,211,77,0.35);background:#181d26;color:#e8edf5;box-shadow:0 28px 72px rgba(0,0,0,0.65);padding:16px 18px 18px;';
+      'position:relative;z-index:1;width:min(440px,100%);max-height:min(90vh,720px);overflow:auto;border-radius:14px;border:1px solid rgba(252,211,77,0.35);background:#1c1c1c;color:#e0e0e0;box-shadow:0 28px 72px rgba(0,0,0,0.65);padding:16px 18px 18px;';
   }
   document.body.classList.add('li-captcha-modal-open');
 }
@@ -14143,7 +14143,7 @@ function applyHaloTheme(theme) {
     /* ignore */
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = next === 'light' ? '#f2f4f7' : '#090b0e';
+  if (meta) meta.content = next === 'light' ? '#f2f4f7' : '#0e0e0e';
   const btn = document.getElementById('btn-theme-toggle');
   if (btn) {
     const light = next === 'light';

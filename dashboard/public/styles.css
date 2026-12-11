@@ -1,13 +1,14 @@
 :root {
-  --bg: #0c0f12;
-  --bg-secondary: #12161d;
-  --panel: #181d26;
-  --panel-hover: #1e2430;
-  --ink: #e8eaed;
-  --ink-secondary: #b8bec9;
-  --muted: #9ca3af;
-  --line: #252b37;
-  --line-subtle: #1c222c;
+  /* Neutral greys aligned to Magnific-style layered dark UI */
+  --bg: #0e0e0e;
+  --bg-secondary: #151515;
+  --panel: #1c1c1c;
+  --panel-hover: #222222;
+  --ink: #e0e0e0;
+  --ink-secondary: #a0a0a0;
+  --muted: #888888;
+  --line: #333333;
+  --line-subtle: #252525;
   --accent: #20f888;
   --accent-dim: #12c86a;
   --accent-soft: rgba(32, 248, 136, 0.1);
@@ -15,10 +16,10 @@
   --danger-soft: rgba(239, 68, 68, 0.1);
   --warn: #f59e0b;
   --ok: #20f888;
-  --sidebar: #090b0e;
-  --sidebar-ink: #e8eaed;
-  --sidebar-muted: #8b93a1;
-  --sidebar-active: rgba(32, 248, 136, 0.12);
+  --sidebar: #151515;
+  --sidebar-ink: #e0e0e0;
+  --sidebar-muted: #888888;
+  --sidebar-active: #2c2c2c;
   --radius: 12px;
   --radius-sm: 8px;
   --radius-xs: 6px;
@@ -29,13 +30,13 @@
   --waffi-gold: #f5c518;
   --waffi-gold-soft: rgba(245, 197, 24, 0.14);
   /* Dropdown glassmorphism — frosted shell + solid item tiles (all custom menus) */
-  --dd-shell-bg: rgba(12, 16, 24, 0.62);
+  --dd-shell-bg: rgba(14, 14, 14, 0.72);
   --dd-shell-blur: 22px;
-  --dd-shell-border: rgba(255, 255, 255, 0.12);
-  --dd-shell-shadow: 0 20px 56px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --dd-item-bg: rgba(36, 42, 54, 0.92);
-  --dd-item-bg-hover: rgba(48, 56, 70, 0.96);
-  --dd-item-bg-active: rgba(32, 248, 136, 0.26);
+  --dd-shell-border: rgba(255, 255, 255, 0.1);
+  --dd-shell-shadow: 0 20px 56px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --dd-item-bg: rgba(34, 34, 34, 0.94);
+  --dd-item-bg-hover: rgba(44, 44, 44, 0.98);
+  --dd-item-bg-active: rgba(32, 248, 136, 0.22);
   --dd-item-border: rgba(255, 255, 255, 0.08);
   --dd-item-radius: 8px;
   --dd-shell-radius: 12px;
@@ -1132,7 +1133,7 @@ html[data-theme='light'] .gs-card-badge {
   padding: 18px 20px;
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius);
-  background: linear-gradient(145deg, rgba(24, 29, 38, 0.95), rgba(18, 22, 29, 0.9));
+  background: linear-gradient(145deg, rgba(28, 28, 28, 0.95), rgba(21, 21, 21, 0.9));
 }
 .brain-hero-kicker {
   margin: 0 0 4px;
@@ -1706,13 +1707,13 @@ html[data-theme='light'] .gs-card-badge {
   padding: 16px 18px;
   overflow: hidden;
   isolation: isolate;
-  background-color: #12161d;
+  background-color: #151515;
   background-image:
     linear-gradient(
       145deg,
-      rgba(8, 12, 16, 0.72) 0%,
+      rgba(14, 14, 14, 0.72) 0%,
       rgba(10, 14, 20, 0.58) 42%,
-      rgba(8, 12, 16, 0.7) 100%
+      rgba(14, 14, 14, 0.7) 100%
     ),
     image-set(
       url('/brain-target-audience.webp?v=20261211vi1') type('image/webp'),
@@ -1745,7 +1746,7 @@ html[data-theme='light'] .gs-card-badge {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 .brain-hero-portrait .brain-portrait-facet {
-  background: rgba(8, 12, 16, 0.55);
+  background: rgba(14, 14, 14, 0.55);
   border-color: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -1764,7 +1765,7 @@ html[data-theme='light'] .gs-card-badge {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 .brain-hero-portrait .brain-portrait-snap-empty {
-  background: rgba(8, 12, 16, 0.42);
+  background: rgba(14, 14, 14, 0.42);
   border-color: rgba(255, 255, 255, 0.22);
   color: #cbd5e1;
   backdrop-filter: blur(6px);
@@ -1775,13 +1776,13 @@ html[data-theme='light'] .gs-card-badge {
   border-color: rgba(32, 248, 136, 0.55);
 }
 .brain-hero-portrait .brain-portrait-mark {
-  background: rgba(8, 12, 16, 0.5);
+  background: rgba(14, 14, 14, 0.5);
   border-color: rgba(32, 248, 136, 0.4);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
 .brain-hero-portrait .brain-portrait-open-btn {
-  background: rgba(8, 12, 16, 0.55);
+  background: rgba(14, 14, 14, 0.55);
   border-color: rgba(32, 248, 136, 0.45);
   color: #f8fafc;
   backdrop-filter: blur(6px);
@@ -3415,7 +3416,7 @@ html[data-theme="light"] .campaign-dt {
 .btn:active { transform: translateY(1px); }
 .btn.primary {
   background: var(--accent);
-  color: #0c0f12;
+  color: #0e0e0e;
   border-color: var(--accent);
   font-weight: 600;
 }
@@ -4675,8 +4676,8 @@ body.li-captcha-modal-open .main {
   border-radius: 14px;
   border: 1px solid rgba(252, 211, 77, 0.35);
   /* Solid opaque — never inherit a translucent --panel / theme mix */
-  background: #181d26 !important;
-  background-color: #181d26 !important;
+  background: #1c1c1c !important;
+  background-color: #1c1c1c !important;
   color: #e8edf5;
   opacity: 1 !important;
   isolation: isolate;
@@ -4763,7 +4764,7 @@ body.li-captcha-modal-open .main {
   padding: 16px 16px;
   border-radius: 12px;
   border: 1px solid rgba(61, 154, 106, 0.38);
-  background: linear-gradient(180deg, #1e2430 0%, #171c25 100%);
+  background: linear-gradient(180deg, #222222 0%, #1a1a1a 100%);
   color: #e8edf5;
   font: 600 0.95rem/1.25 Inter, system-ui, sans-serif;
   text-align: left;
@@ -5146,7 +5147,7 @@ html[data-theme="light"] .li-otp-cell:focus {
   margin-bottom: 12px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
-.gcal-bot-tile .tg-bot-name { color: #e8eaed; }
+.gcal-bot-tile .tg-bot-name { color: #e0e0e0; }
 .gcal-bot-tile .tg-bot-handle { color: #8ab4f8; }
 .gcal-tile-cta {
   display: inline-flex;
@@ -5283,7 +5284,7 @@ html[data-theme="light"] .li-otp-cell:focus {
 }
 .book-tz-select option {
   background: #12151a;
-  color: #e8eaed;
+  color: #e0e0e0;
 }
 .book-week {
   display: flex;
@@ -6038,7 +6039,7 @@ html[data-theme="light"] .li-otp-cell:focus {
   max-width: 240px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--panel-hover, #1e2430);
+  background: var(--panel-hover, #222222);
   border: 1px solid var(--line);
   color: var(--ink);
   font-size: 0.75rem;
@@ -8548,7 +8549,7 @@ html[data-theme="light"] .support-md a { color: #15803d; }
   border-radius: 12px;
   border: 1px solid var(--dd-shell-border);
   /* More translucent than shared dropdown shell so the page shows through */
-  background: rgba(12, 16, 24, 0.38);
+  background: rgba(14, 14, 14, 0.38);
   backdrop-filter: blur(18px) saturate(1.15);
   -webkit-backdrop-filter: blur(18px) saturate(1.15);
   box-shadow: var(--dd-shell-shadow);
@@ -9008,7 +9009,7 @@ html[data-theme="light"] .account-menu-sep {
   position: absolute;
   inset: 0;
   /* ~15% more transparent than the previous 0.72 veil */
-  background: rgba(9, 11, 14, 0.61);
+  background: rgba(14, 14, 14, 0.61);
   backdrop-filter: blur(4px);
   transition: opacity 0.35s ease;
 }
@@ -11078,7 +11079,7 @@ html[data-theme="light"] .faq-modal-panel {
 .notion-connect-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(9, 11, 14, 0.74);
+  background: rgba(14, 14, 14, 0.74);
   backdrop-filter: blur(4px);
 }
 
@@ -12755,7 +12756,7 @@ html[data-theme="light"] .crm-lead-warn-ico .crm-lead-warn-bang {
   gap: 8px;
   justify-content: flex-end;
   align-items: center;
-  background: #181d26;
+  background: #1c1c1c;
 }
 .crm-drawer-autosave-hint {
   font-size: 0.75rem;
@@ -13105,7 +13106,7 @@ html[data-theme="light"] .book-tz-select option {
   border-radius: 12px;
   padding: 8px;
   background:
-    linear-gradient(var(--panel, #181d26), var(--panel, #181d26)) padding-box,
+    linear-gradient(var(--panel, #1c1c1c), var(--panel, #1c1c1c)) padding-box,
     linear-gradient(120deg, #bbf7d0, #20f888, #86efac) border-box;
   border: 1px solid transparent;
   box-shadow: 0 0 16px rgba(32, 248, 136, 0.28);
@@ -13651,7 +13652,7 @@ body.is-messages-page .view > #crm-drawer-slot > * {
   max-height: 100%;
   overflow: hidden;
   border-right: 1px solid var(--line);
-  background: var(--bg, #0c0f12);
+  background: var(--bg, #0e0e0e);
 }
 .messages-list-search {
   padding: 10px 10px 8px;
@@ -13702,7 +13703,7 @@ body.is-messages-page .view > #crm-drawer-slot > * {
   gap: 6px;
   overflow: hidden;
   isolation: isolate;
-  background-color: #0c0f12;
+  background-color: #0e0e0e;
   background-image: none;
 }
 /* Doodle as its own layer so opacity softens it without wrecking JPEG quality */
@@ -13897,8 +13898,8 @@ html[data-theme="light"] .messages-thread-pane { background: #f7f8fa; }
 .halo-api-token-once {
   margin-top: 12px;
   padding: 10px 12px;
-  background: var(--bg, #0c0f12);
-  border: 1px solid var(--line, #252b37);
+  background: var(--bg, #0e0e0e);
+  border: 1px solid var(--line, #333333);
   border-radius: 8px;
   font-size: 0.78rem;
   line-height: 1.4;
