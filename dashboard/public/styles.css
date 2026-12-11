@@ -1081,7 +1081,7 @@ html[data-theme='light'] .gs-card-badge {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: #0e1116;
+  background: #1c1c1c;
   border: 0;
   color: var(--sidebar-ink);
   text-align: center;
@@ -1094,11 +1094,11 @@ html[data-theme='light'] .gs-card-badge {
   transition: background var(--transition), color var(--transition);
 }
 .sidebar-brain-btn:hover {
-  background: #131820;
+  background: #222222;
   color: #fff;
 }
 .sidebar-brain-btn.active {
-  background: rgba(32, 248, 136, 0.12);
+  background: #2c2c2c;
   color: var(--accent);
 }
 .sidebar-brain-btn .nav-ico { opacity: 0.95; }
@@ -5620,7 +5620,9 @@ html[data-theme="light"] .li-otp-cell:focus {
   gap: 14px;
   align-content: start;
 }
-.dash-outcome-hero {
+.dash-outcome-hero,
+.dash-outcome-hero.card,
+.dash-outcome-hero.card:hover {
   position: relative;
   margin: 0;
   padding: 14px 16px 12px;
@@ -5628,7 +5630,9 @@ html[data-theme="light"] .li-otp-cell:focus {
   gap: 12px;
   overflow: hidden;
   isolation: isolate;
-  background-color: #151515;
+  /* Plate lives on ::before — keep the card fill dark, not opaque panel grey */
+  background: #151515;
+  background-image: none;
   border-color: rgba(255, 255, 255, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -13959,7 +13963,7 @@ body.is-messages-page .view > #crm-drawer-slot > * {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg-secondary, #141a22);
+  background: var(--bg-secondary, #151515);
 }
 .messages-thread-pane .halo-chat {
   flex: 1 1 auto;
