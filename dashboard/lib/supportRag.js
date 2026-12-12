@@ -239,7 +239,18 @@ export async function generateSupportRagReply(opts, env = readEnvFile()) {
       (typeof data?.error === 'string' ? data.error : null) ||
       raw.slice(0, 200) ||
       `Cohere HTTP ${res.status}`;
-    return { ok: false, error: String(msg), text: fallback, actions: {} };
+    const err = String(msg);
+    const trialCap =
+      /trial key|1000 API calls|rate limit|too many requests/i.test(err) ||
+      res.status === 429;
+    return {
+      ok: false,
+      error: err,
+      text: trialCap
+        ? 'Instant FAQ help is temporarily over its monthly API limit. Tap Talk to a person and the WAFFi team will pick up this chat — or ask an admin to upgrade the Cohere API key.'
+        : fallback,
+      actions: {},
+    };
   }
 
   const text = extractText(data);
