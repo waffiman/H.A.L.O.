@@ -186,6 +186,32 @@ body {
   opacity: 1;
   transform: scale(1);
 }
+/* Dark-theme PNGs are light-on-transparent; light theme uses darkened variants. */
+.brand-swap .brand-logo-for-light { display: none; }
+html[data-theme="light"] .brand-swap .brand-logo-for-dark { display: none; }
+html[data-theme="light"] .brand-swap .brand-logo-for-light.brand-logo-lockup {
+  display: block;
+  opacity: 1;
+  transform: scale(1);
+}
+html[data-theme="light"] .brand-swap .brand-logo-for-light.brand-logo-mark {
+  display: block;
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
+}
+@media (min-width: 901px) {
+  html[data-theme="light"] .sidebar.is-collapsed .brand-swap .brand-logo-for-light.brand-logo-lockup {
+    opacity: 0;
+    transform: scale(0.72);
+    pointer-events: none;
+  }
+  html[data-theme="light"] .sidebar.is-collapsed .brand-swap .brand-logo-for-light.brand-logo-mark {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+}
 @media (min-width: 901px) {
   .sidebar.is-collapsed {
     --sidebar-w: 76px;
@@ -14269,14 +14295,23 @@ html[data-theme="light"] .crm-links-picker-item:hover:not([disabled]) {
 html[data-theme="light"] .sidebar button.nav-item:not(.nav-item-channel-child):not(.sidebar-brain-btn):is([data-page="dashboard"], [data-page="crm"], [data-page="messages"], [data-page="channels"]) {
   color: #334155;
 }
+html[data-theme="light"] .sidebar button.nav-item:not(.nav-item-channel-child):not(.sidebar-brain-btn):is([data-page="dashboard"], [data-page="crm"], [data-page="messages"], [data-page="channels"]) .nav-ico {
+  color: #475569;
+  opacity: 0.95;
+}
 html[data-theme="light"] .sidebar button.nav-item:not(.nav-item-channel-child):not(.sidebar-brain-btn):is([data-page="dashboard"], [data-page="crm"], [data-page="messages"], [data-page="channels"]):hover {
   background: rgba(15, 23, 42, 0.04);
   color: #0f172a;
 }
+html[data-theme="light"] .sidebar button.nav-item:not(.nav-item-channel-child):not(.sidebar-brain-btn):is([data-page="dashboard"], [data-page="crm"], [data-page="messages"], [data-page="channels"]):hover .nav-ico {
+  color: #0f172a;
+  opacity: 1;
+}
 html[data-theme="light"] .sidebar button.nav-item:not(.nav-item-channel-child):not(.sidebar-brain-btn):is([data-page="dashboard"], [data-page="crm"], [data-page="messages"], [data-page="channels"]).active {
-  background: rgba(32, 248, 136, 0.1);
+  background: rgba(18, 200, 106, 0.12);
   color: #15803d;
 }
 html[data-theme="light"] .sidebar button.nav-item:not(.nav-item-channel-child):not(.sidebar-brain-btn):is([data-page="dashboard"], [data-page="crm"], [data-page="messages"], [data-page="channels"]).active .nav-ico {
   color: #12c86a;
+  opacity: 1;
 }
