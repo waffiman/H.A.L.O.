@@ -3188,7 +3188,8 @@ async function runStageB() {
               const text = String(m.text || '').trim();
               if (!text) continue;
               const marker = `inbound full:\n${text}`;
-              if (existingNotes.includes(marker) || existingNotes.includes(text)) continue;
+              // Exact marker only — bare includes(text) false-dedupes "you" inside longer lines.
+              if (existingNotes.includes(marker)) continue;
               await noteAfterSend(
                 lead.id,
                 'inbound',
