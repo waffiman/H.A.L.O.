@@ -658,6 +658,19 @@ function waffiWorkspaceIdFallback() {
   return waffiWorkspaceId();
 }
 
+/** Live automation terminal (sanitized) — polls {APP_ROOT}/live_activity.log. */
+app.get('/api/agent/live-log', async (req, res) => {
+  try {
+    if (!req.tenant?.workspaceId) return denyUnauthenticated(req, res);
+    const { readLiveTerminal } = await import('./lib/liveTerminal.js');
+    const since = Number(req.query.since || 0) || 0;
+    const limit = Number(req.query.limit || 30) || 30;
+    res.json(readLiveTerminal(req.tenant.workspaceId, { since, limit }));
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || 'live log failed' });
+  }
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'outreach-dashboard' });
 });
