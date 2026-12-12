@@ -491,7 +491,7 @@ export async function replyWithSupportRag(
   if (!ws) throw new Error('workspace_id required');
   const sessionBrief = await buildSupportSessionBrief(ws, env);
   const gen = await generateSupportRagReply(
-    { userText, recent: recentMessages, sessionBrief },
+    { userText, recent: recentMessages, sessionBrief, workspaceId: ws },
     env
   );
   const body = attachSupportActionMarker(gen.text, gen.actions || {});

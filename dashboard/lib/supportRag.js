@@ -1,6 +1,6 @@
 /**
  * FAQ-grounded Support chat bot (Cohere Chat v2 + documents).
- * Answers only from faqKnowledge.js — no other sources.
+ * Answers from faqKnowledge.js plus optional live session / CRM snapshots for this cabinet.
  */
 import { readEnvFile } from './env.js';
 import { faqDocumentsForRag } from './faqKnowledge.js';
@@ -9,6 +9,14 @@ import {
   isCohereRetryableKeyError,
   withCohereApiKey,
 } from './cohereKeys.js';
+import {
+  CRM_STATUSES,
+  countByStatus,
+  countLostReasons,
+  listLeadsPage,
+  supabaseConfigured,
+  crmBackend,
+} from './crmApi.js';
 
 const DEFAULT_MODEL = 'command-a-03-2025';
 const RAG_PAUSE_MS = 24 * 60 * 60 * 1000;
@@ -17,17 +25,18 @@ const SYSTEM = `You are HALO Help — the friendly instant assistant in the H.A.
 
 Decide the message type first:
 1) Small talk / presence / greeting / thanks / joke / "are you there?" — reply warmly in 1 short sentence. Do NOT cite the FAQ, do NOT say you are unsure, do NOT push "Talk to a person" unless they ask for a human.
-2) Product / how-to / billing / channels / CRM / session / Brain / Agent questions — answer ONLY from the provided FAQ documents. Do not invent features, limits, prices, or steps missing from those documents. Be concise (2–6 short sentences or a short bullet list). If the FAQ truly does not cover it, say you do not have that in the help docs and suggest they tap Talk to a person under your message (use that exact phrase once).
-3) Session / Sync / extension problems — use the Live session status block when present. Guide: channel page → personal browser login if needed → Open extension → Sync → close the personal tab → confirm Connected/green. Tell them a button under your message can open the extension. Ask them to tap “I restored the session” when done so you can re-check. Never claim you logged them in or wrote cookies.
-4) Account-specific debugging, screenshots, or private data — briefly say a human teammate can help and suggest Talk to a person.
+2) Product / how-to / billing / channels / CRM UI / session / Brain / Agent questions — answer ONLY from the provided FAQ documents. Do not invent features, limits, prices, or steps missing from those documents. Be concise (2–6 short sentences or a short bullet list). If the FAQ truly does not cover it, say you do not have that in the help docs and suggest they tap Talk to a person under your message (use that exact phrase once).
+3) This cabinet's lead database / pipeline / counts / who is in a status — use the "Your CRM snapshot" block when present. Summarize clearly with markdown bullets. Do not invent leads or counts missing from that block. You may name leads listed there. Never invent emails, phone numbers, or profile URLs. If the snapshot is missing or unavailable, say so and suggest Network / CRM in the sidebar (or Talk to a person for deeper debugging).
+4) Session / Sync / extension problems — use the Live session status block when present. Guide: channel page → personal browser login if needed → Open extension → Sync → close the personal tab → confirm Connected/green. Tell them a button under your message can open the extension. Ask them to tap “I restored the session” when done so you can re-check. Never claim you logged them in or wrote cookies.
+5) Account-specific debugging beyond the CRM snapshot, screenshots, or private secrets — briefly say a human teammate can help and suggest Talk to a person.
 
 Match the user's language when they write in a non-English language; otherwise use clear English.
 
-ALWAYS format product answers with light markdown so they are easy to scan:
-- **bold** for UI labels and key names
-- short bullet lists with "- " when there are 2+ steps or options
+ALWAYS format product and CRM answers with light markdown so they are easy to scan:
+- **bold** for UI labels, status names, and key counts
+- short bullet lists with "- " when there are 2+ steps, options, or pipeline numbers
 - inline \`code\` for exact button/page names when helpful
-- For the in-app First-time / starting setup guide, ALWAYS include a clickable markdown link using exactly this target: [starting guide](halo:setup) (localize the label if the user wrote in another language, keep the (halo:setup) target). You may also link FAQ with [FAQ](halo:faq).
+- For the in-app First-time / starting setup guide, ALWAYS include a clickable markdown link using exactly this target: [starting guide](halo:setup) (localize the label if the user wrote in another language, keep the (halo:setup) target). You may also link FAQ with [FAQ](halo:faq) and Network with [Network](halo:faq).
 No HTML tags, no headings larger than ###, no images, no raw https URLs, no angle-bracket URLs.
 Do not mention Cohere, RAG, embeddings, FAQ documents, or that you are an AI model. Do not ask the user to email support.
 Never request passwords, cookies, API keys, or government ID images in chat.
@@ -80,6 +89,168 @@ export function detectSetupGuideIntent(userText) {
   return /start(ing)?\s*guide|setup\s*guide|first[- ]?time(\s+setup)?|onboarding|онбординг|стартов(ый|ого)?\s*гайд|гайд\s*настрой|с\s*чего\s*начать|how\s+do\s+i\s+start|where\s+is\s+the\s+(starting|setup)/i.test(
     t
   );
+}
+
+/** User wants a pipeline / lead-DB overview or status counts. */
+export function detectCrmOverviewIntent(userText) {
+  const t = String(userText || '');
+  if (!t.trim()) return false;
+  return /lead|crm|pipeline|канбан|лид|лиды|сколько|how many|overview|обзор|conversation|active|lost|network|воронк|status|статус|проспект|prospect|inbox|messages|баз[аеуы]\s*лид|lead\s*db|my\s+(db|database|crm|leads)|кто\s+в|who\s+is|how\s+is\s+my/i.test(
+    t
+  );
+}
+
+/** Optional name/company needle from "lead X" / "про X" style questions. */
+export function extractCrmSearchNeedle(userText) {
+  const t = String(userText || '').trim();
+  if (!t) return '';
+  const m = t.match(
+    /(?:lead|лид|проспект|about|насчёт|насчет|про)\s+([A-Za-zА-Яа-яЁё][\wА-Яа-яЁё.'\-]{1,40}(?:\s+[A-Za-zА-Яа-яЁё][\wА-Яа-яЁё.'\-]{1,40}){0,2})/i
+  );
+  if (!m) return '';
+  const needle = String(m[1] || '').trim();
+  if (/^(db|database|crm|overview|pipeline|status|статус|обзор)$/i.test(needle)) return '';
+  return needle.slice(0, 60);
+}
+
+function formatLeadSample(lead) {
+  const name = String(lead?.name || '').trim() || 'Unnamed';
+  const status = String(lead?.status || '').trim();
+  const company = String(lead?.company || '').trim();
+  const channel = String(lead?.contactChannel || lead?.contact_channel || '').trim();
+  const bits = [name];
+  if (status) bits.push(`status=${status}`);
+  if (company) bits.push(`company=${company.slice(0, 40)}`);
+  if (channel) bits.push(`channel=${channel}`);
+  return `- ${bits.join(' · ')}`;
+}
+
+/**
+ * Live CRM snapshot for this cabinet (counts + optional samples / name search).
+ * Scoped by workspaceId — never cross-tenant.
+ */
+export async function buildSupportCrmBrief(workspaceId, env = readEnvFile(), { userText = '' } = {}) {
+  const ws = String(workspaceId || '').trim();
+  if (!ws) return { ok: false, reason: 'no_workspace' };
+  if (crmBackend(env) !== 'supabase' || !supabaseConfigured(env)) {
+    return { ok: false, reason: 'crm_unavailable' };
+  }
+
+  const wantDetail = detectCrmOverviewIntent(userText) || Boolean(extractCrmSearchNeedle(userText));
+  const needle = extractCrmSearchNeedle(userText);
+
+  try {
+    const statusData = await countByStatus(env, ws);
+    const counts = statusData?.counts || {};
+    const total = CRM_STATUSES.reduce((s, st) => s + (Number(counts[st]) || 0), 0);
+    const brief = {
+      ok: true,
+      total,
+      counts,
+      lostReasons: {},
+      samples: {},
+      search: null,
+    };
+
+    if (!wantDetail) return brief;
+
+    try {
+      const lost = await countLostReasons(env, ws);
+      brief.lostReasons = lost?.counts || {};
+    } catch {
+      brief.lostReasons = {};
+    }
+
+    for (const st of CRM_STATUSES) {
+      const n = Number(counts[st]) || 0;
+      if (n <= 0) {
+        brief.samples[st] = [];
+        continue;
+      }
+      try {
+        const page = await listLeadsPage({ status: st, limit: 5, workspaceId: ws }, env);
+        brief.samples[st] = (page?.leads || []).slice(0, 5).map((l) => ({
+          name: String(l.name || '').trim(),
+          status: String(l.status || st).trim(),
+          company: String(l.company || '').trim().slice(0, 60),
+          contactChannel: String(l.contactChannel || '').trim(),
+        }));
+      } catch {
+        brief.samples[st] = [];
+      }
+    }
+
+    if (needle) {
+      try {
+        const page = await listLeadsPage({ q: needle, limit: 8, workspaceId: ws }, env);
+        brief.search = {
+          q: needle,
+          total: Number(page?.total) || (page?.leads || []).length,
+          leads: (page?.leads || []).slice(0, 8).map((l) => ({
+            name: String(l.name || '').trim(),
+            status: String(l.status || '').trim(),
+            company: String(l.company || '').trim().slice(0, 60),
+            contactChannel: String(l.contactChannel || '').trim(),
+          })),
+        };
+      } catch {
+        brief.search = { q: needle, total: 0, leads: [] };
+      }
+    }
+
+    return brief;
+  } catch (e) {
+    return { ok: false, reason: e?.message || 'crm_error' };
+  }
+}
+
+export function formatSupportCrmBriefBlock(crmBrief) {
+  if (!crmBrief || typeof crmBrief !== 'object') return '';
+  if (crmBrief.ok === false) {
+    if (crmBrief.reason === 'crm_unavailable') {
+      return 'Your CRM snapshot: unavailable (CRM not connected for this cabinet).\n\n';
+    }
+    return `Your CRM snapshot: unavailable (${crmBrief.reason || 'error'}).\n\n`;
+  }
+
+  const counts = crmBrief.counts || {};
+  const lines = [
+    'Your CRM snapshot (this cabinet only; do not invent other leads or numbers):',
+    `- Total leads: ${Number(crmBrief.total) || 0}`,
+  ];
+  for (const st of CRM_STATUSES) {
+    lines.push(`- ${st}: ${Number(counts[st]) || 0}`);
+  }
+
+  const lost = crmBrief.lostReasons || {};
+  const lostEntries = Object.entries(lost)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+  if (lostEntries.length) {
+    lines.push('Lost reasons (top):');
+    for (const [reason, n] of lostEntries) {
+      lines.push(`- ${reason}: ${n}`);
+    }
+  }
+
+  const samples = crmBrief.samples || {};
+  for (const st of CRM_STATUSES) {
+    const list = Array.isArray(samples[st]) ? samples[st] : [];
+    if (!list.length) continue;
+    lines.push(`Recent ${st} (up to 5):`);
+    for (const lead of list) lines.push(formatLeadSample(lead));
+  }
+
+  if (crmBrief.search) {
+    const q = crmBrief.search.q || '';
+    const hits = Array.isArray(crmBrief.search.leads) ? crmBrief.search.leads : [];
+    lines.push(`Search for "${q}": ${Number(crmBrief.search.total) || hits.length} match(es)`);
+    for (const lead of hits) lines.push(formatLeadSample(lead));
+    if (!hits.length) lines.push('- (no matching leads)');
+  }
+
+  lines.push('');
+  return `${lines.join('\n')}\n`;
 }
 
 /** Ensure setup-guide mentions become clickable halo:setup markdown links. */
@@ -236,6 +407,13 @@ export async function generateSupportRagReply(opts, env = readEnvFile()) {
       ].join('\n')
     : '';
 
+  // Counts always; samples / name search when the question looks CRM-related.
+  let crmBrief = opts.crmBrief && typeof opts.crmBrief === 'object' ? opts.crmBrief : null;
+  if (!crmBrief && opts.workspaceId) {
+    crmBrief = await buildSupportCrmBrief(opts.workspaceId, env, { userText });
+  }
+  const crmBlock = formatSupportCrmBriefBlock(crmBrief);
+
   const model = String(process.env.COHERE_MODEL || env.COHERE_MODEL || DEFAULT_MODEL).trim();
   const documents = faqDocumentsForRag();
 
@@ -260,6 +438,7 @@ export async function generateSupportRagReply(opts, env = readEnvFile()) {
                 role: 'user',
                 content: [
                   sessionBlock,
+                  crmBlock,
                   history ? `Recent chat:\n${history}\n\n` : '',
                   `User question:\n${userText.slice(0, 2000)}`,
                 ].join(''),

@@ -81,6 +81,18 @@ export const FAQ_TILES = [
       <p>Timestamps: today → time; older → date. Name in the chat header opens the Network lead card (without Conversation tab). Robot badge on a bubble means automation sent it; your typed sends are manual.</p>`,
   },
   {
+    id: 'crm-overview-bot',
+    cat: 'CRM',
+    q: 'Ask Help for a lead DB overview',
+    short: 'Headphones bot can summarize your pipeline',
+    keywords:
+      'crm overview pipeline lead database counts how many leads lost conversation active bot help headphones обзор база лидов сколько',
+    rag: true,
+    body: `<p>In headphones Support chat, ask HALO Help for a live overview of <strong>your</strong> cabinet CRM — for example “how many leads do I have?”, “overview of my pipeline”, or “who is in Conversation”.</p>
+      <p>The bot reads status counts (Lead😴 / Conversation 💬 / Active ✅ / Lost❌), top Lost reasons, and a few recent names per column. It can also look up a lead by name when you ask “about lead …”.</p>
+      <p>It only sees this cabinet’s data (never another user’s). For edits, open <strong>Network</strong> / Messages; for deeper debugging tap Talk to a person.</p>`,
+  },
+  {
     id: 'session',
     cat: 'LinkedIn',
     q: 'Session died?',
