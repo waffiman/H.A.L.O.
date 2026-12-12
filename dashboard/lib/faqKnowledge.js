@@ -445,7 +445,7 @@ export function htmlToPlain(html) {
 export function faqDocumentsForRag() {
   return FAQ_TILES.filter((t) => t.body || t.openSetup).map((t) => {
     const text = t.openSetup
-      ? 'Open the in-app First-time setup guide from the FAQ tile or headphones → FAQ. It walks through LinkedIn session and LLM keys.'
+      ? 'Open the in-app First-time setup / starting guide with the markdown link [starting guide](halo:setup) (or headphones → FAQ → First-time setup). It walks through LinkedIn session and LLM keys. Prefer that halo:setup link in answers so the operator can open the guide in one click. FAQ page link: [FAQ](halo:faq).'
       : htmlToPlain(t.body);
     const clipped = text.length > 1800 ? `${text.slice(0, 1800)}…` : text;
     return {

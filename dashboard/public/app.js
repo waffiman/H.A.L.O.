@@ -12216,18 +12216,30 @@ function parseSupportActionsFromBody(body) {
   return { text: raw.replace(/<!--halo:actions:(\{[\s\S]*?\})-->\s*$/, '').trim(), actions };
 }
 
+function openHaloSetupGuideFromSupport() {
+  const guide = window.HaloOnboarding;
+  if (guide && typeof guide.reopen === 'function') guide.reopen();
+  else if (guide && typeof guide.open === 'function') guide.open();
+  else if (typeof window.haloOpenSetupGuide === 'function') window.haloOpenSetupGuide();
+  else toast('Setup guide is unavailable — refresh the page.', true, 3500);
+}
+
 function supportSessionActionsHtml(actions) {
   if (!actions || typeof actions !== 'object') return '';
   const open = String(actions.openExtension || '').trim();
   const confirm = actions.suggestConfirm === true;
-  if (!open && !confirm) return '';
+  const setup = actions.openSetupGuide === true;
+  if (!open && !confirm && !setup) return '';
+  const setupBtn = setup
+    ? `<button type="button" class="btn outline-accent btn-sm" data-support-open-setup>Open starting guide</button>`
+    : '';
   const openBtn = open
     ? `<button type="button" class="btn outline-accent btn-sm" data-support-open-ext="${escapeAttr(open)}">Open extension</button>`
     : '';
   const confirmBtn = confirm
     ? `<button type="button" class="btn ghost btn-sm" data-support-confirm-session="${escapeAttr(open || 'linkedin')}">I restored the session</button>`
     : '';
-  return `<div class="support-session-actions">${openBtn}${confirmBtn}</div>`;
+  return `<div class="support-session-actions">${setupBtn}${openBtn}${confirmBtn}</div>`;
 }
 
 /** Safe light markdown → HTML (bot/support bubbles). Escapes first, then formats. */
@@ -12240,10 +12252,11 @@ function supportMarkdownToHtml(raw) {
   // bold / italic
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-  // links [label](https://...)
+  // links [label](https://...) or in-app [label](halo:setup|halo:faq)
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   s = s.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    /\[([^\]]+)\]\((halo:[a-z0-9_-]+)\)/gi,
+    '<a href="#" class="support-md-deep" data-support-deep="$2">$1</a>'
   );
   // bullet lists
   s = s.replace(/(?:^|\n)((?:[ \t]*[-*][ \t]+.+(?:\n|$))+)/g, (block) => {
@@ -12294,6 +12307,28 @@ function supportMessageBodyHtml(m, workspaceId = '') {
 }
 
 function wireSupportSessionActionButtons(root = supportMessagesEl) {
+  root?.querySelectorAll('[data-support-deep]').forEach((el) => {
+    if (el.dataset.wired === '1') return;
+    el.dataset.wired = '1';
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const deep = String(el.getAttribute('data-support-deep') || '').toLowerCase();
+      if (deep === 'halo:setup' || deep === 'halo:setup-guide') {
+        openHaloSetupGuideFromSupport();
+        return;
+      }
+      if (deep === 'halo:faq') {
+        page = 'faq';
+        closeSupportChat();
+        render();
+      }
+    });
+  });
+  root?.querySelectorAll('[data-support-open-setup]').forEach((btn) => {
+    if (btn.dataset.wired === '1') return;
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', () => openHaloSetupGuideFromSupport());
+  });
   root?.querySelectorAll('[data-support-open-ext]').forEach((btn) => {
     if (btn.dataset.wired === '1') return;
     btn.dataset.wired = '1';

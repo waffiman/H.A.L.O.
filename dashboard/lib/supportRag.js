@@ -22,7 +22,13 @@ Decide the message type first:
 4) Account-specific debugging, screenshots, or private data — briefly say a human teammate can help and suggest Talk to a person.
 
 Match the user's language when they write in a non-English language; otherwise use clear English.
-Use light markdown for readability when helpful: **bold** for key UI labels, short bullet lists (- item), and inline code spans for exact button/page names. No HTML tags, no headings larger than ###, no images, no raw URLs wrapped in angle brackets.
+
+ALWAYS format product answers with light markdown so they are easy to scan:
+- **bold** for UI labels and key names
+- short bullet lists with "- " when there are 2+ steps or options
+- inline \`code\` for exact button/page names when helpful
+- For the in-app First-time / starting setup guide, ALWAYS include a clickable markdown link using exactly this target: [starting guide](halo:setup) (localize the label if the user wrote in another language, keep the (halo:setup) target). You may also link FAQ with [FAQ](halo:faq).
+No HTML tags, no headings larger than ###, no images, no raw https URLs, no angle-bracket URLs.
 Do not mention Cohere, RAG, embeddings, FAQ documents, or that you are an AI model. Do not ask the user to email support.
 Never request passwords, cookies, API keys, or government ID images in chat.
 Never offer to paste cookies, log into LinkedIn/X/Instagram, or run Sync yourself — you only guide and can open the extension UI.`;
@@ -47,10 +53,12 @@ export function attachSupportActionMarker(text, actions) {
   if (!actions || typeof actions !== 'object') return body;
   const openExtension = String(actions.openExtension || '').trim();
   const suggestConfirm = actions.suggestConfirm === true;
-  if (!openExtension && !suggestConfirm) return body;
+  const openSetupGuide = actions.openSetupGuide === true;
+  if (!openExtension && !suggestConfirm && !openSetupGuide) return body;
   const payload = {};
   if (openExtension) payload.openExtension = openExtension;
   if (suggestConfirm) payload.suggestConfirm = true;
+  if (openSetupGuide) payload.openSetupGuide = true;
   return `${body}\n\n<!--halo:actions:${JSON.stringify(payload)}-->`;
 }
 
@@ -66,9 +74,43 @@ export function detectSessionIntent(userText) {
   return null;
 }
 
+export function detectSetupGuideIntent(userText) {
+  const t = String(userText || '');
+  if (!t) return false;
+  return /start(ing)?\s*guide|setup\s*guide|first[- ]?time(\s+setup)?|onboarding|онбординг|стартов(ый|ого)?\s*гайд|гайд\s*настрой|с\s*чего\s*начать|how\s+do\s+i\s+start|where\s+is\s+the\s+(starting|setup)/i.test(
+    t
+  );
+}
+
+/** Ensure setup-guide mentions become clickable halo:setup markdown links. */
+export function ensureSetupGuideMarkdownLink(text) {
+  let body = String(text || '');
+  if (!body.trim()) return body;
+  if (/\]\(\s*halo:setup(?:-guide)?\s*\)/i.test(body)) return body;
+  if (!/start(ing)?\s*guide|setup\s*guide|first[- ]?time\s*setup|стартов|гайд\s*настрой|онбординг/i.test(body)) {
+    return body;
+  }
+  const linked = body.replace(
+    /(First-time setup|starting guide|setup guide|стартовый гайд|гайд настройки|онбординг)/i,
+    '[$1](halo:setup)'
+  );
+  if (linked !== body) return linked;
+  return `${body.trim()} — open the [starting guide](halo:setup).`;
+}
+
 export function inferSupportActions(userText, sessionBrief = {}, replyText = '') {
+  const out = {};
+  const reply = String(replyText || '');
+  if (
+    detectSetupGuideIntent(userText) ||
+    /\]\(\s*halo:setup(?:-guide)?\s*\)|starting guide|setup guide|first-time setup/i.test(reply)
+  ) {
+    out.openSetupGuide = true;
+  }
+
   const intent = detectSessionIntent(userText);
-  if (!intent) return {};
+  if (!intent) return out;
+
   const li = sessionBrief.linkedin || {};
   const x = sessionBrief.x || {};
   const ig = sessionBrief.instagram || {};
@@ -88,11 +130,10 @@ export function inferSupportActions(userText, sessionBrief = {}, replyText = '')
   const confirming = /restor|восстанов|synced|синхрон|confirm|подтверд|green|зелён|alive|жив/i.test(
     String(userText || '')
   );
-  const replyHintsOpen = /open extension|sync|session|расшир|синхрон/i.test(String(replyText || ''));
-  return {
-    openExtension: openExtension || undefined,
-    suggestConfirm: !confirming && (replyHintsOpen || !!(openExtension && intent)),
-  };
+  const replyHintsOpen = /open extension|sync|session|расшир|синхрон/i.test(reply);
+  out.openExtension = openExtension || undefined;
+  out.suggestConfirm = !confirming && (replyHintsOpen || !!(openExtension && intent));
+  return out;
 }
 
 /** Casual presence / greeting — reply locally, skip FAQ RAG. */
@@ -261,7 +302,7 @@ export async function generateSupportRagReply(opts, env = readEnvFile()) {
       if (!text) {
         return { ok: false, error: 'empty', text: fallback, actions: {} };
       }
-      const clipped = text.slice(0, 3500);
+      const clipped = ensureSetupGuideMarkdownLink(text.slice(0, 3500));
       const actions = inferSupportActions(userText, sessionBrief || {}, clipped);
       return { ok: true, text: clipped, actions };
     }, env);
