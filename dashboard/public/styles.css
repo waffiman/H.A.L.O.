@@ -3277,6 +3277,36 @@ html[data-theme="light"] .halo-live-term-line { color: #12c86a; }
 @media (prefers-reduced-motion: reduce) {
   .btn-campaign.is-activate { animation: none; }
 }
+html[data-theme="light"] .btn-campaign.is-activate {
+  background: rgba(18, 200, 106, 0.14);
+  border-color: rgba(18, 200, 106, 0.5);
+  color: #067647;
+  box-shadow: 0 0 0 1px rgba(18, 200, 106, 0.1), 0 0 16px rgba(18, 200, 106, 0.12);
+  animation: campaign-activate-pulse-light 2.4s ease-in-out infinite;
+}
+html[data-theme="light"] .btn-campaign.is-activate:hover {
+  background: rgba(18, 200, 106, 0.22);
+  border-color: rgba(18, 200, 106, 0.7);
+  color: #05603a;
+}
+html[data-theme="light"] .btn-campaign.is-pause {
+  background: rgba(217, 45, 32, 0.1);
+  border-color: rgba(217, 45, 32, 0.45);
+  color: #b42318;
+  box-shadow: 0 0 0 1px rgba(217, 45, 32, 0.08);
+}
+html[data-theme="light"] .btn-campaign.is-pause:hover {
+  background: rgba(217, 45, 32, 0.16);
+  border-color: rgba(217, 45, 32, 0.65);
+  color: #912018;
+}
+@keyframes campaign-activate-pulse-light {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(18, 200, 106, 0.1), 0 0 12px rgba(18, 200, 106, 0.1); }
+  50% { box-shadow: 0 0 0 1px rgba(18, 200, 106, 0.2), 0 0 22px rgba(18, 200, 106, 0.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="light"] .btn-campaign.is-activate { animation: none; }
+}
 
 .campaign-wrap {
   position: relative;
@@ -5751,39 +5781,62 @@ html[data-theme="light"] .li-otp-cell:focus {
   color: #f0f0f0;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-html[data-theme='light'] .dash-outcome-hero {
-  background-color: var(--panel);
-  border-color: var(--line);
-  box-shadow: var(--shadow-sm);
+/* Keep the photo plate cinematic in day mode — do not wash it to a flat white card. */
+html[data-theme='light'] .dash-outcome-hero,
+html[data-theme='light'] .dash-outcome-hero.card,
+html[data-theme='light'] .dash-outcome-hero.card:hover {
+  background: #151515;
+  background-image: none;
+  border-color: rgba(16, 24, 40, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 28px rgba(16, 24, 40, 0.12);
 }
 html[data-theme='light'] .dash-outcome-hero::before {
-  opacity: 0.32;
-  filter: blur(1.8px) saturate(0.8) brightness(1.05);
+  opacity: 0.82;
+  filter: blur(1.5px) saturate(0.92) brightness(0.7);
 }
 html[data-theme='light'] .dash-outcome-hero::after {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(248, 250, 252, 0.78) 50%,
-    rgba(255, 255, 255, 0.9) 100%
+    rgba(14, 14, 14, 0.7) 0%,
+    rgba(14, 14, 14, 0.52) 48%,
+    rgba(14, 14, 14, 0.66) 100%
   );
 }
 html[data-theme='light'] .dash-outcome-hero .dash-outcome-title,
 html[data-theme='light'] .dash-outcome-hero .dash-funnel-val,
 html[data-theme='light'] .dash-outcome-hero .dash-kpi-value {
-  color: var(--ink);
-  text-shadow: none;
+  color: #f0f0f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 html[data-theme='light'] .dash-outcome-hero .dash-funnel-label,
 html[data-theme='light'] .dash-outcome-hero .dash-kpi-label,
 html[data-theme='light'] .dash-outcome-hero .dash-outcome-link {
-  color: var(--muted);
+  color: rgba(224, 224, 224, 0.78);
+}
+html[data-theme='light'] .dash-outcome-hero .dash-outcome-link:hover {
+  color: #f0f0f0;
+  background: rgba(14, 14, 14, 0.45);
 }
 html[data-theme='light'] .dash-outcome-hero .dash-funnel-wrap {
-  background: color-mix(in srgb, var(--ink) 1.5%, transparent);
-  border-color: var(--line);
+  background: rgba(14, 14, 14, 0.42);
+  border-color: rgba(255, 255, 255, 0.12);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+html[data-theme='light'] .dash-outcome-hero .dash-outcome-badge {
+  background: rgba(14, 14, 14, 0.55);
+  border-color: rgba(32, 248, 136, 0.4);
+  color: #bbf7d0;
+}
+html[data-theme='light'] .dash-outcome-hero .dash-funnel-step,
+html[data-theme='light'] .dash-outcome-hero .dash-kpi {
+  border-left-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme='light'] .dash-outcome-hero .dash-funnel-bar {
+  border-top-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
 }
 .dash-outcome-hero-top {
   display: flex;
@@ -13045,7 +13098,7 @@ html[data-theme="light"] .topbar {
   background: var(--bg);
 }
 html[data-theme="light"] .tile,
-html[data-theme="light"] .card,
+html[data-theme="light"] .card:not(.dash-outcome-hero),
 html[data-theme="light"] .profile-tile,
 html[data-theme="light"] button.profile-tile-link {
   background: var(--panel);
@@ -13053,7 +13106,7 @@ html[data-theme="light"] button.profile-tile-link {
   box-shadow: var(--shadow-sm);
 }
 html[data-theme="light"] .tile:hover,
-html[data-theme="light"] .card:hover {
+html[data-theme="light"] .card:not(.dash-outcome-hero):hover {
   background: var(--panel-hover);
   border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
   box-shadow: var(--shadow-md);

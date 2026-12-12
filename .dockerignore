@@ -6,7 +6,8 @@ user_data
 **/Cache/
 **/Cache_Data/
 *.log
-*.png
-*.html
 .git
 .env
+# Large local media dumps — never bake into the dashboard image
+VISUAL IDENTITY/
+data/external-leads/
