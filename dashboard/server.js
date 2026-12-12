@@ -141,6 +141,7 @@ import {
   MAX_SUPPORT_IMAGE_BYTES,
 } from './lib/supportChat.js';
 import { listFaqTiles } from './lib/faqKnowledge.js';
+import { sendManualLeadMessage } from './lib/manualMessage.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -827,6 +828,27 @@ app.get('/api/crm/leads/:id', requireSupabaseCrm, async (req, res) => {
     res.json({ ok: true, lead });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+/** Manual Conversation send from Messages / CRM drawer. */
+app.post('/api/crm/leads/:id/messages', requireSupabaseCrm, async (req, res) => {
+  try {
+    const result = await sendManualLeadMessage(
+      {
+        leadId: req.params.id,
+        text: req.body?.text,
+        channel: req.body?.channel,
+        workspaceId: req.tenant.workspaceId,
+      },
+      readEnvFile()
+    );
+    invalidateNotionCountsCache();
+    res.json(result);
+  } catch (e) {
+    const status =
+      e.message === 'Lead not found' ? 404 : e.code === 'CHANNEL_UNSUPPORTED' ? 400 : 400;
+    res.status(status).json({ ok: false, error: e.message, code: e.code || undefined });
   }
 });
 

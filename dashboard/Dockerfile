@@ -18,6 +18,7 @@ COPY dashboard/package.json dashboard/package-lock.json ./
 RUN npm ci --omit=dev
 COPY dashboard/ ./
 COPY bookingSchedule.js ./bookingSchedule.js
+COPY outcomePolicy.js ./outcomePolicy.js
 COPY timezoneResolver.js ./timezoneResolver.js
 COPY locationTimezone.js ./locationTimezone.js
 COPY dataRoot.js ./dataRoot.js
@@ -29,6 +30,10 @@ COPY tgSessionRepairWorker.js ./tgSessionRepairWorker.js
 COPY waSessionHealth.js ./waSessionHealth.js
 COPY waSessionRepairWorker.js ./waSessionRepairWorker.js
 COPY leadChannel.js ./leadChannel.js
+COPY leadLinks.js ./leadLinks.js
+COPY contactPriority.js ./contactPriority.js
+COPY manualSendQueue.js ./manualSendQueue.js
+COPY crm/constants.js ./crm/constants.js
 # server.js resolves the site at path.join(__dirname, '..', 'marketing', 'dist').
 COPY --from=marketing /build/dist /marketing/dist
 ENV PORT=3080
