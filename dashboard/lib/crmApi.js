@@ -80,6 +80,7 @@ function rowToLead(row) {
       return raw;
     })(),
     notes: String(row.notes || ''),
+    contactChannel: String(row.contact_channel || '').trim(),
     headline: String(row.headline || '').trim(),
     company: String(row.company || '').trim(),
     about: String(row.about || '').trim(),
@@ -208,6 +209,17 @@ export async function getLead(id, env = readEnvFile(), workspaceId) {
   return data ? rowToLead(data) : null;
 }
 
+/** Append a stamped line to lead.notes (manual Conversation / Messages send). */
+export async function appendLeadNote(id, text, env = readEnvFile(), workspaceId) {
+  const lead = await getLead(id, env, workspaceId);
+  if (!lead?.id) throw new Error('Lead not found');
+  const stamp = new Date().toISOString();
+  const body = String(text || '').trim() || '(empty note)';
+  const chunk = `[${stamp}] ${body}`;
+  const notes = lead.notes ? `${lead.notes}\n${chunk}` : chunk;
+  return patchLead(id, { notes }, env, workspaceId);
+}
+
 /**
  * Leads that have at least one parsed chat note (inbound/outbound/full message).
  * Used by the Messages inbox page.
@@ -256,6 +268,11 @@ export async function patchLead(id, fields, env = readEnvFile(), workspaceId) {
   if (fields.status != null) patch.status = String(fields.status);
   if (fields.msg != null) patch.ice_breaker = String(fields.msg);
   if (fields.notes != null) patch.notes = String(fields.notes);
+  if (fields.contactChannel != null || fields.contact_channel != null) {
+    patch.contact_channel = String(fields.contactChannel ?? fields.contact_channel ?? '')
+      .trim()
+      .slice(0, 32);
+  }
   if (fields.location != null) patch.location = String(fields.location).trim().slice(0, 300);
   if (fields.timezone != null) patch.timezone = String(fields.timezone).trim().slice(0, 64);
   if (fields.email != null) patch.email = String(fields.email).trim().slice(0, 200);
