@@ -1,0 +1,252 @@
+/**
+ * FAQ-grounded Support chat bot (Cohere Chat v2 + documents).
+ * Answers only from faqKnowledge.js — no other sources.
+ */
+import { readEnvFile } from './env.js';
+import { faqDocumentsForRag } from './faqKnowledge.js';
+
+const DEFAULT_MODEL = 'command-a-03-2025';
+const RAG_PAUSE_MS = 24 * 60 * 60 * 1000;
+
+const SYSTEM = `You are HALO Help — the friendly instant assistant in the H.A.L.O. dashboard support chat.
+
+Decide the message type first:
+1) Small talk / presence / greeting / thanks / joke / "are you there?" — reply warmly in 1 short sentence. Do NOT cite the FAQ, do NOT say you are unsure, do NOT push "Talk to a person" unless they ask for a human.
+2) Product / how-to / billing / channels / CRM / session / Brain / Agent questions — answer ONLY from the provided FAQ documents. Do not invent features, limits, prices, or steps missing from those documents. Be concise (2–6 short sentences or a short bullet list). If the FAQ truly does not cover it, say you do not have that in the help docs and suggest they tap Talk to a person under your message (use that exact phrase once).
+3) Session / Sync / extension problems — use the Live session status block when present. Guide: channel page → personal browser login if needed → Open extension → Sync → close the personal tab → confirm Connected/green. Tell them a button under your message can open the extension. Ask them to tap “I restored the session” when done so you can re-check. Never claim you logged them in or wrote cookies.
+4) Account-specific debugging, screenshots, or private data — briefly say a human teammate can help and suggest Talk to a person.
+
+Match the user's language when they write in a non-English language; otherwise use clear English.
+Use light markdown for readability when helpful: **bold** for key UI labels, short bullet lists (- item), and inline code spans for exact button/page names. No HTML tags, no headings larger than ###, no images, no raw URLs wrapped in angle brackets.
+Do not mention Cohere, RAG, embeddings, FAQ documents, or that you are an AI model. Do not ask the user to email support.
+Never request passwords, cookies, API keys, or government ID images in chat.
+Never offer to paste cookies, log into LinkedIn/X/Instagram, or run Sync yourself — you only guide and can open the extension UI.`;
+
+const ACTION_MARKER_RE = /<!--halo:actions:(\{[\s\S]*?\})-->\s*$/;
+
+export function stripSupportActionMarker(text) {
+  const raw = String(text || '');
+  const m = raw.match(ACTION_MARKER_RE);
+  if (!m) return { text: raw.trim(), actions: null };
+  let actions = null;
+  try {
+    actions = JSON.parse(m[1]);
+  } catch {
+    actions = null;
+  }
+  return { text: raw.replace(ACTION_MARKER_RE, '').trim(), actions };
+}
+
+export function attachSupportActionMarker(text, actions) {
+  const body = String(text || '').trim();
+  if (!actions || typeof actions !== 'object') return body;
+  const openExtension = String(actions.openExtension || '').trim();
+  const suggestConfirm = actions.suggestConfirm === true;
+  if (!openExtension && !suggestConfirm) return body;
+  const payload = {};
+  if (openExtension) payload.openExtension = openExtension;
+  if (suggestConfirm) payload.suggestConfirm = true;
+  return `${body}\n\n<!--halo:actions:${JSON.stringify(payload)}-->`;
+}
+
+export function detectSessionIntent(userText) {
+  const t = String(userText || '').toLowerCase();
+  if (!t) return null;
+  if (/linkedin|li_at|linked\s*in|линкед/.test(t)) return 'linkedin';
+  if (/\bx\b|twitter|твиттер/.test(t)) return 'x';
+  if (/instagram|\big\b|инстаграм/.test(t)) return 'instagram';
+  if (/session|sync|cookie|extension|сесс|расшир|восстанов|inactive|dead|умерл|погас/.test(t)) {
+    return 'any';
+  }
+  return null;
+}
+
+export function inferSupportActions(userText, sessionBrief = {}, replyText = '') {
+  const intent = detectSessionIntent(userText);
+  if (!intent) return {};
+  const li = sessionBrief.linkedin || {};
+  const x = sessionBrief.x || {};
+  const ig = sessionBrief.instagram || {};
+  let openExtension = '';
+  if (intent === 'linkedin') openExtension = 'linkedin';
+  else if (intent === 'x') openExtension = 'x';
+  else if (intent === 'instagram') openExtension = 'instagram';
+  else {
+    if (li.bound && !li.ok) openExtension = 'linkedin';
+    else if (x.bound && !x.ok) openExtension = 'x';
+    else if (ig.bound && !ig.ok) openExtension = 'instagram';
+    else if (!li.ok) openExtension = 'linkedin';
+    else if (!x.ok) openExtension = 'x';
+    else if (!ig.ok) openExtension = 'instagram';
+    else openExtension = 'linkedin';
+  }
+  const confirming = /restor|восстанов|synced|синхрон|confirm|подтверд|green|зелён|alive|жив/i.test(
+    String(userText || '')
+  );
+  const replyHintsOpen = /open extension|sync|session|расшир|синхрон/i.test(String(replyText || ''));
+  return {
+    openExtension: openExtension || undefined,
+    suggestConfirm: !confirming && (replyHintsOpen || !!(openExtension && intent)),
+  };
+}
+
+function cohereKey(env = readEnvFile()) {
+  return String(process.env.COHERE_API_KEY || env.COHERE_API_KEY || '').trim();
+}
+
+/** Casual presence / greeting — reply locally, skip FAQ RAG. */
+function trySmallTalkReply(userText) {
+  const t = String(userText || '').trim();
+  if (!t || t.length > 80) return null;
+  const lower = t.toLowerCase();
+
+  const isThanks = /^(thanks|thank you|thx|спасибо|благодарю)\b[!?.]*$/i.test(lower);
+  const isAck = /^(ok|okay|ок|ладно|понял[ао]?|ясно)\b[!?.]*$/i.test(lower);
+  const isTest = /^(test|тест)\b[!?.]*$/i.test(lower);
+  const isHi =
+    /^(привет|здравствуй(те)?|хай|ку|hi+|hey+|hello+|yo)\b[!?.]*$/i.test(t);
+  const isPresence =
+    /^(ты|вы)\s+(тут|здесь)\??$/i.test(t) ||
+    /^(you\s+there|anyone\s+there|are\s+you\s+(there|here|online))\??$/i.test(lower) ||
+    /^(на\s+связи|работаешь)\??$/i.test(lower);
+
+  if (!isThanks && !isAck && !isTest && !isHi && !isPresence) return null;
+
+  const isRu = /[а-яё]/i.test(t);
+  if (isThanks) {
+    return isRu ? 'Пожалуйста! Если будет вопрос по HALO — пиши.' : 'You’re welcome! Ask anytime if you need help with HALO.';
+  }
+  if (isAck) return isRu ? 'Ок.' : 'Got it.';
+  if (isTest) return isRu ? 'На связи.' : 'I’m here.';
+  if (isHi) {
+    return isRu ? 'Привет! Я на связи — спрашивай по HALO.' : 'Hi! I’m here — ask me anything about HALO.';
+  }
+  return isRu ? 'Да, я на связи.' : 'Yes — I’m here.';
+}
+
+function extractText(data) {
+  const content = data?.message?.content;
+  if (Array.isArray(content)) {
+    return content
+      .filter((p) => p && (p.type === 'text' || p.text))
+      .map((p) => String(p.text || ''))
+      .join('')
+      .trim();
+  }
+  if (typeof data?.text === 'string') return data.text.trim();
+  return '';
+}
+
+export function supportRagPauseMs() {
+  return RAG_PAUSE_MS;
+}
+
+/**
+ * @param {{ userText: string, recent?: Array<{ author: string, body: string }> }} opts
+ * @returns {Promise<{ ok: true, text: string } | { ok: false, error: string, text: string }>}
+ */
+export async function generateSupportRagReply(opts, env = readEnvFile()) {
+  const key = cohereKey(env);
+  const fallback =
+    'I could not reach instant help right now. Tap Talk to a person under this message and the WAFFi team will pick up this chat.';
+  if (!key) {
+    return {
+      ok: false,
+      error: 'COHERE_API_KEY missing',
+      text: 'Instant FAQ help is temporarily unavailable. Tap Talk to a person to reach the WAFFi team.',
+      actions: {},
+    };
+  }
+
+  const userText = String(opts.userText || '').trim();
+  if (!userText) {
+    return {
+      ok: true,
+      text: 'Send a short text question and I will answer from the HALO FAQ. For screenshots or account-specific issues, tap Talk to a person.',
+      actions: {},
+    };
+  }
+
+  const small = trySmallTalkReply(userText);
+  if (small) return { ok: true, text: small, actions: {} };
+
+  const recent = Array.isArray(opts.recent) ? opts.recent.slice(-6) : [];
+  const history = recent
+    .map((m) => {
+      const role = m.author === 'user' ? 'User' : m.author === 'bot' ? 'HALO Help' : 'Support';
+      const stripped = stripSupportActionMarker(m.body || '').text;
+      const body = stripped.trim().slice(0, 400);
+      return body ? `${role}: ${body}` : '';
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  const sessionBrief = opts.sessionBrief && typeof opts.sessionBrief === 'object' ? opts.sessionBrief : null;
+  const sessionBlock = sessionBrief
+    ? [
+        'Live session status (read-only; do not invent other states):',
+        `- LinkedIn: ${sessionBrief.linkedin?.label || 'unknown'}`,
+        `- X: ${sessionBrief.x?.label || 'unknown'}`,
+        `- Instagram: ${sessionBrief.instagram?.label || 'unknown'}`,
+        '',
+      ].join('\n')
+    : '';
+
+  const model = String(process.env.COHERE_MODEL || env.COHERE_MODEL || DEFAULT_MODEL).trim();
+  const documents = faqDocumentsForRag();
+
+  let res;
+  try {
+    res = await fetch('https://api.cohere.com/v2/chat', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        documents,
+        messages: [
+          { role: 'system', content: SYSTEM },
+          {
+            role: 'user',
+            content: [
+              sessionBlock,
+              history ? `Recent chat:\n${history}\n\n` : '',
+              `User question:\n${userText.slice(0, 2000)}`,
+            ].join(''),
+          },
+        ],
+      }),
+    });
+  } catch (e) {
+    return { ok: false, error: e.message || 'network', text: fallback, actions: {} };
+  }
+
+  const raw = await res.text();
+  let data = {};
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    /* non-json */
+  }
+  if (!res.ok) {
+    const msg =
+      data?.message ||
+      data?.error?.message ||
+      (typeof data?.error === 'string' ? data.error : null) ||
+      raw.slice(0, 200) ||
+      `Cohere HTTP ${res.status}`;
+    return { ok: false, error: String(msg), text: fallback, actions: {} };
+  }
+
+  const text = extractText(data);
+  if (!text) {
+    return { ok: false, error: 'empty', text: fallback, actions: {} };
+  }
+  const clipped = text.slice(0, 3500);
+  const actions = inferSupportActions(userText, sessionBrief || {}, clipped);
+  return { ok: true, text: clipped, actions };
+}

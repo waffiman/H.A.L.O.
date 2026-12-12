@@ -5,10 +5,16 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
+import path from 'path';
 import { readEnvFile } from './env.js';
 import { addNotification } from './notifications.js';
 import { countLeadsForWorkspace, listTenants, waffiWorkspaceId } from './tenants.js';
 import { tenantPaths } from './tenantRuntime.js';
+import {
+  attachSupportActionMarker,
+  generateSupportRagReply,
+  supportRagPauseMs,
+} from './supportRag.js';
 
 const MAX_BODY = 4000;
 export const SUPPORT_MEDIA_BUCKET = 'support-media';
@@ -33,11 +39,13 @@ function client(env = readEnvFile()) {
 function rowMessage(row) {
   if (!row) return null;
   const hasAttachment = Boolean(row.attachment_path);
+  const isBot = rowLooksLikeBot(row);
+  const author = isBot ? 'bot' : row.author === 'support' ? 'support' : 'user';
   return {
     id: row.id,
     workspaceId: row.workspace_id,
-    author: row.author,
-    body: row.body,
+    author,
+    body: isBot ? stripBotMarker(row.body) : row.body,
     createdAt: row.created_at,
     attachment: hasAttachment
       ? {
@@ -49,6 +57,132 @@ function rowMessage(row) {
         }
       : null,
   };
+}
+
+const BOT_MARKER = '⟦HALO Help⟧\n';
+
+function ragPauseFilePath(workspaceId) {
+  try {
+    const paths = tenantPaths(workspaceId);
+    return path.join(paths.root, 'support_rag_paused_until.txt');
+  } catch {
+    return null;
+  }
+}
+
+function readFilePause(workspaceId) {
+  const file = ragPauseFilePath(workspaceId);
+  if (!file || !fs.existsSync(file)) return { paused: false, until: null };
+  try {
+    const until = String(fs.readFileSync(file, 'utf8') || '').trim();
+    const ts = Date.parse(until);
+    if (!Number.isFinite(ts) || ts <= Date.now()) {
+      try {
+        fs.unlinkSync(file);
+      } catch {
+        /* ignore */
+      }
+      return { paused: false, until: null };
+    }
+    return { paused: true, until: new Date(ts).toISOString() };
+  } catch {
+    return { paused: false, until: null };
+  }
+}
+
+function writeFilePause(workspaceId, untilIso) {
+  const file = ragPauseFilePath(workspaceId);
+  if (!file) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, String(untilIso), 'utf8');
+}
+
+function stripBotMarker(body) {
+  const s = String(body || '');
+  return s.startsWith(BOT_MARKER) ? s.slice(BOT_MARKER.length) : s;
+}
+
+function rowLooksLikeBot(row) {
+  if (row?.author === 'bot') return true;
+  return String(row?.body || '').startsWith(BOT_MARKER);
+}
+
+export async function getSupportRagPause(workspaceId, env = readEnvFile()) {
+  const sb = client(env);
+  const ws = String(workspaceId || '').trim();
+  if (!ws) return { paused: false, until: null };
+  const { data, error } = await sb
+    .from('halo_tenants')
+    .select('support_rag_paused_until')
+    .eq('workspace_id', ws)
+    .maybeSingle();
+  if (!error) {
+    const until = data?.support_rag_paused_until || null;
+    const ts = until ? Date.parse(until) : NaN;
+    if (Number.isFinite(ts) && ts > Date.now()) {
+      return { paused: true, until: new Date(ts).toISOString() };
+    }
+  } else if (!/support_rag_paused|column/i.test(error.message || '')) {
+    throw new Error(error.message);
+  }
+  return readFilePause(ws);
+}
+
+export async function pauseSupportRag(workspaceId, env = readEnvFile()) {
+  const sb = client(env);
+  const ws = String(workspaceId || '').trim();
+  if (!ws) throw new Error('workspace_id required');
+  const until = new Date(Date.now() + supportRagPauseMs()).toISOString();
+  const { error } = await sb
+    .from('halo_tenants')
+    .update({ support_rag_paused_until: until })
+    .eq('workspace_id', ws);
+  // Always mirror to file so handoff works before SQL migration.
+  writeFilePause(ws, until);
+  if (error && !/support_rag_paused|column/i.test(error.message || '')) {
+    throw new Error(error.message);
+  }
+  return { ok: true, until };
+}
+
+async function notifyHumanSupport(ws, { tenantEmail, displayName, body, attachment, title }) {
+  try {
+    const sb = client();
+    await sb
+      .from('halo_tenants')
+      .update({
+        support_attention: true,
+        support_attention_at: new Date().toISOString(),
+      })
+      .eq('workspace_id', ws);
+  } catch {
+    /* ignore */
+  }
+  const email = String(tenantEmail || '').trim() || '—';
+  const name = String(displayName || '').trim() || '—';
+  try {
+    addNotification({
+      type: 'support_message',
+      severity: 'warn',
+      workspaceId: ws,
+      key: `support_msg_${ws}_${Date.now()}`,
+      title: title || 'Support chat — new user message',
+      message: [
+        `workspace_id: ${ws}`,
+        `email: ${email}`,
+        `name: ${name}`,
+        attachment ? `attachment: ${attachment.attachment_name} (${attachment.attachment_bytes} bytes)` : '',
+        '',
+        (body || '[image]').slice(0, 500),
+        '',
+        'Reply: HALO Profile → Admin → open this cabinet chat',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    });
+  } catch {
+    /* ignore */
+  }
 }
 
 async function ensureSupportMediaBucket(sb) {
@@ -207,12 +341,13 @@ export async function listMessages(workspaceId, { limit = 200 } = {}, env = read
 }
 
 /**
- * @param {{ workspaceId: string, author: 'user'|'support', body?: string, image?: object, tenantEmail?: string, displayName?: string }} opts
+ * @param {{ workspaceId: string, author: 'user'|'support'|'bot', body?: string, image?: object, tenantEmail?: string, displayName?: string, skipNotify?: boolean }} opts
  */
 export async function sendMessage(opts, env = readEnvFile()) {
   const sb = client(env);
   const ws = String(opts.workspaceId || '').trim();
-  const author = opts.author === 'support' ? 'support' : 'user';
+  const author =
+    opts.author === 'support' ? 'support' : opts.author === 'bot' ? 'bot' : 'user';
   const body = String(opts.body || '').trim();
   const image = parseImageAttachment(opts.image);
   if (!ws) throw new Error('workspace_id required');
@@ -270,48 +405,145 @@ export async function sendMessage(opts, env = readEnvFile()) {
       'Image columns missing in support_messages. Run sql/halo_support_attachments.sql in Supabase, then retry.'
     );
   }
+  if (error && author === 'bot' && /author|check|violates/i.test(error.message || '')) {
+    // Pre-migration: store as support with a marker the UI maps back to bot.
+    ({ data, error } = await sb
+      .from('support_messages')
+      .insert({
+        workspace_id: ws,
+        author: 'support',
+        body: `${BOT_MARKER}${body || (attachment ? '' : '')}`,
+        ...(attachment || {}),
+      })
+      .select(
+        'id, workspace_id, author, body, created_at, attachment_path, attachment_mime, attachment_name, attachment_bytes'
+      )
+      .single());
+  }
   if (error) throw new Error(error.message);
 
-  if (author === 'user') {
+  // Human path only: user messages while RAG is paused (or skipNotify false).
+  if (author === 'user' && !opts.skipNotify) {
+    await notifyHumanSupport(ws, {
+      tenantEmail: opts.tenantEmail,
+      displayName: opts.displayName,
+      body,
+      attachment,
+    });
+  }
+
+  // Staff reply → pause FAQ bot so it does not talk over a human.
+  if (author === 'support') {
     try {
-      await sb
-        .from('halo_tenants')
-        .update({
-          support_attention: true,
-          support_attention_at: new Date().toISOString(),
-        })
-        .eq('workspace_id', ws);
+      await pauseSupportRag(ws, env);
     } catch {
-      /* ignore */
-    }
-    const email = String(opts.tenantEmail || '').trim() || '—';
-    const name = String(opts.displayName || '').trim() || '—';
-    try {
-      addNotification({
-        type: 'support_message',
-        severity: 'warn',
-        workspaceId: ws, // admin-only type → routed to WAFFi cabinet
-        key: `support_msg_${ws}_${Date.now()}`,
-        title: 'Support chat — new user message',
-        message: [
-          `workspace_id: ${ws}`,
-          `email: ${email}`,
-          `name: ${name}`,
-          attachment ? `attachment: ${attachment.attachment_name} (${attachment.attachment_bytes} bytes)` : '',
-          '',
-          (body || '[image]').slice(0, 500),
-          '',
-          'Reply: HALO Profile → Admin → open this cabinet chat',
-        ]
-          .filter(Boolean)
-          .join('\n'),
-      });
-    } catch {
-      /* ignore */
+      /* migration may be pending */
     }
   }
 
   return rowMessage(data);
+}
+
+function channelSessionLabel({ ok, bound }) {
+  if (ok) return 'alive (Connected / green)';
+  if (bound) return 'inactive or needs repair';
+  return 'not connected yet';
+}
+
+/** Read-only session snapshot for Support RAG (never mutates cookies). */
+export async function buildSupportSessionBrief(workspaceId, env = readEnvFile()) {
+  const ws = String(workspaceId || '').trim();
+  try {
+    const { buildSettingsView } = await import('./ops.js');
+    const s = await buildSettingsView(ws);
+    const liOk = s?.linkedinSessionOk === true;
+    const liBound = Boolean(s?.cookies?.present);
+    const xOk = s?.xSessionOk === true || s?.x?.sessionOk === true;
+    const xBound = Boolean(s?.xCookies?.present || s?.x?.cookies?.present);
+    const igOk = s?.igSessionOk === true || s?.instagram?.sessionOk === true;
+    const igBound = Boolean(s?.igCookies?.present || s?.instagram?.cookies?.present);
+    return {
+      linkedin: { ok: liOk, bound: liBound, label: channelSessionLabel({ ok: liOk, bound: liBound }) },
+      x: { ok: Boolean(xOk), bound: xBound, label: channelSessionLabel({ ok: Boolean(xOk), bound: xBound }) },
+      instagram: {
+        ok: Boolean(igOk),
+        bound: igBound,
+        label: channelSessionLabel({ ok: Boolean(igOk), bound: igBound }),
+      },
+    };
+  } catch {
+    return {
+      linkedin: { ok: false, bound: false, label: 'unknown' },
+      x: { ok: false, bound: false, label: 'unknown' },
+      instagram: { ok: false, bound: false, label: 'unknown' },
+    };
+  }
+}
+
+/**
+ * After a user message while RAG is active: generate + persist bot reply (no staff notify).
+ */
+export async function replyWithSupportRag(
+  { workspaceId, userText, recentMessages = [] },
+  env = readEnvFile()
+) {
+  const ws = String(workspaceId || '').trim();
+  if (!ws) throw new Error('workspace_id required');
+  const sessionBrief = await buildSupportSessionBrief(ws, env);
+  const gen = await generateSupportRagReply(
+    { userText, recent: recentMessages, sessionBrief },
+    env
+  );
+  const body = attachSupportActionMarker(gen.text, gen.actions || {});
+  const bot = await sendMessage(
+    {
+      workspaceId: ws,
+      author: 'bot',
+      body,
+      skipNotify: true,
+    },
+    env
+  );
+  return {
+    message: bot,
+    ragOk: gen.ok === true,
+    ragError: gen.error || null,
+    actions: gen.actions || {},
+    sessionBrief,
+  };
+}
+
+/**
+ * User tapped "Talk to a person" — pause RAG 24h and notify WAFFi like a normal support ping.
+ */
+export async function escalateSupportToHuman(
+  { workspaceId, tenantEmail, displayName },
+  env = readEnvFile()
+) {
+  const ws = String(workspaceId || '').trim();
+  if (!ws) throw new Error('workspace_id required');
+  const pause = await pauseSupportRag(ws, env);
+  await notifyHumanSupport(ws, {
+    tenantEmail,
+    displayName,
+    body: 'User requested a human agent (FAQ bot paused for 24h).',
+    title: 'Support chat — human requested',
+  });
+  let confirm = null;
+  try {
+    confirm = await sendMessage(
+      {
+        workspaceId: ws,
+        author: 'bot',
+        body: 'A WAFFi teammate will reply in this chat. Instant FAQ help is paused for 24 hours.',
+        skipNotify: true,
+      },
+      env
+    );
+  } catch {
+    /* author=bot may need migration — still paused + notified */
+  }
+  return { ok: true, until: pause.until, message: confirm };
 }
 
 export async function getSupportAttachment(messageId, env = readEnvFile()) {

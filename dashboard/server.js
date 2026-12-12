@@ -135,6 +135,9 @@ import {
   deleteSupportMessage,
   deleteCabinets,
   getSupportAttachment,
+  getSupportRagPause,
+  replyWithSupportRag,
+  escalateSupportToHuman,
   MAX_SUPPORT_IMAGE_BYTES,
 } from './lib/supportChat.js';
 import { listFaqTiles } from './lib/faqKnowledge.js';
@@ -1035,7 +1038,13 @@ app.get('/api/support/status', async (req, res) => {
       return res.status(401).json({ ok: false, error: 'Sign in required' });
     }
     const unread = await getUserUnreadSupport(req.tenant.workspaceId);
-    res.json({ ok: true, unreadFromSupport: unread });
+    const rag = await getSupportRagPause(req.tenant.workspaceId);
+    res.json({
+      ok: true,
+      unreadFromSupport: unread,
+      ragPaused: rag.paused === true,
+      ragPausedUntil: rag.until,
+    });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -1046,7 +1055,14 @@ app.get('/api/support/messages', async (req, res) => {
     const scope = resolveSupportWorkspace(req);
     if (scope.error) return res.status(scope.status).json({ ok: false, error: scope.error });
     const messages = await listMessages(scope.workspaceId);
-    res.json({ ok: true, workspaceId: scope.workspaceId, messages });
+    const rag = await getSupportRagPause(scope.workspaceId);
+    res.json({
+      ok: true,
+      workspaceId: scope.workspaceId,
+      messages,
+      ragPaused: rag.paused === true,
+      ragPausedUntil: rag.until,
+    });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -1058,6 +1074,8 @@ app.post('/api/support/messages', async (req, res) => {
     if (scope.error) return res.status(scope.status).json({ ok: false, error: scope.error });
     const finalAuthor = scope.asSupport ? 'support' : 'user';
     const full = await getTenantByEmail(req.tenant.email).catch(() => null);
+    const rag = finalAuthor === 'user' ? await getSupportRagPause(scope.workspaceId) : { paused: true };
+    const useRag = finalAuthor === 'user' && rag.paused !== true;
     const message = await sendMessage({
       workspaceId: scope.workspaceId,
       author: finalAuthor,
@@ -1065,8 +1083,50 @@ app.post('/api/support/messages', async (req, res) => {
       image: req.body?.image || null,
       tenantEmail: req.tenant.email,
       displayName: full?.displayName || req.tenant.email,
+      skipNotify: useRag,
     });
-    res.json({ ok: true, message, maxImageBytes: MAX_SUPPORT_IMAGE_BYTES });
+
+    let botMessage = null;
+    if (useRag) {
+      try {
+        const recent = await listMessages(scope.workspaceId, { limit: 12 });
+        const out = await replyWithSupportRag({
+          workspaceId: scope.workspaceId,
+          userText: String(req.body?.body || '').trim(),
+          recentMessages: recent.filter((m) => m.id !== message.id),
+        });
+        botMessage = out.message;
+      } catch (ragErr) {
+        console.warn('[support-rag]', ragErr.message || ragErr);
+      }
+    }
+
+    res.json({
+      ok: true,
+      message,
+      botMessage,
+      ragPaused: !useRag && finalAuthor === 'user',
+      maxImageBytes: MAX_SUPPORT_IMAGE_BYTES,
+    });
+  } catch (e) {
+    res.status(400).json({ ok: false, error: e.message });
+  }
+});
+
+app.post('/api/support/escalate', async (req, res) => {
+  try {
+    if (!req.tenant?.workspaceId) {
+      return res.status(401).json({ ok: false, error: 'Sign in required' });
+    }
+    // Users escalate their own cabinet only (admins use staff reply).
+    const ws = String(req.tenant.workspaceId || '').trim();
+    const full = await getTenantByEmail(req.tenant.email).catch(() => null);
+    const out = await escalateSupportToHuman({
+      workspaceId: ws,
+      tenantEmail: req.tenant.email,
+      displayName: full?.displayName || req.tenant.email,
+    });
+    res.json(out);
   } catch (e) {
     res.status(400).json({ ok: false, error: e.message });
   }
