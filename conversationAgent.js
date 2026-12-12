@@ -66,10 +66,16 @@ export function threadHasInbound(messages = [], ourTexts = []) {
     return true;
   }
 
-  // direction unknown → conservative: only inbound if clearly NOT our text AND short reply-like
+  // direction unknown → treat as inbound when sender is clearly not us
   if (looksLikeOurOutbound(last.text, ourTexts)) return false;
-  if (last.text.length > 350) return false;
   if (/best(?:\s*of luck)?,\s*mykhailo/i.test(last.text)) return false;
+  const fromN = String(last.from || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (fromN && !/^(me|you|mykhailo|misha|waffi)\b/i.test(fromN)) {
+    return true;
+  }
   // Unknown sender + ambiguous text → do NOT claim inbound
   return false;
 }

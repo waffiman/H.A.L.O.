@@ -498,11 +498,15 @@ async function scrapeThreadMessages(page, leadName = '') {
           tokens.includes('self') ||
           tokens.some((t) => /--self\b/i.test(t)) ||
           el.getAttribute('data-message-nudge') === 'self';
-        pushMsg(
-          body.innerText || body.textContent,
-          isSelf ? 'Me' : leadName,
-          isSelf ? 'outbound' : tokens.some((t) => /--other\b/i.test(t)) ? 'inbound' : 'unknown'
-        );
+        const isOther =
+          tokens.includes('other') ||
+          tokens.some((t) => /--other\b/i.test(t)) ||
+          el.getAttribute('data-message-nudge') === 'other';
+        // 1:1 thread: any non-self bubble is from the lead (LinkedIn often omits --other).
+        let direction = 'unknown';
+        if (isSelf) direction = 'outbound';
+        else if (isOther || leadName) direction = 'inbound';
+        pushMsg(body.innerText || body.textContent, isSelf ? 'Me' : leadName || 'Lead', direction);
       }
       if (out.length) return out.slice(-40);
 
@@ -532,7 +536,8 @@ async function scrapeThreadMessages(page, leadName = '') {
         if (/--self\b/i.test(cls)) direction = 'outbound';
         else if (/--other\b/i.test(cls)) direction = 'inbound';
         else if (looksLikeLead(fromN)) direction = 'inbound';
-        else if (looksLikeMe(fromN) || currentFrom) direction = 'outbound';
+        else if (looksLikeMe(fromN)) direction = 'outbound';
+        else if (leadName && currentFrom && !looksLikeMe(fromN)) direction = 'inbound';
         const bubbles = ev.querySelectorAll(
           '.msg-s-event-listitem__body, .msg-s-message-listitem__message-bubble, [data-event-urn] p, .msg-s-event__content p, .message-body, p'
         );
@@ -3161,9 +3166,16 @@ async function runStageB() {
               .catch(() => {});
             lead.contactChannel = 'linkedin';
           }
-          const inboundMsgs = messages.filter(
-            (m) => typeof m === 'object' && m.direction === 'inbound' && String(m.text || '').trim()
-          );
+          const inboundMsgs = messages.filter((m) => {
+            if (typeof m !== 'object' || !String(m.text || '').trim()) return false;
+            if (m.direction === 'inbound') return true;
+            if (m.direction === 'outbound') return false;
+            const fromN = String(m.from || '')
+              .toLowerCase()
+              .replace(/\s+/g, ' ')
+              .trim();
+            return Boolean(fromN && !/^(me|you|mykhailo|misha|waffi)\b/i.test(fromN));
+          });
           const lastInbound = [...inboundMsgs].reverse()[0];
           const inboundText =
             typeof lastInbound === 'object' ? String(lastInbound.text || '') : '';
