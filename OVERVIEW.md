@@ -215,7 +215,7 @@ processLeads / tickStageA
 - Apify actor: `APIFY_ACTOR` default `apimaestro~linkedin-profile-detail`
 - Tokens: `APIFY_TOKEN` / `APIFY_TOKEN_1` / `APIFY_TOKEN_2`
 - Cap: `ENRICH_MAX_PER_RUN`
-- LLM cascade: OpenAI → Gemini → Cohere ([`salesBrain.js`](salesBrain.js))
+- LLM cascade: OpenAI → Gemini → Cohere ([`salesBrain.js`](salesBrain.js)). Cohere itself rotates `COHERE_API_KEY` / `_2` / `_3` / `COHERE_API_KEYS` on trial/quota/auth errors ([`cohereKeys.js`](cohereKeys.js) — Brain Inspector, Support RAG, Master help-write).
 - System prompt: [`brain/user_prompt.md`](brain/user_prompt.md) + optional [`brain/strategy_notes.md`](brain/strategy_notes.md) + [`prompts/ice_breaker.md`](prompts/ice_breaker.md) (see §6 Brain)
 
 ---

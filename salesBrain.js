@@ -28,6 +28,7 @@ import {
 } from './bookingSchedule.js';
 import { getMeetRoomUrl, meetLinkReady, notifyBookedCall, buildBookingCalendarAddLink } from './googleCalendar.js';
 import { dataRoot } from './dataRoot.js';
+import { hasCohereApiKey, withCohereApiKey } from './cohereKeys.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function playbookPath() {
@@ -249,35 +250,45 @@ async function callGemini(system, user, { apiKey = null, model = null, temperatu
 }
 
 async function callCohere(system, user, { temperature = 0.5, maxTokens = 1536 } = {}) {
-  const key = process.env.COHERE_API_KEY || process.env.CO_API_KEY;
-  if (!key) return null;
+  if (!hasCohereApiKey()) return null;
   const model = process.env.COHERE_MODEL || 'command-a-03-2025';
-  const res = await fetch('https://api.cohere.ai/v2/chat', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      temperature,
-      max_tokens: maxTokens,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: user },
-      ],
-    }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(`Cohere ${res.status}: ${data?.message || JSON.stringify(data).slice(0, 200)}`);
+  try {
+    return await withCohereApiKey(async (key) => {
+      const res = await fetch('https://api.cohere.ai/v2/chat', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          temperature,
+          max_tokens: maxTokens,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(
+          `Cohere ${res.status}: ${data?.message || JSON.stringify(data).slice(0, 200)}`
+        );
+        err.status = res.status;
+        throw err;
+      }
+      const parts = data?.message?.content;
+      if (Array.isArray(parts)) {
+        return parts.map((p) => (typeof p === 'string' ? p : p?.text || '')).join('').trim();
+      }
+      return String(data?.text || data?.message || '').trim();
+    });
+  } catch (e) {
+    if (e?.code === 'COHERE_NO_KEYS') return null;
+    throw e;
   }
-  const parts = data?.message?.content;
-  if (Array.isArray(parts)) {
-    return parts.map((p) => (typeof p === 'string' ? p : p?.text || '')).join('').trim();
-  }
-  return String(data?.text || data?.message || '').trim();
 }
 
 /** Cost-efficient OpenRouter defaults for LinkedIn sales DM pipeline (Aug 2026). */
@@ -456,7 +467,7 @@ async function callRole(role, system, user, { temperature = 0.7 } = {}) {
 function pipelineEnabled() {
   if (process.env.BRAIN_PIPELINE === '0') return false;
   const { researcher, copywriter } = geminiKeys();
-  const inspector = (process.env.COHERE_API_KEY || process.env.CO_API_KEY || '').trim();
+  const inspector = hasCohereApiKey();
   return Boolean(researcher && copywriter && inspector);
 }
 

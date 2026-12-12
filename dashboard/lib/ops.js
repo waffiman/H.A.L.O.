@@ -31,6 +31,7 @@ import {
   readEnvFile,
   writeEnvFile,
 } from './env.js';
+import { hasCohereApiKey } from './cohereKeys.js';
 import { tenantPaths, ensureTenantRuntime } from './tenantRuntime.js';
 import { waffiWorkspaceId } from './tenants.js';
 import {
@@ -1356,7 +1357,7 @@ export function llmRolesConfigured(env = readEnvFile()) {
   return Boolean(
     (env.GEMINI_API_KEY || '').trim() &&
       (env.GEMINI_API_KEY_2 || '').trim() &&
-      (env.COHERE_API_KEY || '').trim()
+      hasCohereApiKey(env)
   );
 }
 const INTEGRATION_DEFS = [
@@ -1372,6 +1373,9 @@ const INTEGRATION_DEFS = [
   { key: 'GEMINI_API_KEY_2', label: 'Copywriter API key', group: 'LLM', required: true, role: 'copywriter' },
   { key: 'GEMINI_COPYWRITER_MODEL', label: 'Copywriter model', group: 'LLM', secret: false, role: 'copywriter' },
   { key: 'COHERE_API_KEY', label: 'Inspector API key', group: 'LLM', required: true, role: 'inspector' },
+  { key: 'COHERE_API_KEY_2', label: 'Inspector API key 2 (cascade)', group: 'LLM', required: false, role: 'inspector', hidden: true },
+  { key: 'COHERE_API_KEY_3', label: 'Inspector API key 3 (cascade)', group: 'LLM', required: false, role: 'inspector', hidden: true },
+  { key: 'COHERE_API_KEYS', label: 'Inspector API keys CSV (cascade)', group: 'LLM', required: false, role: 'inspector', hidden: true },
   { key: 'COHERE_MODEL', label: 'Inspector model', group: 'LLM', secret: false, role: 'inspector' },
   { key: 'OPENROUTER_API_KEY', label: 'Fallback API key', group: 'LLM', required: false, role: 'fallback' },
   { key: 'OPENROUTER_FALLBACK_MODEL', label: 'Fallback model', group: 'LLM', secret: false, role: 'fallback' },

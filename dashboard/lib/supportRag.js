@@ -4,6 +4,11 @@
  */
 import { readEnvFile } from './env.js';
 import { faqDocumentsForRag } from './faqKnowledge.js';
+import {
+  hasCohereApiKey,
+  isCohereRetryableKeyError,
+  withCohereApiKey,
+} from './cohereKeys.js';
 
 const DEFAULT_MODEL = 'command-a-03-2025';
 const RAG_PAUSE_MS = 24 * 60 * 60 * 1000;
@@ -90,10 +95,6 @@ export function inferSupportActions(userText, sessionBrief = {}, replyText = '')
   };
 }
 
-function cohereKey(env = readEnvFile()) {
-  return String(process.env.COHERE_API_KEY || env.COHERE_API_KEY || '').trim();
-}
-
 /** Casual presence / greeting — reply locally, skip FAQ RAG. */
 function trySmallTalkReply(userText) {
   const t = String(userText || '').trim();
@@ -146,10 +147,12 @@ export function supportRagPauseMs() {
  * @returns {Promise<{ ok: true, text: string } | { ok: false, error: string, text: string }>}
  */
 export async function generateSupportRagReply(opts, env = readEnvFile()) {
-  const key = cohereKey(env);
   const fallback =
     'I could not reach instant help right now. Tap Talk to a person under this message and the WAFFi team will pick up this chat.';
-  if (!key) {
+  const quotaFallback =
+    'Instant FAQ help is temporarily over its monthly API limit. Tap Talk to a person and the WAFFi team will pick up this chat — or ask an admin to rotate the Cohere API keys.';
+
+  if (!hasCohereApiKey(env)) {
     return {
       ok: false,
       error: 'COHERE_API_KEY missing',
@@ -195,69 +198,81 @@ export async function generateSupportRagReply(opts, env = readEnvFile()) {
   const model = String(process.env.COHERE_MODEL || env.COHERE_MODEL || DEFAULT_MODEL).trim();
   const documents = faqDocumentsForRag();
 
-  let res;
   try {
-    res = await fetch('https://api.cohere.com/v2/chat', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        documents,
-        messages: [
-          { role: 'system', content: SYSTEM },
-          {
-            role: 'user',
-            content: [
-              sessionBlock,
-              history ? `Recent chat:\n${history}\n\n` : '',
-              `User question:\n${userText.slice(0, 2000)}`,
-            ].join(''),
+    return await withCohereApiKey(async (key) => {
+      let res;
+      try {
+        res = await fetch('https://api.cohere.com/v2/chat', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
           },
-        ],
-      }),
-    });
-  } catch (e) {
-    return { ok: false, error: e.message || 'network', text: fallback, actions: {} };
-  }
+          body: JSON.stringify({
+            model,
+            temperature: 0.2,
+            documents,
+            messages: [
+              { role: 'system', content: SYSTEM },
+              {
+                role: 'user',
+                content: [
+                  sessionBlock,
+                  history ? `Recent chat:\n${history}\n\n` : '',
+                  `User question:\n${userText.slice(0, 2000)}`,
+                ].join(''),
+              },
+            ],
+          }),
+        });
+      } catch (e) {
+        const err = new Error(e.message || 'network');
+        err.status = 0;
+        throw err;
+      }
 
-  const raw = await res.text();
-  let data = {};
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    /* non-json */
-  }
-  if (!res.ok) {
-    const msg =
-      data?.message ||
-      data?.error?.message ||
-      (typeof data?.error === 'string' ? data.error : null) ||
-      raw.slice(0, 200) ||
-      `Cohere HTTP ${res.status}`;
-    const err = String(msg);
-    const trialCap =
-      /trial key|1000 API calls|rate limit|too many requests/i.test(err) ||
-      res.status === 429;
+      const raw = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        /* non-json */
+      }
+      if (!res.ok) {
+        const msg =
+          data?.message ||
+          data?.error?.message ||
+          (typeof data?.error === 'string' ? data.error : null) ||
+          raw.slice(0, 200) ||
+          `Cohere HTTP ${res.status}`;
+        const err = new Error(String(msg));
+        err.status = res.status;
+        if (isCohereRetryableKeyError(res.status, msg)) throw err;
+        return {
+          ok: false,
+          error: String(msg),
+          text: fallback,
+          actions: {},
+        };
+      }
+
+      const text = extractText(data);
+      if (!text) {
+        return { ok: false, error: 'empty', text: fallback, actions: {} };
+      }
+      const clipped = text.slice(0, 3500);
+      const actions = inferSupportActions(userText, sessionBrief || {}, clipped);
+      return { ok: true, text: clipped, actions };
+    }, env);
+  } catch (e) {
+    const msg = e?.message || String(e);
+    const trialCap = isCohereRetryableKeyError(e?.status, msg);
     return {
       ok: false,
-      error: err,
-      text: trialCap
-        ? 'Instant FAQ help is temporarily over its monthly API limit. Tap Talk to a person and the WAFFi team will pick up this chat — or ask an admin to upgrade the Cohere API key.'
-        : fallback,
+      error: msg,
+      text: trialCap ? quotaFallback : fallback,
       actions: {},
     };
   }
-
-  const text = extractText(data);
-  if (!text) {
-    return { ok: false, error: 'empty', text: fallback, actions: {} };
-  }
-  const clipped = text.slice(0, 3500);
-  const actions = inferSupportActions(userText, sessionBrief || {}, clipped);
-  return { ok: true, text: clipped, actions };
 }

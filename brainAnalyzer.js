@@ -12,6 +12,7 @@ import {
 } from './brainStore.js';
 import { readPageBodyText } from './notionNotes.js';
 import * as crm from './crmStore.js';
+import { hasCohereApiKey, withCohereApiKey } from './cohereKeys.js';
 
 function analysisIntervalMs() {
   return Number(process.env.BRAIN_ANALYSIS_INTERVAL_MS || 604800000);
@@ -67,17 +68,22 @@ async function callLlm(system, user) {
     return data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('')?.trim() || null;
   };
   const tryCohere = async () => {
-    const key = process.env.COHERE_API_KEY || process.env.CO_API_KEY;
-    if (!key) return null;
+    if (!hasCohereApiKey()) return null;
     const model = process.env.COHERE_MODEL || 'command-r-plus';
-    const res = await fetch('https://api.cohere.ai/v1/chat', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, message: user, preamble: system }),
+    return withCohereApiKey(async (key) => {
+      const res = await fetch('https://api.cohere.ai/v1/chat', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, message: user, preamble: system }),
+      });
+      if (!res.ok) {
+        const err = new Error(`Cohere ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const data = await res.json();
+      return String(data.text || '').trim() || null;
     });
-    if (!res.ok) throw new Error(`Cohere ${res.status}`);
-    const data = await res.json();
-    return String(data.text || '').trim() || null;
   };
 
   let raw = null;
