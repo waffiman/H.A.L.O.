@@ -829,6 +829,8 @@ One thread per cabinet (`workspace_id`). UI: floating headphones FAB (bottom-rig
 
 **Inbox sync while Paused (2026-12-12).** Activate/Pause sets `OUTREACH_PAUSED=1` + `SKIP_STAGE_B=1`, but CRM Messages must still show inbound LinkedIn. `tickStageB` / `runStageB` enter **inbox-sync only** when paused (`STAGE_B_INBOX_SYNC_ONLY`): scrape inbox, open Conversation threads, append `inbound full:` notes — **no** auto-replies, silence closings, or Lead ice. Tenant orchestrator keeps paused cabinets eligible and runs the same sync-only Stage B one-shot on the Stage B interval. Explicit Stage B off while Activate is on (`OUTREACH_PAUSED=0`, `SKIP_STAGE_B=1`) still fully skips Stage B.
 
+**Messages live UI (2026-12-12).** Each cabinet SPA polls open Conversation notes + the Messages inbox list (~2.5–5s via the live terminal loop) so inbound from inbox-sync and delivery `queued→sent` badges appear **without reloading the webpage**.
+
 Rules:
 - One Chromium at a time (shared `cycle.lock` / `withBrowserLock`).
 - Max **3** cabinets with LinkedIn cookies + stages on (`MAX_LINKEDIN_CABINETS`).

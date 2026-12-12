@@ -1271,6 +1271,9 @@ let messagesSelectedId = '';
 let messagesLead = null;
 let messagesQuery = '';
 let messagesLoading = false;
+/** Soft inbox poll in flight (Messages list + open thread without full page reload). */
+let messagesInboxPollBusy = false;
+let messagesInboxPollTick = 0;
 let crmSelectedIds = new Set();
 let crmKanbanDragId = null;
 let crmCardProps = loadCrmCardProps();
@@ -2402,26 +2405,99 @@ function softRefreshOpenChannelPage() {
   }
 }
 
-/** Poll open Messages / Conversation lead so delivery=failed|sent badges appear without reload. */
-async function pollOpenConversationDeliveries() {
+/** Fingerprint for soft Messages list refresh (notes + status + order). */
+function messagesInboxFingerprint(leads) {
+  return (leads || [])
+    .map((l) => {
+      const last = messagesThreadMeta(l).last;
+      return `${l.id}:${l.status || ''}:${String(l.notes || '').length}:${last?.at || ''}:${last?.side || ''}`;
+    })
+    .join('|');
+}
+
+/**
+ * Poll open Messages / CRM Conversation thread so inbound + delivery badges appear
+ * without a full page reload (not only when outbound is queued).
+ */
+async function pollOpenConversationNotes() {
   const lead =
     page === 'messages'
       ? messagesLead
       : page === 'crm' && crmDrawerLead && crmDrawerTab === 'conversation'
         ? crmDrawerLead
         : null;
-  if (!lead?.id) return;
-  const msgs = parseConversationNotes(lead.notes);
-  const hasQueued = msgs.some((m) => m.side === 'out' && m.delivery === 'queued');
-  if (!hasQueued) return;
+  if (!lead?.id) return false;
   try {
     const data = await api(`/api/crm/leads/${encodeURIComponent(lead.id)}`);
     const fresh = data?.lead;
-    if (!fresh?.id) return;
-    if (String(fresh.notes || '') === String(lead.notes || '')) return;
+    if (!fresh?.id) return false;
+    if (
+      String(fresh.notes || '') === String(lead.notes || '') &&
+      String(fresh.status || '') === String(lead.status || '')
+    ) {
+      return false;
+    }
+    const th = document.querySelector(
+      page === 'messages'
+        ? '#messages-thread-pane .halo-chat-thread'
+        : '[data-crm-pane="conversation"] .halo-chat-thread'
+    );
+    const nearBottom = th ? th.scrollHeight - th.scrollTop - th.clientHeight < 96 : true;
     refreshConversationUi({ ...lead, ...fresh });
+    if (nearBottom) {
+      const th2 = document.querySelector(
+        page === 'messages'
+          ? '#messages-thread-pane .halo-chat-thread'
+          : '[data-crm-pane="conversation"] .halo-chat-thread'
+      );
+      if (th2) th2.scrollTop = th2.scrollHeight;
+    }
+    return true;
   } catch {
-    /* ignore */
+    return false;
+  }
+}
+
+/** @deprecated name kept for call sites — always polls notes now. */
+async function pollOpenConversationDeliveries() {
+  return pollOpenConversationNotes();
+}
+
+/**
+ * Soft-refresh Messages inbox list for every cabinet session so new inbound
+ * from Stage B inbox-sync shows up without reloading the webpage.
+ */
+async function pollMessagesInbox() {
+  if (page !== 'messages' || messagesInboxPollBusy || messagesLoading) return;
+  messagesInboxPollBusy = true;
+  try {
+    const params = new URLSearchParams({ limit: '200' });
+    if (messagesQuery) params.set('q', messagesQuery);
+    const data = await api(`/api/crm/messages?${params}`);
+    const next = sortMessagesLeads(data.leads || []).filter(
+      (l) => parseConversationNotes(l.notes).length > 0
+    );
+    if (messagesInboxFingerprint(next) === messagesInboxFingerprint(messagesLeads)) {
+      // List unchanged — still refresh open thread notes (inbound mid-chat).
+      await pollOpenConversationNotes();
+      return;
+    }
+    const selectedId = messagesSelectedId;
+    const th = document.querySelector('#messages-thread-pane .halo-chat-thread');
+    const nearBottom = th ? th.scrollHeight - th.scrollTop - th.clientHeight < 96 : true;
+    const prevScroll = th?.scrollTop || 0;
+    messagesLeads = next;
+    if (selectedId) {
+      messagesLead = messagesLeads.find((l) => l.id === selectedId) || null;
+      if (!messagesLead) messagesSelectedId = '';
+    }
+    paintMessagesPage();
+    const th2 = document.querySelector('#messages-thread-pane .halo-chat-thread');
+    if (th2) th2.scrollTop = nearBottom ? th2.scrollHeight : prevScroll;
+  } catch {
+    /* ignore transient */
+  } finally {
+    messagesInboxPollBusy = false;
   }
 }
 
@@ -2456,10 +2532,17 @@ async function pollLiveTerminal() {
       // Health unchanged but DOM may still show stale login after Sync.
       softRefreshOpenChannelPage();
     }
-    if (manualDeliveryTouch) {
-      await pollOpenConversationDeliveries();
-    } else {
-      void pollOpenConversationDeliveries();
+    // Live chat updates for every signed-in cabinet (no webpage reload).
+    messagesInboxPollTick += 1;
+    if (manualDeliveryTouch || page === 'messages' || (page === 'crm' && crmDrawerTab === 'conversation')) {
+      if (page === 'messages' && (manualDeliveryTouch || messagesInboxPollTick % 2 === 0)) {
+        // ~5s list refresh while on Messages; open thread every tick via pollMessagesInbox/notes.
+        await pollMessagesInbox();
+      } else if (manualDeliveryTouch) {
+        await pollOpenConversationNotes();
+      } else {
+        void pollOpenConversationNotes();
+      }
     }
   } catch {
     /* ignore transient */
