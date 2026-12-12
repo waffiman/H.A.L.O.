@@ -2939,6 +2939,14 @@ async function runStageB() {
             const isP2 = status === 'Conversation 💬' || (crm && pending.some((l) => l.id === crm.id));
             const isLost = status === 'Lost❌';
 
+            // Paused inbox-sync: only existing Conversation 💬 — never create / revive outside.
+            if (inboxSyncOnly && !isP2) {
+              console.log(
+                `  Outside inbox ignored (inbox-sync only) — ${row.name} (${inCrm ? status || 'CRM' : 'not in CRM'})`
+              );
+              continue;
+            }
+
             await notify({
               type: inCrm ? 'inbox_inbound' : 'inbox_unknown',
               severity: inCrm ? 'info' : 'warn',
@@ -2976,6 +2984,11 @@ async function runStageB() {
             }
 
             if (isLost && crm) {
+              // Inbox-sync while Paused: never revive Lost / outside threads into HALO.
+              if (inboxSyncOnly) {
+                console.log(`  Outside/Lost ignored (inbox-sync only) — ${crm.name}`);
+                continue;
+              }
               const reviveOn = process.env.LOST_REVIVE_ENABLED !== '0';
               if (!reviveOn) {
                 console.log(
@@ -3013,17 +3026,14 @@ async function runStageB() {
             const crm = await findCrmBySenderName(row.name);
             const status = crm?.status || '';
             const isP2 = status === 'Conversation 💬' || (crm && pending.some((l) => l.id === crm.id));
-            const isLost = status === 'Lost❌';
-            // While paused, also last-sender-check Lost threads so inbound still lands in CRM.
-            if (!isP2 && !(inboxSyncOnly && isLost && crm)) continue;
+            // Inbox-sync: only active Conversation threads — never Lost / outside.
+            if (!isP2) continue;
             const href = toDesktopMessagingHref(row.href);
             if (crm?.id) readP2ThreadById.set(crm.id, href);
             readP2ThreadByName.set(String(row.name || '').toLowerCase(), href);
             const match = pending.find((l) => namesMatch(l.name, row.name));
             if (match) readP2ThreadById.set(match.id, href);
-            console.log(
-              `  ${isP2 ? 'Conversation 💬' : 'Lost❌'} already-read — last-sender check (${row.name})`
-            );
+            console.log(`  Conversation 💬 already-read — last-sender check (${row.name})`);
           } catch (e) {
             console.error(`Inbox read-row error ${row.name}:`, e.message);
           }
@@ -3075,27 +3085,8 @@ async function runStageB() {
       return out;
     }
 
-    let replySource = pending;
-    if (inboxSyncOnly && inboxScanned) {
-      try {
-        const lostLi = (await getLeads('Lost❌'))
-          .filter(matchesTarget)
-          .filter((l) => channelFromUrl(l.url) === 'linkedin')
-          .filter(
-            (l) =>
-              unreadP2ThreadById.has(l.id) ||
-              readP2ThreadById.has(l.id) ||
-              unreadP2ThreadByName.has(String(l.name || '').toLowerCase()) ||
-              readP2ThreadByName.has(String(l.name || '').toLowerCase())
-          );
-        if (lostLi.length) {
-          replySource = [...pending, ...lostLi];
-          console.log(`Inbox-sync: including ${lostLi.length} Lost❌ thread(s) for inbound CRM notes`);
-        }
-      } catch (e) {
-        console.error('Lost inbox-sync list:', e.message);
-      }
-    }
+    // Inbox-sync while Paused: Conversation 💬 only — never Lost / unknown / outside.
+    const replySource = pending;
     const replyQueue =
       inboxScanned || scanAllP2 ? collectUnreadP2Leads(replySource) : [];
 
@@ -3202,14 +3193,9 @@ async function runStageB() {
           }
 
           if (inboxSyncOnly) {
-            if (String(lead.status || '') === 'Lost❌') {
-              try {
-                await updateNotionStatus(lead.id, 'Conversation 💬');
-                await setProcessingAt(lead);
-                console.log(`  Lost revive → Conversation 💬 (inbox-sync) — ${lead.name}`);
-              } catch (e) {
-                console.error('Lost revive sync:', e.message);
-              }
+            if (String(lead.status || '') !== 'Conversation 💬') {
+              console.log(`  Outside/non-Conversation skipped (inbox-sync) — ${lead.name}`);
+              continue;
             }
             console.log(
               `  Inbox sync only — recorded inbound for ${lead.name} (no auto-reply while paused)`

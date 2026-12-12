@@ -231,10 +231,12 @@ export async function listMessageThreads(
   const sb = client(env);
   const workspace = ws(env, workspaceId);
   const pageSize = Math.min(Math.max(Number(limit) || 200, 1), 300);
+  // Active chats only — Lost / Lead / outside inbox noise stay out of Messages.
   const { data, error } = await sb
     .from('leads')
     .select('*')
     .eq('workspace_id', workspace)
+    .in('status', ['Conversation 💬', 'Active ✅', 'Proposal 2️⃣'])
     .or(
       'notes.ilike.%outbound full:%,notes.ilike.%inbound full:%,notes.ilike.%full message:%'
     )
