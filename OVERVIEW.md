@@ -825,6 +825,8 @@ One thread per cabinet (`workspace_id`). UI: floating headphones FAB (bottom-rig
 | `default` (WAFFi) | Root `cookies.json` + `session_data/` | Long-running `linkedin-agent` (unchanged) |
 | Other cabinets | `halo-tenants/{workspace_id}/` | Dashboard **tenant orchestrator**: one-shot Stage A/B under global browser lock |
 
+**Manual Messages (Stage M, 2026-12-12).** `linkedin-agent` `tickManualSend` drains **every** cabinet queue on equal footing — root `manual_send_queue.json` and each `halo-tenants/<ws>/manual_send_queue.json`. Oldest `queued` job wins (no default priority). Before Chromium opens, Stage M sets `TENANT_DATA_ROOT` + `WORKSPACE_ID` to that cabinet’s jar (cleared after the tick so Stage A/B stay on WAFFi). Same-cabinet back-to-back DMs reuse one browser; switching cabinets closes first. A dead session on one cabinet skips it for the tick and keeps draining others. Still lowest priority vs A/B/R (`cycle.lock` owner `M`). Email manual send stays immediate (Gmail/Outlook) and never enters these queues.
+
 Rules:
 - One Chromium at a time (shared `cycle.lock` / `withBrowserLock`).
 - Max **3** cabinets with LinkedIn cookies + stages on (`MAX_LINKEDIN_CABINETS`).

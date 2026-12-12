@@ -1,19 +1,20 @@
 import { chromium } from 'playwright';
 import dotenv from 'dotenv';
-import { applyTenantEnv } from './tenantEnv.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import { splitMessageForDm, sanitizeIceBreaker } from './messageQuality.js';
 import * as crm from './crmStore.js';
 import { cookiesFile, sessionDataDir, stateJsonFile } from './dataRoot.js';
+import { linkedInContextOptions, linkedInCredentialsInitScript } from './linkedinFingerprint.js';
 import { STATUS_LEAD, STATUS_CONVERSATION, isLeadReadyForIcePipeline } from './crm/constants.js';
 import { channelFromUrl } from './leadChannel.js';
 
 dotenv.config({ override: true });
-// Tenant one-shots: allowlisted cabinet flags only (tenantEnv.js). WORKSPACE_ID /
-// TENANT_DATA_ROOT come from docker -e and secrets from root .env.
-applyTenantEnv();
+// Tenant one-shots: load cabinet overrides after root .env (WORKSPACE_ID, stage flags, …)
+if (process.env.TENANT_DATA_ROOT) {
+  dotenv.config({ path: path.join(process.env.TENANT_DATA_ROOT, 'tenant.env'), override: true });
+}
 
 /** Re-read .env so dashboard Save is visible without relying on a stale Docker env snapshot.
  *  STAGE_A_ONESHOT=1 preserves CLI/docker overrides across reload (one-shot scripts). */
@@ -42,6 +43,7 @@ function reloadEnv() {
       'SILENCE_SKIP_WEEKENDS',
       'CONV_MAX_PER_RUN',
       'LOST_INBOX_MAX',
+      'LOST_REVIVE_ENABLED',
       'TARGET_LINKEDIN_URL',
       'STAGE_A_OUTBOUND_CONNECT',
       'STAGE_A_ACCEPTANCE',
@@ -69,14 +71,14 @@ function reloadEnv() {
     }
   }
   dotenv.config({ override: true });
-  applyTenantEnv();
+  if (process.env.TENANT_DATA_ROOT) {
+    dotenv.config({ path: path.join(process.env.TENANT_DATA_ROOT, 'tenant.env'), override: true });
+  }
   Object.assign(process.env, preserve);
 }
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
 
 async function humanRandomDelay(min = 2000, max = 5000) {
   const delay = Math.floor(Math.random() * (max - min + 1) + min);
@@ -178,17 +180,12 @@ async function persistSessionCookies(context) {
   }
 }
 
-/** Count of failed CRM list reads; a run with failures must not look "complete". */
-let crmReadErrors = 0;
-
 async function getLeads(statusName) {
   try {
-    // light: no notes transcript (only the ready marker) — this runs ~5x per Stage A + every Stage B tick.
-    const leads = await crm.listByStatus(statusName, { light: true });
+    const leads = await crm.listByStatus(statusName);
     console.log(`CRM query for "${statusName}" returned ${leads.length} results.`);
     return leads;
   } catch (e) {
-    crmReadErrors++;
     console.error('getLeads CRM error:', e.message || e);
     return [];
   }
@@ -229,9 +226,58 @@ async function findCrmBySenderName(senderName) {
   }
 }
 
-/** LinkedIn unread badge for notify / Lost revive. Conversation 💬 last-sender uses the full inbox list. */
+/** Tokens that identify the logged-in LinkedIn account (outbound previews / mis-scraped self rows). */
+function linkedInSelfNameTokens() {
+  const fromEnv = String(process.env.LINKEDIN_SELF_NAMES || process.env.LINKEDIN_DISPLAY_NAME || '')
+    .split(/[,;|]/)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  // Default covers WAFFi operator; cabinets should set LINKEDIN_SELF_NAMES.
+  const defaults = ['mykhailo', 'misha', 'byshliaha', 'waffi'];
+  const out = new Set();
+  for (const chunk of [...defaults, ...fromEnv]) {
+    for (const t of chunk.split(/\s+/).filter((x) => x.length > 1)) out.add(t);
+  }
+  return [...out];
+}
+
+function nameLooksLikeSelf(name) {
+  const n = String(name || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!n) return false;
+  const tokens = linkedInSelfNameTokens();
+  const parts = n.split(/\s+/).filter(Boolean);
+  // "You" / single strong token match / first+last both in self set
+  if (/^(you|me|ich|vous)$/i.test(n)) return true;
+  if (parts.some((p) => tokens.includes(p) && p.length >= 4)) return true;
+  if (parts.length >= 2 && parts.every((p) => tokens.includes(p) || p.length <= 2)) return true;
+  return false;
+}
+
+/** LinkedIn list preview "You: …" / "Mykhailo: …" = last message was ours — not inbound. */
+function inboxPreviewLooksOutbound(row) {
+  const preview = String(row?.preview || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!preview) return false;
+  if (/^(you|me|ich|vous|eu|yo)\s*:/i.test(preview)) return true;
+  const m = preview.match(/^([^:]{1,48})\s*:\s+\S/);
+  if (!m) return false;
+  return nameLooksLikeSelf(m[1]);
+}
+
+/**
+ * LinkedIn unread badge for notify / Lost revive.
+ * Skip rows whose preview (or title) is our own outbound — LinkedIn sometimes leaves
+ * an unread badge after we send, which must not fire "Unread message from …".
+ */
 function inboxRowLooksInbound(row) {
-  return Boolean(row?.unread);
+  if (!row?.unread) return false;
+  if (inboxPreviewLooksOutbound(row)) return false;
+  if (nameLooksLikeSelf(row?.name)) return false;
+  return true;
 }
 
 /** LinkedIn ads / Recruiter InMail requests / system rows — never notify or reply. */
@@ -435,12 +481,28 @@ async function scrapeThreadMessages(page, leadName = '') {
       };
 
       // --- mwlite / mobile (primary for this agent) ---
-      for (const el of Array.from(document.querySelectorAll('.member-message'))) {
-        const body = el.querySelector('.message-body');
+      for (const el of Array.from(
+        document.querySelectorAll(
+          '.member-message, .msg-s-event-listitem--other, .msg-s-event-listitem--self, li.msg-s-message-list__event'
+        )
+      )) {
+        const body =
+          el.querySelector('.message-body') ||
+          el.querySelector('.msg-s-event-listitem__body') ||
+          el.querySelector('.msg-s-message-listitem__message-bubble') ||
+          el.querySelector('[data-event-urn] p') ||
+          el.querySelector('p');
         if (!body) continue;
         const tokens = String(el.className || '').split(/\s+/).filter(Boolean);
-        const isSelf = tokens.includes('self');
-        pushMsg(body.innerText || body.textContent, isSelf ? 'Me' : leadName, isSelf ? 'outbound' : 'inbound');
+        const isSelf =
+          tokens.includes('self') ||
+          tokens.some((t) => /--self\b/i.test(t)) ||
+          el.getAttribute('data-message-nudge') === 'self';
+        pushMsg(
+          body.innerText || body.textContent,
+          isSelf ? 'Me' : leadName,
+          isSelf ? 'outbound' : tokens.some((t) => /--other\b/i.test(t)) ? 'inbound' : 'unknown'
+        );
       }
       if (out.length) return out.slice(-40);
 
@@ -454,7 +516,7 @@ async function scrapeThreadMessages(page, leadName = '') {
       let currentFrom = '';
       for (const ev of Array.from(
         document.querySelectorAll(
-          '.msg-s-message-list__event, li.msg-s-message-list__event, .msg-s-event-listitem'
+          '.msg-s-message-list__event, li.msg-s-message-list__event, .msg-s-event-listitem, [data-event-urn]'
         )
       )) {
         const nameEl = ev.querySelector(
@@ -465,17 +527,17 @@ async function scrapeThreadMessages(page, leadName = '') {
           if (n) currentFrom = n;
         }
         const fromN = norm(currentFrom);
+        const cls = String(ev.className || '');
         let direction = 'unknown';
-        if (looksLikeLead(fromN)) direction = 'inbound';
+        if (/--self\b/i.test(cls)) direction = 'outbound';
+        else if (/--other\b/i.test(cls)) direction = 'inbound';
+        else if (looksLikeLead(fromN)) direction = 'inbound';
         else if (looksLikeMe(fromN) || currentFrom) direction = 'outbound';
         const bubbles = ev.querySelectorAll(
-          '.msg-s-event-listitem__body, .msg-s-message-listitem__message-bubble, [data-event-urn] p, .msg-s-event__content p'
+          '.msg-s-event-listitem__body, .msg-s-message-listitem__message-bubble, [data-event-urn] p, .msg-s-event__content p, .message-body, p'
         );
         if (bubbles.length) {
           bubbles.forEach((b) => pushMsg(b.innerText || b.textContent, currentFrom, direction));
-        } else {
-          const p = ev.querySelector('p');
-          if (p) pushMsg(p.innerText || p.textContent, currentFrom, direction);
         }
       }
       return out.slice(-40);
@@ -496,6 +558,9 @@ async function pageLooksLikeAuthWall(page) {
   const url = page.url().toLowerCase();
   if (url.includes('authwall')) return true;
   if (/linkedin\.com\/uas\/login|linkedin\.com\/login\b|\/checkpoint\//.test(url)) return true;
+  if (/\/guest\//i.test(url) || /guest_home/i.test(url)) return true;
+  // Do NOT scan full HTML for bare "auth_wall" / "session_redirect" — LinkedIn's
+  // logged-in SPA bundles those strings and false-positives kill manual DMs.
   const html = await page.content().catch(() => '');
   if (/pagekey[^"]*auth_wall/i.test(html)) return true;
   if (/<title>\s*sign in \| linkedin\s*<\/title>/i.test(html)) return true;
@@ -510,7 +575,6 @@ async function pageLooksLikeAuthWall(page) {
     const hasMsgLink = await page.locator('a[href*="messaging"]').count().catch(() => 0);
     if (hasMessageCta < 1 && hasMsgLink < 1) return true;
   }
-  if (/session_redirect|guest_home|auth_wall/i.test(html)) return true;
   return false;
 }
 
@@ -1672,22 +1736,138 @@ async function reinjectCookiesIfNeeded(browser, page) {
   return ok;
 }
 
+/** Last failure reason from sendMessageToLead (for manual-send diagnostics). */
+let lastDmSendFailure = '';
+
+/**
+ * Open an existing /messaging/thread for this person (Conversation leads).
+ * Avoids flaky /messaging/compose typeahead when a thread already exists.
+ */
+async function tryOpenExistingMessagingThread(page, displayName) {
+  const want = String(displayName || '').trim();
+  if (!want) return { ok: false, reason: 'empty_name' };
+  const { namesMatch } = await import('./conversationAgent.js');
+  const rows = await scrapeInboxConversations(page);
+  if (await pageLooksLikeAuthWall(page)) {
+    return { ok: false, reason: 'auth_wall_on_inbox' };
+  }
+  const hit = rows.find((r) => namesMatch(r.name, want));
+  if (!hit?.href) {
+    console.log(`No existing messaging thread for "${want}" in inbox (${rows.length} rows)`);
+    return { ok: false, reason: 'thread_not_in_inbox' };
+  }
+  let href = String(hit.href || '').trim();
+  href = href
+    .replace('://www.linkedin.com/mwlite/messaging/', '://www.linkedin.com/messaging/')
+    .replace('://linkedin.com/mwlite/messaging/', '://www.linkedin.com/messaging/');
+  if (!/\/messaging\/thread\//i.test(href)) {
+    return { ok: false, reason: 'inbox_row_not_thread' };
+  }
+  // Strip tracking junk; full page.goto(thread) on VPS often lands on login even when
+  // the inbox list itself is fine — prefer clicking the already-rendered SPA row.
+  let cleanHref = href.split('#')[0].split('?')[0];
+  const threadMatch = cleanHref.match(/\/messaging\/thread\/[^/?#]+/i);
+  const threadKey = threadMatch ? threadMatch[0] : '';
+  console.log(`Opening existing thread for ${want}: ${cleanHref}`);
+  let openedViaClick = false;
+  if (threadKey) {
+    const rowLink = page.locator(`a[href*="${threadKey}"]`).first();
+    if ((await rowLink.count().catch(() => 0)) > 0 && (await rowLink.isVisible().catch(() => false))) {
+      await rowLink.click({ timeout: 8000 }).catch(() => {});
+      await humanRandomDelay(2000, 3500);
+      openedViaClick = /\/messaging\/thread\//i.test(page.url());
+      if (openedViaClick) console.log('Opened thread via inbox SPA click');
+    }
+  }
+  if (!openedViaClick) {
+    await page.goto(cleanHref, { waitUntil: 'domcontentloaded', timeout: 90000 }).catch((e) => {
+      console.log('Thread goto failed:', e.message);
+    });
+    await humanRandomDelay(2500, 4000);
+  }
+  if (await pageLooksLikeAuthWall(page)) {
+    console.log(`Auth wall after thread open url=${page.url()}`);
+    return { ok: false, reason: 'auth_wall_on_thread' };
+  }
+  const box = await findMessageBoxWithRetry(page, { attempts: 12, gapMs: 700 });
+  if (!box) return { ok: false, reason: 'thread_open_no_composer' };
+  return { ok: true, href: cleanHref || page.url(), profileName: hit.name || want };
+}
+
 // Sends a single LinkedIn DM to a lead. Returns true on success, false otherwise.
 async function sendMessageToLead(page, browser, statePath, lead) {
     console.log(`Target: ${lead.name} (${lead.url})`);
+    lastDmSendFailure = '';
     try {
         await reinjectCookiesIfNeeded(browser, page);
 
+        const dmKind = lead.dmKind || lead.messageKind || 'ice_breaker';
+        const preferThread =
+          lead.preferExistingThread === true ||
+          dmKind === 'reply' ||
+          dmKind === 'manual' ||
+          dmKind === 'closing_followup';
+
+        let composeMeta = { ok: false, composeHref: null };
+        if (preferThread) {
+          // Back-to-back manuals to the same lead: stay on the open thread (re-opening
+          // inbox/feed every ~30s was burning li_at / auth_wall every 2nd–3rd send).
+          if (
+            lead.reuseOpenThread === true &&
+            /\/messaging\/thread\//i.test(page.url()) &&
+            !(await pageLooksLikeAuthWall(page))
+          ) {
+            const stayBox = await findMessageBoxWithRetry(page, { attempts: 6, gapMs: 450 });
+            if (stayBox) {
+              console.log(`Reusing open messaging thread for ${lead.name}`);
+              composeMeta = {
+                ok: true,
+                composeHref: page.url(),
+                profileName: lead.name,
+                recipientUrn: '',
+                fromExistingThread: true,
+              };
+            }
+          }
+          if (!composeMeta.ok) {
+            const existing = await tryOpenExistingMessagingThread(page, lead.name);
+            if (existing.ok) {
+              composeMeta = {
+                ok: true,
+                composeHref: existing.href || page.url(),
+                profileName: existing.profileName || lead.name,
+                recipientUrn: '',
+                fromExistingThread: true,
+              };
+            } else if (existing.reason === 'auth_wall_on_inbox') {
+              lastDmSendFailure = existing.reason;
+              try {
+                const { markSessionDead } = await import('./sessionHealth.js');
+                markSessionDead(existing.reason, { url: page.url() });
+              } catch {
+                /* ignore */
+              }
+              console.log(`Existing-thread open blocked: ${existing.reason}`);
+              return false;
+            } else {
+              console.log(`Existing-thread miss (${existing.reason}) — falling back to compose-by-name`);
+            }
+          }
+        }
+
         // Prefer messaging compose by name — /in/ public profiles kill li_at on this VPS.
-        let composeMeta = await openComposeByRecipientName(page, lead.name, {
-          profileUrl: lead.url || '',
-          company: lead.company || lead.headline || '',
-        });
+        if (!composeMeta.ok) {
+          composeMeta = await openComposeByRecipientName(page, lead.name, {
+            profileUrl: lead.url || '',
+            company: lead.company || lead.headline || '',
+          });
+        }
         if (!composeMeta.ok) {
           if (process.env.ALLOW_PROFILE_DM_FALLBACK === '1') {
             console.log('Compose-by-name failed — falling back to profile Message CTA...');
           } else {
             console.log('Compose-by-name failed — skip profile fallback (set ALLOW_PROFILE_DM_FALLBACK=1 to enable).');
+            lastDmSendFailure = 'compose_by_name_failed';
             return false;
           }
           const loadProfileAndCompose = async () => {
@@ -1729,12 +1909,17 @@ async function sendMessageToLead(page, browser, statePath, lead) {
           };
 
           composeMeta = await loadProfileAndCompose();
-          if (!composeMeta) return false;
+          if (!composeMeta) {
+            lastDmSendFailure = 'profile_message_cta_failed';
+            return false;
+          }
         }
 
         const displayName = composeMeta.profileName || lead.name;
 
-        await humanRandomDelay(2000, 4000);
+        if (!composeMeta.fromExistingThread) {
+          await humanRandomDelay(2000, 4000);
+        }
 
         const dismissMsg = page.locator('[aria-label="Dismiss"], [aria-label="Close"], button[data-action="dismiss"]').first();
         if (await dismissMsg.isVisible().catch(() => false)) {
@@ -1744,12 +1929,15 @@ async function sendMessageToLead(page, browser, statePath, lead) {
 
         const composeUrl = page.url();
         const recipientPreset =
+          composeMeta.fromExistingThread ||
           (await composeAlreadyHasRecipient(page)) ||
           (!!(await findMessageBox(page)) &&
             (composeUrlHasRecipient(composeMeta.composeHref || '') || composeUrlHasRecipient(composeUrl)));
 
         const toField = page.locator('input[placeholder*="name"], input#message-to, .msg-connections-typeahead__search-field input').first();
-        if (composeMeta.preferVoyagerDm && composeMeta.recipientUrn) {
+        if (composeMeta.fromExistingThread) {
+            console.log('Existing thread open — skipping To field');
+        } else if (composeMeta.preferVoyagerDm && composeMeta.recipientUrn) {
             console.log('Prefer Voyager DM (UI composer unavailable for this recipient)');
         } else if (recipientPreset) {
             console.log('Recipient already set via compose URL/chip — skipping To field');
@@ -1764,12 +1952,17 @@ async function sendMessageToLead(page, browser, statePath, lead) {
               company: lead.company || lead.headline || '',
             }))) {
               console.log(`Message NOT sent — could not confirm recipient for ${lead.name}`);
+              lastDmSendFailure = 'recipient_typeahead_unconfirmed';
               return false;
             }
         }
 
-        const dmKind = lead.dmKind || lead.messageKind || 'ice_breaker';
         const bubbles = splitMessageForDm(sanitizeIceBreaker(String(lead.msg || '')), { kind: dmKind });
+        if (!bubbles.length || !String(bubbles[0] || '').trim()) {
+          lastDmSendFailure = 'empty_message_after_sanitize';
+          console.log(`Message NOT sent — empty text for ${lead.name}`);
+          return false;
+        }
         if (bubbles.length > 1) {
           console.log(
             `DM bubbles: ${bubbles.length} kind=${dmKind} (${bubbles.map((b) => b.length).join('+')} chars, threshold=${process.env.DM_SPLIT_THRESHOLD || 220})`
@@ -1783,6 +1976,7 @@ async function sendMessageToLead(page, browser, statePath, lead) {
             if (!r?.ok) {
               console.log(`Message NOT sent — Voyager DM failed for ${lead.name} bubble ${i + 1}/${bubbles.length}`);
               await page.screenshot({ path: `debug_no_box_${lead.name.replace(/\s+/g, '_')}.png` }).catch(() => {});
+              lastDmSendFailure = 'voyager_dm_failed';
               return false;
             }
             if (i < bubbles.length - 1) await humanRandomDelay(2500, 4500);
@@ -1800,6 +1994,7 @@ async function sendMessageToLead(page, browser, statePath, lead) {
                 if (!r?.ok) {
                   console.log(`FAILED: Box not found and Voyager DM failed for ${lead.name}`);
                   await page.screenshot({ path: `debug_no_box_${lead.name.replace(/\s+/g, '_')}.png` }).catch(() => {});
+                  lastDmSendFailure = 'box_missing_voyager_failed';
                   return false;
                 }
                 if (i < bubbles.length - 1) await humanRandomDelay(2500, 4500);
@@ -1809,6 +2004,7 @@ async function sendMessageToLead(page, browser, statePath, lead) {
             }
             console.log(`FAILED: Box not found for ${lead.name} (url=${page.url().slice(0, 140)})`);
             await page.screenshot({ path: `debug_no_box_${lead.name.replace(/\s+/g, '_')}.png` }).catch(() => {});
+            lastDmSendFailure = 'message_box_not_found';
             return false;
         }
 
@@ -1866,6 +2062,7 @@ async function sendMessageToLead(page, browser, statePath, lead) {
             if (!activeBox) {
               console.log(`FAILED: Box not found for bubble ${i + 1}/${bubbles.length} — ${lead.name}`);
               await page.screenshot({ path: `debug_no_box_bubble${i + 1}_${lead.name.replace(/\s+/g, '_')}.png` }).catch(() => {});
+              lastDmSendFailure = `message_box_lost_bubble_${i + 1}`;
               return false;
             }
             if (i === 0) console.log('Typing message to trigger LinkedIn UI...');
@@ -1881,12 +2078,113 @@ async function sendMessageToLead(page, browser, statePath, lead) {
             }
         }
 
-        await page.waitForTimeout(2000);
+        await page.waitForTimeout(2500);
         await page.screenshot({ path: `AFTER_CLICK_${lead.name.replace(/\s+/g, '_')}.png` });
-        console.log(`Message Sent — ${lead.name}${bubbles.length > 1 ? ` (${bubbles.length} bubbles)` : ''}`);
+        if (await pageLooksLikeAuthWall(page)) {
+          lastDmSendFailure = 'auth_wall_after_send';
+          try {
+            const { markSessionDead } = await import('./sessionHealth.js');
+            markSessionDead('auth_wall_after_send', { url: page.url() });
+          } catch {
+            /* ignore */
+          }
+          console.log(`Message NOT confirmed — auth wall after send for ${lead.name}`);
+          return false;
+        }
+        // Require visible outbound text. Soft-ok on cleared composer caused false "sent"
+        // (TEST7/TEST9 on dashboard while LinkedIn never got them).
+        const wantTexts = bubbles
+          .map((b) => String(b || '').replace(/\s+/g, ' ').trim().toLowerCase())
+          .filter(Boolean);
+        const matchWant = (raw) => {
+          const t = String(raw || '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+          if (!t) return false;
+          return wantTexts.every(
+            (want) => t.includes(want) || (want.length > 8 && want.includes(t) && t.length >= 4)
+          );
+        };
+        let confirmed = false;
+        let confirmHow = '';
+        for (let attempt = 0; attempt < 10 && !confirmed; attempt++) {
+          if (attempt) await page.waitForTimeout(1200);
+          await page
+            .evaluate(() => {
+              const list = document.querySelector(
+                '.msg-s-message-list, .msg-s-message-list-content, .scaffold-finite-scroll__content, .conversation-view, .message-list'
+              );
+              if (list) list.scrollTop = list.scrollHeight;
+              window.scrollTo(0, document.body.scrollHeight);
+            })
+            .catch(() => {});
+          const thread = await scrapeThreadMessages(page, lead.name);
+          const recent = thread.slice(-40);
+          confirmed = wantTexts.every((want) =>
+            recent.some((m) => {
+              const t = String(m.text || '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+              if (!t) return false;
+              if (m.direction === 'inbound') return false;
+              return t === want || t.includes(want) || (want.length > 8 && want.includes(t));
+            })
+          );
+          if (confirmed) {
+            confirmHow = 'bubble';
+            break;
+          }
+          const hay = await page
+            .evaluate(() => {
+              const roots = Array.from(
+                document.querySelectorAll(
+                  '.msg-s-message-list, .msg-s-message-list-content, .scaffold-finite-scroll__content, .conversation-view, .message-list, .member-message, [class*="message-list"], main, [role="main"]'
+                )
+              );
+              return roots.map((r) => r.innerText || r.textContent || '').join('\n');
+            })
+            .catch(() => '');
+          if (matchWant(hay)) {
+            confirmed = true;
+            confirmHow = 'thread_text';
+            break;
+          }
+        }
+        if (!confirmed) {
+          const leftover = await page
+            .evaluate(() => {
+              const box = document.querySelector(
+                '.msg-form__contenteditable, .msg-form__msg-content-container [contenteditable="true"], div[role="textbox"], textarea, .message-body-input'
+              );
+              return (box?.innerText || box?.textContent || box?.value || '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            })
+            .catch(() => '');
+          const leftoverLow = leftover.toLowerCase();
+          const draftRemains = wantTexts.some(
+            (w) => leftoverLow && (leftoverLow === w || leftoverLow.includes(w))
+          );
+          lastDmSendFailure = draftRemains
+            ? 'send_unconfirmed_draft_remains'
+            : 'send_unconfirmed_no_bubble';
+          console.log(
+            `Message NOT confirmed in thread for ${lead.name} (${lastDmSendFailure})` +
+              (leftover ? ` leftover="${leftover.slice(0, 80)}"` : '')
+          );
+          return false;
+        }
+        console.log(
+          `Message Sent — ${lead.name}${bubbles.length > 1 ? ` (${bubbles.length} bubbles)` : ''}${
+            composeMeta.fromExistingThread ? ' (existing thread)' : ''
+          }${confirmHow ? ` via ${confirmHow}` : ''}`
+        );
         return true;
     } catch (e) {
         console.error(`Err processing ${lead.name}: ${e.message}`);
+        lastDmSendFailure = e.message || 'send_exception';
         return false;
     }
 }
@@ -1895,37 +2193,15 @@ async function ensureLoggedInBrowser() {
   const sessionPath = sessionDataDir();
   const statePath = stateJsonFile();
 
-  const contextOptions = {
-    headless: true,
-    userAgent: USER_AGENT,
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-blink-features=AutomationControlled',
-      '--disable-gpu',
-    ],
-    ignoreDefaultArgs: ['--enable-automation'],
-  };
+  // Same fingerprint as sessionRepairWorker / Connect (agent|repair) — Linki lesson.
+  const contextOptions = linkedInContextOptions({ mode: 'mobile', headless: true });
   if (fs.existsSync(statePath)) {
     contextOptions.storageState = statePath;
   }
 
-  console.log('Launching browser with persistent context...');
-  const browser = await chromium.launchPersistentContext(sessionPath, {
-    headless: true,
-    args: [
-      '--disable-blink-features=AutomationControlled',
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-    ],
-    ...contextOptions,
-  });
+  console.log('Launching browser with persistent context (shared LinkedIn fingerprint)...');
+  const browser = await chromium.launchPersistentContext(sessionPath, contextOptions);
+  await browser.addInitScript(linkedInCredentialsInitScript()).catch(() => {});
 
   // Inject cookies before any LinkedIn navigation (guest hit first can poison the jar).
   await loadCookies(browser);
@@ -2058,7 +2334,6 @@ async function runStageA() {
     console.log('Stage A skipped (OUTREACH_PAUSED / SKIP_STAGE_A).');
     return;
   }
-  const crmErrorsAtStart = crmReadErrors;
   const xChannelOn = process.env.CHANNEL_X_ENABLED === '1';
   const igChannelOn = process.env.CHANNEL_INSTAGRAM_ENABLED === '1';
   if (process.env.CHANNEL_LINKEDIN_ENABLED === '0') {
@@ -2067,34 +2342,22 @@ async function runStageA() {
     if (igChannelOn) await runIgOutboundFromStageA();
     return;
   }
-  console.log('=== STAGE A: Acquisition (per-lead: sync → enrich → ice) ===');
+  console.log('=== STAGE A: Acquisition only (find → Lead😴; enrich/ice moved to Stage B) ===');
   const syncCap = Number(process.env.SYNC_MAX_NEW || process.env.SYNC_FIRST_RUN_LIMIT || 20);
-  const sendMaxRaw = Number(process.env.STAGE_A_SEND_MAX || 0);
-  const cycleCap =
-    Number.isFinite(sendMaxRaw) && sendMaxRaw > 0 ? Math.min(sendMaxRaw, syncCap) : syncCap;
-  console.log(
-    `H.A.L.O. env: SYNC_MAX_NEW=${syncCap} STAGE_A_SEND_MAX=${process.env.STAGE_A_SEND_MAX || 0} cycleCap=${cycleCap}`
-  );
+  const cycleCap = syncCap;
+  console.log(`H.A.L.O. env: SYNC_MAX_NEW=${syncCap} cycleCap=${cycleCap}`);
 
   let browser;
-  let phase1DmOk = 0;
-  let phase1NotionOk = 0;
   let imported = 0;
   let syncPipelineAttempted = false;
-  const phase1NamesOk = [];
   const enrichOnlyMode = process.env.ENRICH_ONLY === '1';
 
   try {
-    if (enrichOnlyMode && process.env.SKIP_ENRICH !== '1') {
-      const { enrichProposal1Leads } = await import('./enrichAndWrite.js');
-      await enrichProposal1Leads();
-    }
-    if (enrichOnlyMode && process.env.SKIP_SEND === '1') {
-      console.log('ENRICH_ONLY=1 — done (SKIP_SEND=1, no DM).');
-      return;
-    }
     if (enrichOnlyMode) {
-      console.log('ENRICH_ONLY=1 — Apify done; opening browser for ice send only (same Stage A).');
+      console.log(
+        'ENRICH_ONLY=1 — enrich/ice now run in Stage B. Use Stage B one-shot / normal Stage B tick instead.'
+      );
+      return;
     }
 
     // Legacy bulk sync only (no enrich/send)
@@ -2122,7 +2385,6 @@ async function runStageA() {
     const ctx = await ensureLoggedInBrowser();
     browser = ctx.browser;
     let page = ctx.page;
-    let statePath = ctx.statePath;
     if (!sessionAlive()) {
       console.log(
         `Stage A aborted — LinkedIn session inactive (${readSessionStatus()?.reason || 'unknown'}). Paste fresh li_at in H.A.L.O. LinkedIn section.`
@@ -2130,35 +2392,6 @@ async function runStageA() {
       return;
     }
 
-    const { hasRealIceBreaker, enrichOneLead } = await import('./enrichAndWrite.js');
-
-    /** Close LinkedIn during Apify — keeping headless open during enrich burns li_at on this VPS. */
-    async function pauseBrowserForEnrich() {
-      try {
-        if (browser) await persistSessionCookies(browser);
-      } catch (_) {}
-      await closeBrowser(browser);
-      browser = null;
-      try {
-        const sessionPath = sessionDataDir();
-        fs.rmSync(sessionPath, { recursive: true, force: true });
-        fs.mkdirSync(sessionPath, { recursive: true });
-      } catch (_) {}
-      console.log('Browser closed for enrich (cookies.json preserved, profile wiped).');
-    }
-
-    async function resumeBrowserForSend() {
-      const ctx2 = await ensureLoggedInBrowser();
-      browser = ctx2.browser;
-      page = ctx2.page;
-      statePath = ctx2.statePath;
-      if (!sessionAlive()) {
-        throw new Error('Session dead after reopen for DM — need fresh cookies');
-      }
-      console.log('Browser reopened for DM send.');
-      return ctx2;
-    }
-    const { appendPageNote } = await import('./notionNotes.js');
     const {
       scrapeNewConnectionUrls,
       createNotionLead,
@@ -2173,257 +2406,18 @@ async function runStageA() {
     const targetSlug = targetUrl
       ? targetUrl.replace(/\/+$/, '').split('/in/').pop()?.split(/[/?#]/)[0] || ''
       : '';
-    const matchesTarget = (l) => {
-      if (!targetSlug) return true;
-      const slug = (l.url || '').replace(/\/+$/, '').split('/in/').pop()?.split(/[/?#]/)[0] || '';
-      return slug.toLowerCase() === targetSlug;
-    };
     if (targetSlug) console.log(`TARGET_LINKEDIN_URL filter: ${targetSlug}`);
 
-    let smartTimingCfg = { enabled: false };
-    try {
-      const { readSalesPolicy } = await import('./brainStore.js');
-      smartTimingCfg = readSalesPolicy().smartTiming || smartTimingCfg;
-    } catch (e) {
-      console.error('smartTiming policy load:', e.message);
-    }
-    let smartTimingSkipCount = 0;
-
-    async function sendIceAndPromote(lead) {
-      if (!lead?.name || lead.name.length < 2) {
-        console.log(`Skip send — missing Name for ${lead?.url}`);
-        return false;
-      }
-      if (!hasRealIceBreaker(lead.msg || lead.ice)) {
-        console.log(`Skip send — no ice-breaker for ${lead.url}`);
-        return false;
-      }
-      if (smartTimingCfg?.enabled) {
-        const { isWithinSendWindow } = await import('./timezoneResolver.js');
-        const check = isWithinSendWindow(smartTimingCfg, lead.timezone);
-        if (!check.ok) {
-          smartTimingSkipCount++;
-          console.log(
-            `⏰ Smart Timing: skipping ${lead.name} — ${check.reason || 'outside window'}`
-          );
-          return 'deferred';
-        }
-      }
-      const sendLead = { ...lead, msg: lead.msg || lead.ice, dmKind: 'ice_breaker' };
-      const ok = await sendMessageToLead(page, browser, statePath, sendLead);
-      if (!ok) {
-        console.log(`Message NOT sent — ${lead.name}`);
-        return false;
-      }
-      phase1DmOk++;
-      try {
-        await setProcessingAt(lead);
-        await updateNotionStatus(lead.id, STATUS_CONVERSATION);
-        phase1NotionOk++;
-        phase1NamesOk.push(lead.name);
-        await appendPageNote(
-          lead.id,
-          `channel=linkedin | mode=ice_breaker | ice sent → Conversation 💬 | full message:\n${String(sendLead.msg || '')}`
-        ).catch((e) => console.error('page note:', e.message));
-      } catch (notionErr) {
-        console.error('Notion status update:', notionErr.message);
-      }
-      await humanRandomDelay(15000, 25000);
-      return true;
-    }
-
-    function isIceReady(lead) {
-      return Boolean(lead?.name && lead.name.length >= 2 && hasRealIceBreaker(lead.msg || lead.ice));
-    }
-
-    const sendCap = Number.isFinite(sendMaxRaw) && sendMaxRaw > 0 ? sendMaxRaw : Infinity;
-
     const prospectingEnabled = process.env.STAGE_A_OUTBOUND_CONNECT === '1';
-    const acceptanceEnabled = process.env.STAGE_A_ACCEPTANCE !== '0';
     const legacySyncEnabled = process.env.STAGE_A_LEGACY_SYNC !== '0';
-
-    // --- 0a0) Expire stale Lead😴 (CRM only; before profile probes) ---
-    if (prospectingEnabled && acceptanceEnabled && !enrichOnlyMode) {
-      try {
-        const { expireStaleLeadSleepPages } = await import('./connectLeads.js');
-        const ex = await expireStaleLeadSleepPages();
-        if (ex.expired > 0) {
-          console.log(`[Lead😴 expire] ${ex.expired} → Lost❌ (wait ${ex.waitDays}d)`);
-        }
-      } catch (e) {
-        console.error('Lead😴 expire error:', e.message);
-      }
-    }
-
-    // --- 0a) Acceptance: mark accepted Lead😴 ready for enrich/ice ---
-    let acceptedPromotedIds = [];
-    if (sessionAlive() && prospectingEnabled && acceptanceEnabled && !enrichOnlyMode) {
-      try {
-        const { runStageAAcceptancePhase } = await import('./stageAConnect.js');
-        const ar = await runStageAAcceptancePhase(page);
-        acceptedPromotedIds = ar.promotedIds || [];
-        if (ar.promoted > 0) {
-          console.log(
-            `[Acceptance] ${ar.promoted} Lead😴 accepted → ready for enrich + ice (stay Lead😴)`
-          );
-        }
-        if (ar.sessionDead) {
-          console.log('Session dead during acceptance — stopping Stage A.');
-        }
-      } catch (e) {
-        console.error('Acceptance phase error:', e.message);
-      }
-    }
-
-    // --- 0b) Drain messageable Lead😴 (accepted / ice-ready; not limited by SYNC_MAX_NEW) ---
-    // Forced restart / boot: prefer CONNECT_MAX invites this run; defer ice leftovers
-    // so ice+connect never share one Chromium lifetime (session safety).
-    // CONNECT_MAX=0 → never defer ice (user wants CRM drain only, no new invites).
     const connectMaxThisRun = Math.max(0, Number(process.env.CONNECT_MAX_PER_RUN || 15));
-    const connectPriority =
-      connectMaxThisRun > 0 &&
-      (process.env.STAGE_A_CONNECT_PRIORITY === '1' || process.env.FORCE_STAGE_A === '1');
-    console.log('--- Stage A leftover drain: messageable Lead😴 ---');
-    let leftoverIceReadyLeft = 0;
-    let leftoverSentThisRun = 0;
-    if (connectPriority) {
-      console.log(
-        'Connect priority (boot/restart) — deferring leftover ice sends; will run CONNECT_MAX invites this run.'
-      );
-      const readyIds = new Set(acceptedPromotedIds);
-      leftoverIceReadyLeft = (await getLeads(STATUS_LEAD))
-        .filter(matchesTarget)
-        .filter((l) => channelFromUrl(l.url) === 'linkedin')
-        .filter((l) =>
-          isLeadReadyForIcePipeline(l, {
-            promotedIds: readyIds,
-            hasIce: (msg) => hasRealIceBreaker(msg),
-          })
-        )
-        .filter(isIceReady).length;
-      // Treat as 0 for connect-skip checks this run so connect phase proceeds.
-      leftoverIceReadyLeft = 0;
-    } else {
-      const readyIds = new Set(acceptedPromotedIds);
-      const backlog = (await getLeads(STATUS_LEAD))
-        .filter(matchesTarget)
-        .filter((l) => channelFromUrl(l.url) === 'linkedin')
-        .filter((l) =>
-          isLeadReadyForIcePipeline(l, {
-            promotedIds: readyIds,
-            hasIce: (msg) => hasRealIceBreaker(msg),
-          })
-        );
-      leftoverIceReadyLeft = backlog.filter(isIceReady).length;
-      console.log(
-        `Lead😴 messageable: ${backlog.length} (ice-ready: ${leftoverIceReadyLeft})`
-      );
-      if (smartTimingCfg?.enabled) {
-        try {
-          const { isWithinSendWindow } = await import('./timezoneResolver.js');
-          backlog.sort((a, b) => {
-            const aw = isWithinSendWindow(smartTimingCfg, a.timezone).ok ? 0 : 1;
-            const bw = isWithinSendWindow(smartTimingCfg, b.timezone).ok ? 0 : 1;
-            return aw - bw;
-          });
-        } catch (_) {}
-      }
 
-      // Enrich every leftover that lacks ice in ONE browser pause, then send in one
-      // browser lifetime. Per-lead pause/resume meant a profile wipe + cold Chromium
-      // launch per lead — the repeated-lifetime pattern that burns li_at (OVERVIEW §7).
-      const enrichFailed = new Set();
-      if (process.env.SKIP_ENRICH !== '1') {
-        const slotsLeft = sendCap - phase1DmOk;
-        let slots = 0;
-        const toEnrich = [];
-        for (const lead of backlog) {
-          if (slots >= slotsLeft) break;
-          if (channelFromUrl(lead.url) === 'x') continue;
-          if (!hasRealIceBreaker(lead.msg)) toEnrich.push(lead);
-          slots++;
-        }
-        if (toEnrich.length && sessionAlive()) {
-          console.log(`Leftover enrich batch: ${toEnrich.length} lead(s), browser closed for the whole batch.`);
-          await pauseBrowserForEnrich();
-          for (const lead of toEnrich) {
-            const enriched = await enrichOneLead(lead);
-            if (!enriched.ok) {
-              console.log(`Leftover enrich failed — leave as Lead😴: ${lead.url}`);
-              enrichFailed.add(lead);
-              continue;
-            }
-            Object.assign(lead, enriched.lead, { msg: enriched.lead.msg });
-          }
-          await resumeBrowserForSend();
-        }
-      }
-
-      for (const lead of backlog) {
-        if (channelFromUrl(lead.url) !== 'linkedin') {
-          console.log(`Skip non-LinkedIn leftover (enrich/ice is a later step): ${lead.url}`);
-          continue;
-        }
-        if (enrichFailed.has(lead)) continue;
-        if (phase1DmOk >= sendCap) {
-          console.log(`STAGE_A_SEND_MAX=${sendMaxRaw} reached during leftover drain.`);
-          break;
-        }
-        if (!sessionAlive()) {
-          console.log(
-            'Session dead during leftover drain — remaining messageable Lead😴 stay for next Stage A.'
-          );
-          break;
-        }
-        if (!hasRealIceBreaker(lead.msg)) {
-          // SKIP_ENRICH=1, or beyond this run's send cap when the batch was built.
-          console.log(`Skip leftover without ice (not enriched this run): ${lead.url}`);
-          continue;
-        }
-        if (!browser || !page) await resumeBrowserForSend();
-        const sent = await sendIceAndPromote(lead);
-        if (sent === true) {
-          leftoverSentThisRun++;
-          leftoverIceReadyLeft = Math.max(0, leftoverIceReadyLeft - 1);
-        }
-        if (!sessionAlive()) {
-          console.log('Session dead after leftover send — stopping Stage A.');
-          break;
-        }
-        if (sent === false && (await pageLooksLikeAuthWall(page))) {
-          console.log('Auth wall after leftover send — stopping Stage A.');
-          break;
-        }
-      }
-      leftoverIceReadyLeft = (await getLeads(STATUS_LEAD))
-        .filter(matchesTarget)
-        .filter((l) => channelFromUrl(l.url) === 'linkedin')
-        .filter((l) =>
-          isLeadReadyForIcePipeline(l, {
-            promotedIds: readyIds,
-            hasIce: (msg) => hasRealIceBreaker(msg),
-          })
-        )
-        .filter(isIceReady).length;
-      if (leftoverIceReadyLeft) {
-        console.log(`${leftoverIceReadyLeft} ice-ready leftover(s) still in Lead😴.`);
-      }
-    }
-
-    // --- 1) Portrait prospecting: send N connection invites → Lead😴 ---
-    if (prospectingEnabled && !enrichOnlyMode) {
+    // --- 1) Portrait prospecting: send N connection invites → Lead😴 only ---
+    if (prospectingEnabled) {
       if (connectMaxThisRun < 1) {
-        console.log('Skip connect phase — CONNECT_MAX_PER_RUN=0 (CRM-only Stage A).');
+        console.log('Skip connect phase — CONNECT_MAX_PER_RUN=0.');
       } else if (!sessionAlive()) {
         console.log('Skip connect phase — session inactive.');
-      } else if (leftoverIceReadyLeft > 0) {
-        console.log(
-          `Skip connect phase — ${leftoverIceReadyLeft} ice-ready leftover(s) in Lead😴.`
-        );
-      } else if (leftoverSentThisRun > 0) {
-        console.log(
-          'Skip connect phase — leftover ice already sent this run (one enrich close per Stage A).'
-        );
       } else {
         try {
           const { runStageAConnectPhase } = await import('./stageAConnect.js');
@@ -2440,34 +2434,22 @@ async function runStageA() {
       }
     }
 
-    // --- 2) Legacy My Network → Lead😴 ready (only when prospecting OFF) ---
-    if (process.env.SKIP_SYNC === '1' || enrichOnlyMode) {
-      if (enrichOnlyMode) {
-        console.log('Stage A sync skipped (ENRICH_ONLY — leftover ice send only).');
-      } else {
-        console.log('Stage A sync skipped (SKIP_SYNC=1).');
-      }
+    // --- 2) Legacy My Network → Lead😴 only (enrich/ice = Stage B) ---
+    if (process.env.SKIP_SYNC === '1') {
+      console.log('Stage A sync skipped (SKIP_SYNC=1).');
     } else if (prospectingEnabled) {
       console.log('Legacy My Network sync skipped — portrait prospecting is enabled.');
     } else if (!legacySyncEnabled) {
       console.log('Legacy My Network → Lead sync skipped (STAGE_A_LEGACY_SYNC=0).');
     } else if (!sessionAlive()) {
       console.log('Skip new-connection pipeline — session inactive.');
-    } else if (leftoverIceReadyLeft > 0) {
-      console.log(
-        `Skip new-connection pipeline — ${leftoverIceReadyLeft} ice-ready leftover(s) remain in Lead😴.`
-      );
-    } else if (leftoverSentThisRun > 0) {
-      console.log(
-        'Skip new-connection pipeline this run — leftover ice already sent. Closing/reopening Chromium for Apify+DM kills li_at on this VPS. New leads wait for the next Stage A.'
-      );
     } else {
       syncPipelineAttempted = true;
       const remaining = cycleCap;
       const state = loadSyncState();
       const cursorSlug = state.lastSyncedProfileSlug;
       console.log(
-        `--- Stage A pipeline: import+enrich+ice (up to ${remaining}, softCursor=${cursorSlug}) ---`
+        `--- Stage A import only → Lead😴 (up to ${remaining}, softCursor=${cursorSlug}) ---`
       );
 
       let knownSlugs = new Set();
@@ -2478,7 +2460,6 @@ async function runStageA() {
         console.error('fetchKnownProfileSlugs:', e.message);
       }
 
-      if (!browser || !page) await resumeBrowserForSend();
       const scraped = await scrapeNewConnectionUrls(page, {
         cursorSlug,
         recentSlugs: state.recentSlugs,
@@ -2487,31 +2468,8 @@ async function runStageA() {
         maxNew: Math.min(remaining, maxNewPerRun()),
       });
 
-      // Close LinkedIn ASAP — long Notion/Apify with browser open burns li_at on this VPS.
-      const liveAt = browser
-        ? (await browser.cookies()).some((c) => c.name === 'li_at' && c.value)
-        : false;
-      if (!liveAt) {
-        console.log('li_at already gone after connections scrape — aborting before enrich/DM.');
-        try {
-          const { markSessionDead } = await import('./sessionHealth.js');
-          markSessionDead('li_at_cleared_during_connections_scrape', {
-            source: 'runStageA',
-            cursorMissing: Boolean(scraped.cursorMissing),
-            intakeMode: scraped.intakeMode || null,
-          });
-        } catch (_) {
-          /* ignore */
-        }
-      }
-      await pauseBrowserForEnrich();
-
       if (scraped.sessionDead || !sessionAlive()) {
-        console.log('Session dead during connections scrape — stopping (Stage B will skip Chromium).');
-      } else if (!liveAt) {
-        console.log(
-          'Session burned during scrape (li_at cleared) — need fresh cookies for DM. Stage B will skip Chromium.'
-        );
+        console.log('Session dead during connections scrape — stopping Stage A.');
       } else if (!scraped.urls.length) {
         console.log(
           `No CRM-unknown connections to import (intake=${scraped.intakeMode}, scanned=${scraped.scannedCount}, softCursorMissing=${scraped.cursorMissing}).`
@@ -2519,26 +2477,17 @@ async function runStageA() {
         saveSyncState({ ...state, lastRunAt: new Date().toISOString() });
       } else {
         console.log(
-          `Intake ${scraped.intakeMode}: unknownVisible=${scraped.unknownCount || scraped.allAboveCount}; pipeline this run: ${scraped.urls.length}`
+          `Intake ${scraped.intakeMode}: unknownVisible=${scraped.unknownCount || scraped.allAboveCount}; import this run: ${scraped.urls.length}`
         );
-        if (scraped.cursorMissing) {
-          console.log(
-            `Soft cursor not in window — continuing with top-down CRM-unknown intake (no refuse).`
-          );
-        }
-
-        // Phase A+B offline: Notion create + enrich (no LinkedIn browser)
-        const created = [];
         for (const url of scraped.urls) {
-          if (created.length >= remaining) break;
-          const slug = profileSlugFromUrl(url);
+          if (imported >= remaining) break;
           try {
             if (process.env.SYNC_DRY_RUN === '1') {
-              console.log(`[dry-run] Would create+enrich+send: ${url}`);
+              console.log(`[dry-run] Would create Lead😴: ${url}`);
               continue;
             }
             const pageResult = await createNotionLead({ url });
-            console.log(`Notion created: ${pageResult.url} (${pageResult.id})`);
+            console.log(`CRM Lead😴 created: ${pageResult.url} (${pageResult.id})`);
             imported++;
             advanceCursorForImport(pageResult);
             try {
@@ -2547,59 +2496,10 @@ async function runStageA() {
             } catch (e) {
               console.error('Lead😴 dedupe error:', e.message);
             }
-            created.push({
-              id: pageResult.id,
-              url: pageResult.url,
-              name: '',
-              msg: '',
-              processingAt: null,
-              slug,
-            });
           } catch (e) {
-            console.error(`Notion create failed for ${url}:`, e.message);
+            console.error(`CRM create failed for ${url}:`, e.message);
           }
         }
-
-        if (created.length && process.env.SKIP_ENRICH !== '1') {
-          for (const working of created) {
-            const enriched = await enrichOneLead(working);
-            if (!enriched.ok) {
-              console.log(`Enrich failed for ${working.slug} — leave as Lead😴`);
-              working._enrichFailed = true;
-              continue;
-            }
-            Object.assign(working, enriched.lead, { msg: enriched.lead.msg });
-          }
-        }
-
-        // Phase C: reopen once for DMs only if scrape still had live li_at
-        const toSend = created.filter((w) => !w._enrichFailed && hasRealIceBreaker(w.msg || w.ice));
-        if (toSend.length && liveAt) {
-          await resumeBrowserForSend();
-          for (const working of toSend) {
-            if (phase1DmOk >= sendCap) break;
-            if (!sessionAlive()) {
-              console.log('Session dead mid-send — stopping.');
-              break;
-            }
-            const sent = await sendIceAndPromote(working);
-            if (!sessionAlive()) {
-              console.log('Session dead after pipeline send — stopping.');
-              break;
-            }
-            if (sent === false && (await pageLooksLikeAuthWall(page))) {
-              console.log('Auth wall after failed send — stopping Stage A.');
-              break;
-            }
-          }
-        } else {
-          if (toSend.length && !liveAt) {
-            console.log(
-              `Enriched ${toSend.length} lead(s) but skipped DM — session died during scrape. Leftovers stay in Lead😴 for next Stage A.`
-            );
-          }
-        }
-
         try {
           const { notify } = await import('./notify.js');
           if (imported > 0) {
@@ -2608,17 +2508,7 @@ async function runStageA() {
               type: 'leads',
               severity: 'info',
               title: 'New leads imported to CRM',
-              message: `Stage A pipeline imported ${imported} connection(s); ice→Conversation this run: ${phase1NotionOk}.`,
-            });
-          }
-          const remainAbove = Math.max(0, (scraped.allAboveCount || 0) - imported);
-          if (scraped.listLoaded && remainAbove <= 10 && (scraped.allAboveCount || 0) > 0) {
-            await notify({
-              key: `sync_low_remaining_${new Date().toISOString().slice(0, 10)}`,
-              type: 'sync',
-              severity: 'warn',
-              title: 'Low remaining LinkedIn connections to sync',
-              message: `About ${remainAbove} new connection(s) remain above the cursor (threshold: 10).`,
+              message: `Stage A imported ${imported} connection(s) as Lead😴 — Stage B will enrich + ice.`,
             });
           }
         } catch (e) {
@@ -2627,45 +2517,11 @@ async function runStageA() {
       }
     }
 
-    leftoverIceReadyLeft = (await getLeads(STATUS_LEAD))
-      .filter(matchesTarget)
-      .filter((l) => channelFromUrl(l.url) === 'linkedin')
-      .filter((l) =>
-        isLeadReadyForIcePipeline(l, {
-          promotedIds: new Set(acceptedPromotedIds),
-          hasIce: (msg) => hasRealIceBreaker(msg),
-        })
-      )
-      .filter(isIceReady).length;
-    console.log(
-      `[Stage A SUMMARY] imported: ${imported}, ice→Conversation: ${phase1NotionOk}, DM ok: ${phase1DmOk}, leftover ice-ready left: ${leftoverIceReadyLeft}, smartTiming deferred: ${smartTimingSkipCount}, cycleCap: ${cycleCap}`
-    );
-    if (phase1NamesOk.length) console.log(`Ice sent (Lead→Conversation) names: ${phase1NamesOk.join('; ')}`);
-    if (smartTimingSkipCount > 0) {
-      try {
-        const { notify } = await import('./notify.js');
-        await notify({
-          key: `smart_timing_skip_${new Date().toISOString().slice(0, 13)}`,
-          type: 'smart_timing_skip',
-          severity: 'info',
-          skipTelegram: true,
-          title: 'Smart Timing deferred sends',
-          message: `${smartTimingSkipCount} ice-breaker(s) deferred — outside lead local business hours.`,
-        });
-      } catch (e) {
-        console.error('smart timing notify:', e.message);
-      }
-    }
+    console.log(`[Stage A SUMMARY] imported/connected → Lead😴: ${imported}, cycleCap: ${cycleCap}`);
 
-    // Never advance Stage A clock after dead session, leftovers, or sync found nobody to import.
-    if (
-      !sessionAlive() ||
-      leftoverIceReadyLeft > 0 ||
-      crmReadErrors > crmErrorsAtStart ||
-      (syncPipelineAttempted && imported === 0 && phase1DmOk === 0)
-    ) {
+    if (!sessionAlive() || (syncPipelineAttempted && imported === 0 && !prospectingEnabled)) {
       console.log(
-        'Stage A incomplete — not advancing Stage A interval (leftovers, session, CRM read error, or sync found 0 CRM-unknown).'
+        'Stage A incomplete — not advancing Stage A interval (session or sync found 0 CRM-unknown).'
       );
     } else {
       const { markStageARan } = await import('./stageAState.js');
@@ -2678,30 +2534,18 @@ async function runStageA() {
   if (process.env.CHANNEL_INSTAGRAM_ENABLED === '1') await runIgOutboundFromStageA();
 }
 
-/**
- * X after LinkedIn browser closed: drain ice-ready Lead😴 first (LI leftover style),
- * then People search → enrich → score → ice → DM.
- */
+/** X Stage A: People search → Lead😴 only (enrich/ice = Stage B). */
 async function runXLeadSearchFromStageA() {
-  // Drain backlog before hunting new handles (same idea as LI leftover ice drain).
-  try {
-    const { enrichReadyXLeads } = await import('./xEnrich.js');
-    await enrichReadyXLeads();
-  } catch (e) {
-    console.error('X enrich (pre-search drain):', e?.message || e);
-  }
-  try {
-    const { runXOutboundPhase } = await import('./xOutbound.js');
-    await runXOutboundPhase();
-  } catch (e) {
-    console.error('X outbound (pre-search drain):', e?.message || e);
-  }
   try {
     const { runXLeadSearchPhase } = await import('./xLeadSearch.js');
     await runXLeadSearchPhase();
   } catch (e) {
     console.error('X lead search:', e?.message || e);
   }
+}
+
+/** X Stage B: enrich ready Lead😴 → ice DM → Conversation. */
+async function runXOutboundFromStageB() {
   try {
     const { enrichReadyXLeads } = await import('./xEnrich.js');
     await enrichReadyXLeads();
@@ -2716,13 +2560,23 @@ async function runXLeadSearchFromStageA() {
   }
 }
 
-/** Instagram: expire/accept message requests, then enrich→score→ice→send→Lead😴. */
+/** Instagram Stage A: find handles → Lead😴 stubs only. */
 async function runIgOutboundFromStageA() {
   try {
-    const { runIgOutboundPhase } = await import('./igOutbound.js');
-    await runIgOutboundPhase();
+    const { runIgFindPhase } = await import('./igOutbound.js');
+    await runIgFindPhase();
   } catch (e) {
-    console.error('Instagram outbound:', e?.message || e);
+    console.error('Instagram find:', e?.message || e);
+  }
+}
+
+/** Instagram Stage B: expire/accept + enrich/ice for queued Lead😴. */
+async function runIgOutboundFromStageB() {
+  try {
+    const { runIgProcessPhase } = await import('./igOutbound.js');
+    await runIgProcessPhase();
+  } catch (e) {
+    console.error('Instagram process:', e?.message || e);
   }
 }
 
@@ -2743,10 +2597,31 @@ async function runStageB() {
     console.log('Stage B skipped (OUTREACH_PAUSED / SKIP_STAGE_B / SKIP_CONVERSATION).');
     return;
   }
-  if (process.env.CHANNEL_LINKEDIN_ENABLED === '0') {
-    console.log('Stage B skipped (CHANNEL_LINKEDIN_ENABLED=0).');
+
+  const linkedinOn = process.env.CHANNEL_LINKEDIN_ENABLED !== '0';
+  const xOn = process.env.CHANNEL_X_ENABLED === '1';
+  const igOn = process.env.CHANNEL_INSTAGRAM_ENABLED === '1';
+
+  // Non-LinkedIn channels: enrich/ice without LinkedIn Chromium.
+  if (xOn) await runXOutboundFromStageB();
+  if (igOn) await runIgOutboundFromStageB();
+  if (process.env.CHANNEL_EMAIL_ENABLED === '1') {
+    try {
+      const { runEmailLeadIcePhase } = await import('./emailOutbound.js');
+      const er = await runEmailLeadIcePhase({});
+      if (er.sent || er.errors) {
+        console.log(`[email-ice] sent=${er.sent} errors=${er.errors} skipped=${er.skipped}`);
+      }
+    } catch (e) {
+      console.warn('[email-ice]', e.message || e);
+    }
+  }
+
+  if (!linkedinOn) {
+    console.log('Stage B LinkedIn skipped (CHANNEL_LINKEDIN_ENABLED=0).');
     return;
   }
+
   const { readSessionStatus } = await import('./sessionHealth.js');
   if (readSessionStatus()?.ok === false) {
     console.log(
@@ -2766,14 +2641,17 @@ async function runStageB() {
   };
   if (targetSlug) console.log(`TARGET_LINKEDIN_URL filter: ${targetSlug}`);
 
+  const { linkedInLeadIceWorkPending } = await import('./stageBLeadPipeline.js');
+  const leadIceDue = await linkedInLeadIceWorkPending(matchesTarget);
+
   // --- Notion-only preflight (no browser) ---
-  // Stage B is LinkedIn inbox only — X/IG Conversation rows must not open /messaging.
+  // Inbox/silence are LinkedIn-only — X/IG Conversation rows must not open /messaging.
   let pending = (await getLeads('Conversation 💬'))
     .filter(matchesTarget)
     .filter((l) => channelFromUrl(l.url) === 'linkedin');
-  console.log(`Conversation 💬 (LinkedIn): ${pending.length}`);
-  if (pending.length === 0 && targetSlug) {
-    console.log('No Conversation 💬 matches for TARGET — Stage B done.');
+  console.log(`Conversation 💬 (LinkedIn): ${pending.length}; Lead ice due: ${leadIceDue}`);
+  if (pending.length === 0 && targetSlug && !leadIceDue) {
+    console.log('No Conversation 💬 / Lead ice for TARGET — Stage B LinkedIn done.');
     return;
   }
 
@@ -2802,17 +2680,17 @@ async function runStageB() {
     loadStageBState,
   } = await import('./stageBState.js');
   const browserGapMs = effectiveBrowserGapMs();
-  const tickMs = Number(process.env.STAGE_B_INTERVAL_MS || 1800000);
+  const tickMs = Number(process.env.STAGE_B_INTERVAL_MS || 600000);
   const inboxDue = !targetSlug && isInboxScanDue();
-  // Silence closings must not wait on sponsored-inbox backoff
-  const browserOk = canOpenBrowser() || silenceDue.length > 0;
+  // Lead ice / silence must not wait on sponsored-inbox backoff
+  const browserOk = canOpenBrowser() || silenceDue.length > 0 || leadIceDue;
   console.log(
-    `Stage B cadence: tick=${tickMs}ms, ChromiumGap=${browserGapMs}ms (follows Stage B interval), inbox=${inboxDue ? 'DUE' : 'not due'}, browserOk=${browserOk}`
+    `Stage B cadence: tick=${tickMs}ms, ChromiumGap=${browserGapMs}ms (follows Stage B interval), inbox=${inboxDue ? 'DUE' : 'not due'}, leadIce=${leadIceDue ? 'DUE' : 'no'}, browserOk=${browserOk}`
   );
 
-  if (!inboxDue && silenceDue.length === 0) {
+  if (!inboxDue && silenceDue.length === 0 && !leadIceDue) {
     console.log(
-      'Stage B idle — no unread-scan due and no silence closings. Skipping Chromium (protects li_at).'
+      'Stage B idle — no Lead ice, unread-scan, or silence. Skipping Chromium (protects li_at).'
     );
     return;
   }
@@ -2820,19 +2698,22 @@ async function runStageB() {
   if (!browserOk) {
     const st = loadStageBState();
     console.log(
-      `Stage B work pending (inbox=${inboxDue}, silence=${silenceDue.length}) but Chromium cooldown until ~${browserGapMs}ms after ${st.lastBrowserAt}. Notion tick only.`
+      `Stage B work pending (inbox=${inboxDue}, silence=${silenceDue.length}, leadIce=${leadIceDue}) but Chromium cooldown until ~${browserGapMs}ms after ${st.lastBrowserAt}. Notion tick only.`
     );
     return;
   }
 
   console.log(
-    `=== STAGE B: open browser (inboxScan=${inboxDue}, silenceDue=${silenceDue.length}, silenceCap=${silenceMax}) ===`
+    `=== STAGE B: open browser (leadIce=${leadIceDue}, inboxScan=${inboxDue}, silenceDue=${silenceDue.length}, silenceCap=${silenceMax}) ===`
   );
   let browser;
+  let page;
+  let statePath;
   try {
     const ctx = await ensureLoggedInBrowser();
     browser = ctx.browser;
-    const { page, statePath } = ctx;
+    page = ctx.page;
+    statePath = ctx.statePath;
 
     {
       const session = readSessionStatus();
@@ -2844,6 +2725,79 @@ async function runStageB() {
       }
     }
     markStageBBrowserRan();
+
+    async function pauseBrowserForEnrich() {
+      try {
+        if (browser) await persistSessionCookies(browser);
+      } catch {
+        /* ignore */
+      }
+      await closeBrowser(browser);
+      browser = null;
+      page = null;
+      try {
+        const sessionPath = sessionDataDir();
+        fs.rmSync(sessionPath, { recursive: true, force: true });
+        fs.mkdirSync(sessionPath, { recursive: true });
+      } catch {
+        /* ignore */
+      }
+      console.log('Browser closed for enrich (cookies.json preserved, profile wiped).');
+    }
+
+    async function resumeBrowserForSend() {
+      const ctx2 = await ensureLoggedInBrowser();
+      browser = ctx2.browser;
+      page = ctx2.page;
+      statePath = ctx2.statePath;
+      if (readSessionStatus()?.ok === false) {
+        throw new Error('Session dead after reopen for DM — need fresh cookies');
+      }
+      console.log('Browser reopened for DM send.');
+      return ctx2;
+    }
+
+    if (leadIceDue) {
+      const { runLinkedInLeadIcePipeline } = await import('./stageBLeadPipeline.js');
+      await runLinkedInLeadIcePipeline({
+        pauseBrowserForEnrich,
+        resumeBrowserForSend,
+        sendMessageToLead,
+        sessionAlive: () => !(readSessionStatus()?.ok === false),
+        matchesTarget,
+        pageLooksLikeAuthWall,
+        getBrowser: () => browser,
+        setBrowser: (b) => {
+          browser = b;
+        },
+        getPage: () => page,
+        setPage: (p) => {
+          page = p;
+        },
+        getStatePath: () => statePath,
+        setStatePath: (s) => {
+          statePath = s;
+        },
+      });
+      // Refresh Conversation list after ice promotions
+      pending = (await getLeads('Conversation 💬'))
+        .filter(matchesTarget)
+        .filter((l) => channelFromUrl(l.url) === 'linkedin');
+      if (!(browser && page)) {
+        try {
+          await resumeBrowserForSend();
+        } catch (e) {
+          console.error('Stage B reopen after ice:', e.message);
+          return;
+        }
+      }
+    }
+
+    if (!inboxDue && silenceDue.length === 0) {
+      console.log('Stage B Lead ice done — no inbox/silence this tick. Closing browser.');
+      await persistSessionCookies(page.context()).catch(() => {});
+      return;
+    }
 
     const {
       threadHasInbound,
@@ -2926,8 +2880,13 @@ async function runStageB() {
           markSessionDead('auth_wall_on_inbox', { url: page.url() });
           stageBAbort = true;
         }
-        const inboundRows = inboxRows.filter((r) => r.name && r.unread && !isSponsoredInboxRow(r));
+        const inboundRows = inboxRows.filter(
+          (r) => r.name && inboxRowLooksInbound(r) && !isSponsoredInboxRow(r)
+        );
         const conversationRows = inboxRows.filter((r) => r.name && !r.unread && !isSponsoredInboxRow(r));
+        const outboundUnreadSkipped = inboxRows.filter(
+          (r) => r.name && r.unread && !isSponsoredInboxRow(r) && !inboxRowLooksInbound(r)
+        ).length;
         const sponsoredUnread = inboxRows.filter(
           (r) => r.name && r.unread && isSponsoredInboxRow(r)
         ).length;
@@ -2935,6 +2894,11 @@ async function runStageB() {
         markInboxScanned();
         if (sponsoredUnread > 0) {
           console.log(`Inbox sponsored/ad unread ignored: ${sponsoredUnread} (not CRM leads).`);
+        }
+        if (outboundUnreadSkipped > 0) {
+          console.log(
+            `Inbox own-outbound unread ignored: ${outboundUnreadSkipped} (You:/self preview — no notify).`
+          );
         }
         if (sponsoredOnly && silenceDue.length === 0) {
           console.log(
@@ -2972,7 +2936,11 @@ async function runStageB() {
                 `Unread message from "${row.name}".`,
                 inCrm ? `CRM: ${status || 'unknown status'}.` : 'Not in CRM — no auto-reply.',
                 isP2 ? 'Stage B may reply if this lead is in Conversation 💬.' : '',
-                isLost ? 'Lost lead — reviving to Conversation 💬 (reply next cycle).' : '',
+                isLost
+                  ? process.env.LOST_REVIVE_ENABLED !== '0'
+                    ? 'Lost lead — reviving to Conversation 💬 (reply next cycle).'
+                    : 'Lost lead — revive disabled; staying Lost❌.'
+                  : '',
                 row.preview ? `Preview: ${row.preview}` : '',
                 row.href ? `Thread: ${row.href}` : '',
               ]
@@ -2995,6 +2963,13 @@ async function runStageB() {
             }
 
             if (isLost && crm) {
+              const reviveOn = process.env.LOST_REVIVE_ENABLED !== '0';
+              if (!reviveOn) {
+                console.log(
+                  `  Lost stay Lost (LOST_REVIVE_ENABLED=0) — ${crm.name}`
+                );
+                continue;
+              }
               await updateNotionStatus(crm.id, 'Conversation 💬');
               await setProcessingAt(crm);
               await appendPageNote(
@@ -3146,6 +3121,13 @@ async function runStageB() {
           if (!inbound) continue;
 
           inboundIds.add(lead.id);
+          // Sticky: continue conversation on the channel where the lead wrote.
+          if (lead.contactChannel !== 'linkedin') {
+            await crm
+              .patchLead(lead.id, { contactChannel: 'linkedin' })
+              .catch(() => {});
+            lead.contactChannel = 'linkedin';
+          }
           const lastInbound = [...messages]
             .reverse()
             .find((m) => (typeof m === 'object' ? m.direction === 'inbound' : false));
@@ -3168,6 +3150,7 @@ async function runStageB() {
                 'reply',
                 [
                   'channel=linkedin',
+                  'mode=reply',
                   decision.intent,
                   decision.notes_append || decision.reason || '',
                   inboundText ? `inbound full:\n${inboundText}` : '',
@@ -3240,11 +3223,6 @@ async function runStageB() {
         try {
           console.log(`Closing follow-up: ${lead.name}`);
           const crafted = await craftClosingFollowup(lead);
-          if (!crafted?.text || crafted.text.trim().length < 20) {
-            // Empty = blocked by outbound guard or LLM failure; never send blank / mark Lost.
-            console.log(`  Closing skipped (empty/blocked draft) — ${lead.name}`);
-            continue;
-          }
           const sendLead = { ...lead, msg: crafted.text, dmKind: 'closing_followup' };
           const ok = await sendMessageToLead(page, browser, statePath, sendLead);
           if (ok) {
@@ -3453,18 +3431,204 @@ async function tickBrainAnalysis() {
   }
 }
 
+/** Fast Gmail inbox replies — no Chromium / no Stage B wait. */
+async function tickEmailInbound() {
+  try {
+    reloadEnv();
+    if (process.env.OUTREACH_PAUSED === '1') return;
+    if (process.env.CHANNEL_EMAIL_ENABLED !== '1') return;
+    if (process.env.EMAIL_INBOUND_ENABLED === '0') return;
+    const { drainEmailInbound, ensureGmailWatch } = await import('./emailInbound.js');
+    await ensureGmailWatch({}).catch((e) =>
+      console.warn('[email-inbound] watch:', e.message || e)
+    );
+    // Push webhook sets force_email_inbound.json — drain runs here on the short poll loop.
+    const r = await drainEmailInbound({});
+    if (r?.replied || r?.errors) {
+      console.log(
+        `[email-inbound] checked=${r.checked} replied=${r.replied} skipped=${r.skipped} errors=${r.errors}`
+      );
+    }
+  } catch (e) {
+    console.error('tickEmailInbound:', e.message);
+  }
+}
+
+/** Manual Conversation sends — lowest priority; never steals Chromium from A/B/R.
+ * Always drains even when OUTREACH_PAUSED / both stages off (operator compose must not wait for Activate).
+ * Scans default + every halo-tenants/* queue on equal footing (oldest queued wins).
+ * LinkedIn: one Chromium lifetime per cabinet per tick — closing between back-to-back
+ * DMs on the same jar is a known li_at kill; switching cabinets always closes first. */
+function applyManualSendCabinetRoot(root, workspaceId) {
+  const ws = String(workspaceId || '').trim() || 'default';
+  const isDefault = ws === 'default' || !root || root === process.cwd();
+  if (isDefault) {
+    delete process.env.TENANT_DATA_ROOT;
+    delete process.env.WORKSPACE_ID;
+  } else {
+    process.env.TENANT_DATA_ROOT = root;
+    process.env.WORKSPACE_ID = ws;
+  }
+}
+
+function clearManualSendCabinetRoot() {
+  delete process.env.TENANT_DATA_ROOT;
+  delete process.env.WORKSPACE_ID;
+}
+
+async function tickManualSend() {
+  try {
+    reloadEnv();
+    clearManualSendCabinetRoot();
+    const { pendingManualSendCountGlobal } = await import('./manualSendQueue.js');
+    if (!pendingManualSendCountGlobal()) return;
+    const { withCycleLock, isLockHeld } = await import('./cycleLock.js');
+    if (isLockHeld().held) {
+      console.log('Manual send deferred — cycle lock busy.');
+      return;
+    }
+    await withCycleLock(
+      'M',
+      async () => {
+        const { drainManualSendQueue } = await import('./manualOutbound.js');
+        const { readSessionStatus } = await import('./sessionHealth.js');
+        let liCtx = null;
+        let activeWorkspaceId = '';
+        const skipWorkspaceIds = new Set();
+        const releaseLi = async () => {
+          if (!liCtx) return;
+          // Never rewrite cookies.json from a dead/auth-wall context.
+          if (readSessionStatus()?.ok !== false) {
+            try {
+              await persistSessionCookies(liCtx.browser);
+            } catch {
+              /* ignore */
+            }
+          }
+          try {
+            await closeBrowser(liCtx.browser);
+          } catch {
+            /* ignore */
+          }
+          liCtx = null;
+        };
+        try {
+          // Keep this low — rapid back-to-back manuals trip LinkedIn auth walls.
+          const maxJobs = Math.max(1, Number(process.env.MANUAL_SEND_MAX_PER_TICK || 2) || 2);
+          const gapMs = Math.max(
+            5000,
+            Number(process.env.MANUAL_SEND_GAP_MS || 14000) || 14000
+          );
+          let lastLeadId = '';
+          for (let i = 0; i < maxJobs; i++) {
+            if (!pendingManualSendCountGlobal()) break;
+            if (i > 0) {
+              console.log(`Manual send gap ${Math.round(gapMs / 1000)}s before next job…`);
+              await new Promise((r) => setTimeout(r, gapMs));
+            }
+            const result = await drainManualSendQueue({
+              skipWorkspaceIds,
+              onSelectJob: async ({ root, workspaceId }) => {
+                if (activeWorkspaceId && activeWorkspaceId !== workspaceId) {
+                  await releaseLi();
+                  lastLeadId = '';
+                }
+                applyManualSendCabinetRoot(root, workspaceId);
+                if (activeWorkspaceId !== workspaceId) {
+                  console.log(`Manual send using cabinet session: ${workspaceId}`);
+                }
+                activeWorkspaceId = workspaceId;
+                // Dead jar for this cabinet — skip to another cabinet this tick.
+                if (readSessionStatus()?.ok === false) {
+                  const reason = readSessionStatus()?.reason || 'session_dead';
+                  console.log(
+                    `Manual send skip cabinet ${workspaceId} — LinkedIn session inactive (${reason}).`
+                  );
+                  skipWorkspaceIds.add(workspaceId);
+                  return { skip: true, reason };
+                }
+                return null;
+              },
+              sendLinkedInDm: async (lead, text) => {
+                if (!liCtx) liCtx = await ensureLoggedInBrowser();
+                if (readSessionStatus()?.ok === false) {
+                  return {
+                    ok: false,
+                    reason: readSessionStatus()?.reason || 'session_dead',
+                  };
+                }
+                try {
+                  const reuseOpenThread = Boolean(lastLeadId && lead?.id && lastLeadId === lead.id);
+                  const ok = await sendMessageToLead(liCtx.page, liCtx.browser, liCtx.statePath, {
+                    ...lead,
+                    msg: text,
+                    dmKind: 'manual',
+                    preferExistingThread: true,
+                    reuseOpenThread,
+                  });
+                  lastLeadId = lead?.id || lastLeadId;
+                  if (ok) return { ok: true };
+                  return {
+                    ok: false,
+                    reason: lastDmSendFailure || 'linkedin_send_failed',
+                  };
+                } catch (e) {
+                  return { ok: false, reason: e.message || 'linkedin_send_error' };
+                }
+              },
+            });
+            const err = String(result?.error || '');
+            if (err.startsWith('session_skip:')) {
+              await releaseLi();
+              lastLeadId = '';
+              continue;
+            }
+            // Auth wall on this cabinet: skip it, keep trying other cabinets.
+            const errL = err.toLowerCase();
+            if (
+              errL.includes('auth_wall') ||
+              errL.includes('session') ||
+              readSessionStatus()?.ok === false
+            ) {
+              if (result?.workspaceId) skipWorkspaceIds.add(result.workspaceId);
+              console.log(
+                `Manual send: cabinet ${result?.workspaceId || activeWorkspaceId || '?'} session issue — trying other cabinets.`
+              );
+              await releaseLi();
+              lastLeadId = '';
+              continue;
+            }
+            if (!result?.processed) break;
+          }
+        } finally {
+          await releaseLi();
+          clearManualSendCabinetRoot();
+          reloadEnv();
+        }
+      },
+      { skipIfBusy: true }
+    );
+  } catch (e) {
+    console.error('tickManualSend:', e.message);
+    clearManualSendCabinetRoot();
+  }
+}
+
 // Only auto-start when this file is the entrypoint (not when imported by sync-connections.js).
 const isMainModule =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMainModule) {
   reloadEnv();
+  import('./liveActivityLog.js')
+    .then((m) => m.installLiveActivityConsole())
+    .catch((e) => console.warn('liveActivityLog install skipped:', e.message));
   const forcePlan = consumeForceRunOnceFlag();
   if (forcePlan) {
     forceImmediateRunA = forcePlan.runStageA;
     forceImmediateRunB = forcePlan.runStageB;
   }
   const stageAInterval = Number(process.env.STAGE_A_INTERVAL_MS || 172800000);
-  const stageBInterval = Number(process.env.STAGE_B_INTERVAL_MS || 1800000);
+  const stageBInterval = Number(process.env.STAGE_B_INTERVAL_MS || 600000);
   const brainInterval = Number(process.env.BRAIN_ANALYSIS_INTERVAL_MS || 604800000);
   console.log(
     `H.A.L.O. scheduler: Stage A due-check every ${Math.min(stageBInterval, 1800000)}ms (interval ${stageAInterval}ms); Stage B every ${stageBInterval}ms; Brain every ${Math.min(brainInterval, 3600000)}ms check (interval ${brainInterval}ms)`
@@ -3486,7 +3650,7 @@ if (isMainModule) {
   const loopA = async () => {
     await tickStageA();
     reloadEnv();
-    const ms = Math.min(Number(process.env.STAGE_B_INTERVAL_MS || 1800000), 1800000);
+    const ms = Math.min(Number(process.env.STAGE_B_INTERVAL_MS || 600000), 1800000);
     setTimeout(loopA, ms);
   };
   const loopB = async () => {
@@ -3504,13 +3668,11 @@ if (isMainModule) {
   };
 
   (async () => {
-    // Cold start without force_run_once: opt-in only (BOOT_FORCE_STAGE_A=1).
-    // Default off — crash restarts and tenant-orchestrator stop/start used to
-    // fire a full connect batch on every boot, bypassing the Stage A interval.
-    // Dashboard "Save and restart" still forces via force_run_once.json.
+    // Cold start without force_run_once: still run Stage A once so CONNECT_MAX
+    // from the dashboard is honored after container recreate / restart.
     if (
       !forcePlan &&
-      process.env.BOOT_FORCE_STAGE_A === '1' &&
+      process.env.BOOT_FORCE_STAGE_A !== '0' &&
       process.env.OUTREACH_PAUSED !== '1' &&
       process.env.SKIP_STAGE_A !== '1' &&
       process.env.CHANNEL_LINKEDIN_ENABLED !== '0' &&
@@ -3519,7 +3681,7 @@ if (isMainModule) {
       forceImmediateRunA = true;
       process.env.STAGE_A_CONNECT_PRIORITY = '1';
       console.log(
-        'Boot: forcing Stage A once (BOOT_FORCE_STAGE_A=1, connect priority).'
+        'Boot: forcing Stage A once (CONNECT_MAX / connect priority) — set BOOT_FORCE_STAGE_A=0 to disable.'
       );
       await tickStageA();
       reloadEnv();
@@ -3547,11 +3709,31 @@ if (isMainModule) {
     reloadEnv();
     const { stageBLoopDelayMs, stageBBaseIntervalMs } = await import('./stageBState.js');
     const loopDelay = stageBLoopDelayMs();
-    setTimeout(loopA, Math.min(Number(process.env.STAGE_B_INTERVAL_MS || 1800000), 1800000));
+    setTimeout(loopA, Math.min(Number(process.env.STAGE_B_INTERVAL_MS || 600000), 1800000));
     setTimeout(loopB, loopDelay);
     setTimeout(loopBrain, Math.min(Number(process.env.BRAIN_ANALYSIS_INTERVAL_MS || 604800000), 3600000));
+    const manualMs = Math.max(15000, Number(process.env.MANUAL_SEND_POLL_MS || 30000) || 30000);
+    const loopManual = async () => {
+      await tickManualSend();
+      setTimeout(loopManual, manualMs);
+    };
+    setTimeout(loopManual, 20000);
+    const emailMs = Math.max(
+      30000,
+      Number(process.env.EMAIL_INBOUND_POLL_MS || 60000) || 60000
+    );
+    const loopEmail = async () => {
+      await tickEmailInbound();
+      reloadEnv();
+      const next = Math.max(
+        30000,
+        Number(process.env.EMAIL_INBOUND_POLL_MS || 60000) || 60000
+      );
+      setTimeout(loopEmail, next);
+    };
+    setTimeout(loopEmail, 25000);
     console.log(
-      `Stage B first tick in ~${Math.round(loopDelay / 60000)} min (base ${Math.round(stageBBaseIntervalMs() / 60000)} min ±1–5 min jitter).`
+      `Stage B first tick in ~${Math.round(loopDelay / 60000)} min (base ${Math.round(stageBBaseIntervalMs() / 60000)} min ±1–5 min jitter). Manual send poll every ${Math.round(manualMs / 1000)}s. Email inbound poll every ${Math.round(emailMs / 1000)}s.`
     );
   })().catch((e) => console.error('scheduler boot:', e));
 }
