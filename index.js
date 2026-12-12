@@ -2589,23 +2589,30 @@ async function runIgOutboundFromStageB() {
  */
 async function runStageB() {
   reloadEnv();
+  // Activate/Pause sets OUTREACH_PAUSED + SKIP_STAGE_B together. Chat CRM must still
+  // scrape LinkedIn inbox while paused (no auto-reply / silence / ice). Explicit Stage B
+  // off while outreach is running (OUTREACH_PAUSED=0, SKIP_STAGE_B=1) still fully skips.
+  const inboxSyncOnly =
+    process.env.STAGE_B_INBOX_SYNC_ONLY === '1' || process.env.OUTREACH_PAUSED === '1';
   if (
-    process.env.OUTREACH_PAUSED === '1' ||
-    process.env.SKIP_STAGE_B === '1' ||
-    process.env.SKIP_CONVERSATION === '1'
+    !inboxSyncOnly &&
+    (process.env.SKIP_STAGE_B === '1' || process.env.SKIP_CONVERSATION === '1')
   ) {
-    console.log('Stage B skipped (OUTREACH_PAUSED / SKIP_STAGE_B / SKIP_CONVERSATION).');
+    console.log('Stage B skipped (SKIP_STAGE_B / SKIP_CONVERSATION).');
     return;
+  }
+  if (inboxSyncOnly) {
+    console.log('Stage B inbox-sync only (outreach paused / STAGE_B_INBOX_SYNC_ONLY) — no auto-replies.');
   }
 
   const linkedinOn = process.env.CHANNEL_LINKEDIN_ENABLED !== '0';
-  const xOn = process.env.CHANNEL_X_ENABLED === '1';
-  const igOn = process.env.CHANNEL_INSTAGRAM_ENABLED === '1';
+  const xOn = !inboxSyncOnly && process.env.CHANNEL_X_ENABLED === '1';
+  const igOn = !inboxSyncOnly && process.env.CHANNEL_INSTAGRAM_ENABLED === '1';
 
   // Non-LinkedIn channels: enrich/ice without LinkedIn Chromium.
   if (xOn) await runXOutboundFromStageB();
   if (igOn) await runIgOutboundFromStageB();
-  if (process.env.CHANNEL_EMAIL_ENABLED === '1') {
+  if (!inboxSyncOnly && process.env.CHANNEL_EMAIL_ENABLED === '1') {
     try {
       const { runEmailLeadIcePhase } = await import('./emailOutbound.js');
       const er = await runEmailLeadIcePhase({});
@@ -2642,7 +2649,7 @@ async function runStageB() {
   if (targetSlug) console.log(`TARGET_LINKEDIN_URL filter: ${targetSlug}`);
 
   const { linkedInLeadIceWorkPending } = await import('./stageBLeadPipeline.js');
-  const leadIceDue = await linkedInLeadIceWorkPending(matchesTarget);
+  const leadIceDue = inboxSyncOnly ? false : await linkedInLeadIceWorkPending(matchesTarget);
 
   // --- Notion-only preflight (no browser) ---
   // Inbox/silence are LinkedIn-only — X/IG Conversation rows must not open /messaging.
@@ -2650,7 +2657,7 @@ async function runStageB() {
     .filter(matchesTarget)
     .filter((l) => channelFromUrl(l.url) === 'linkedin');
   console.log(`Conversation 💬 (LinkedIn): ${pending.length}; Lead ice due: ${leadIceDue}`);
-  if (pending.length === 0 && targetSlug && !leadIceDue) {
+  if (pending.length === 0 && targetSlug && !leadIceDue && !inboxSyncOnly) {
     console.log('No Conversation 💬 / Lead ice for TARGET — Stage B LinkedIn done.');
     return;
   }
@@ -2660,11 +2667,12 @@ async function runStageB() {
   const silenceMax = Math.max(1, Number(process.env.STAGE_B_SILENCE_MAX || 2));
   const now = new Date();
   const weekendBlock = skipWeekends && !isWeekday(now);
-  const silenceDue = weekendBlock
-    ? []
-    : pending.filter(
-        (l) => l.processingAt && businessDaysBetween(l.processingAt, now) >= silenceDays
-      );
+  const silenceDue =
+    inboxSyncOnly || weekendBlock
+      ? []
+      : pending.filter(
+          (l) => l.processingAt && businessDaysBetween(l.processingAt, now) >= silenceDays
+        );
   if (weekendBlock) {
     console.log('Weekend — silence closings deferred until Monday.');
   } else {
@@ -2757,7 +2765,7 @@ async function runStageB() {
       return ctx2;
     }
 
-    if (leadIceDue) {
+    if (leadIceDue && !inboxSyncOnly) {
       const { runLinkedInLeadIcePipeline } = await import('./stageBLeadPipeline.js');
       await runLinkedInLeadIcePipeline({
         pauseBrowserForEnrich,
@@ -3000,13 +3008,17 @@ async function runStageB() {
             const crm = await findCrmBySenderName(row.name);
             const status = crm?.status || '';
             const isP2 = status === 'Conversation 💬' || (crm && pending.some((l) => l.id === crm.id));
-            if (!isP2) continue;
+            const isLost = status === 'Lost❌';
+            // While paused, also last-sender-check Lost threads so inbound still lands in CRM.
+            if (!isP2 && !(inboxSyncOnly && isLost && crm)) continue;
             const href = toDesktopMessagingHref(row.href);
             if (crm?.id) readP2ThreadById.set(crm.id, href);
             readP2ThreadByName.set(String(row.name || '').toLowerCase(), href);
             const match = pending.find((l) => namesMatch(l.name, row.name));
             if (match) readP2ThreadById.set(match.id, href);
-            console.log(`  Conversation 💬 already-read — last-sender check (${row.name})`);
+            console.log(
+              `  ${isP2 ? 'Conversation 💬' : 'Lost❌'} already-read — last-sender check (${row.name})`
+            );
           } catch (e) {
             console.error(`Inbox read-row error ${row.name}:`, e.message);
           }
@@ -3058,8 +3070,29 @@ async function runStageB() {
       return out;
     }
 
+    let replySource = pending;
+    if (inboxSyncOnly && inboxScanned) {
+      try {
+        const lostLi = (await getLeads('Lost❌'))
+          .filter(matchesTarget)
+          .filter((l) => channelFromUrl(l.url) === 'linkedin')
+          .filter(
+            (l) =>
+              unreadP2ThreadById.has(l.id) ||
+              readP2ThreadById.has(l.id) ||
+              unreadP2ThreadByName.has(String(l.name || '').toLowerCase()) ||
+              readP2ThreadByName.has(String(l.name || '').toLowerCase())
+          );
+        if (lostLi.length) {
+          replySource = [...pending, ...lostLi];
+          console.log(`Inbox-sync: including ${lostLi.length} Lost❌ thread(s) for inbound CRM notes`);
+        }
+      } catch (e) {
+        console.error('Lost inbox-sync list:', e.message);
+      }
+    }
     const replyQueue =
-      inboxScanned || scanAllP2 ? collectUnreadP2Leads(pending) : [];
+      inboxScanned || scanAllP2 ? collectUnreadP2Leads(replySource) : [];
 
     console.log(
       `--- Stage B Conversation inbox --- (${replyQueue.length} thread(s); unread first, then already-read last-sender checks) ---`
@@ -3128,11 +3161,50 @@ async function runStageB() {
               .catch(() => {});
             lead.contactChannel = 'linkedin';
           }
-          const lastInbound = [...messages]
-            .reverse()
-            .find((m) => (typeof m === 'object' ? m.direction === 'inbound' : false));
+          const inboundMsgs = messages.filter(
+            (m) => typeof m === 'object' && m.direction === 'inbound' && String(m.text || '').trim()
+          );
+          const lastInbound = [...inboundMsgs].reverse()[0];
           const inboundText =
             typeof lastInbound === 'object' ? String(lastInbound.text || '') : '';
+
+          // Persist inbound bubbles into CRM notes (Messages UI) even when Pause
+          // blocks auto-replies — otherwise chats only show our outbound.
+          try {
+            let existingNotes = String((await crm.readNotes(lead.id)) || lead.notes || '');
+            for (const m of inboundMsgs) {
+              const text = String(m.text || '').trim();
+              if (!text) continue;
+              const marker = `inbound full:\n${text}`;
+              if (existingNotes.includes(marker) || existingNotes.includes(text)) continue;
+              await noteAfterSend(
+                lead.id,
+                'inbound',
+                ['channel=linkedin', 'mode=inbound', marker].join(' | ')
+              ).catch((e) => console.error('inbound note:', e.message));
+              existingNotes = `${existingNotes}\n${marker}`;
+            }
+          } catch (e) {
+            console.error('inbound sync notes:', e.message);
+          }
+
+          if (inboxSyncOnly) {
+            if (String(lead.status || '') === 'Lost❌') {
+              try {
+                await updateNotionStatus(lead.id, 'Conversation 💬');
+                await setProcessingAt(lead);
+                console.log(`  Lost revive → Conversation 💬 (inbox-sync) — ${lead.name}`);
+              } catch (e) {
+                console.error('Lost revive sync:', e.message);
+              }
+            }
+            console.log(
+              `  Inbox sync only — recorded inbound for ${lead.name} (no auto-reply while paused)`
+            );
+            inboxHandled++;
+            continue;
+          }
+
           const decision = await decideReplyForLead(lead, {
             thread: formatThreadForPrompt(messages.slice(-12)),
             inboundText,
@@ -3199,7 +3271,9 @@ async function runStageB() {
     }
 
     console.log('--- Stage B silence (closing follow-up) ---');
-    if (stageBAbort) {
+    if (inboxSyncOnly) {
+      console.log('Inbox-sync only — skipping silence follow-ups.');
+    } else if (stageBAbort) {
       console.log('Stage B abort — skipping silence follow-ups (protect session).');
     } else if (weekendBlock) {
       console.log('Weekend — skipping silence follow-ups until Monday.');
@@ -3379,13 +3453,18 @@ async function tickStageB() {
       process.env.FORCE_STAGE_B_INBOX = '1';
       console.log('Stage B forced (Save and restart) — bypassing Chromium cooldown for this run.');
     }
+    const paused = process.env.OUTREACH_PAUSED === '1';
+    // Pause still syncs LinkedIn → CRM chats. Explicit Stage B off while Activate is on skips.
     if (
-      process.env.OUTREACH_PAUSED === '1' ||
-      process.env.SKIP_STAGE_B === '1' ||
-      process.env.SKIP_CONVERSATION === '1'
+      !paused &&
+      (process.env.SKIP_STAGE_B === '1' || process.env.SKIP_CONVERSATION === '1')
     ) {
-      console.log('Stage B tick skipped (OUTREACH_PAUSED / SKIP_STAGE_B).');
+      console.log('Stage B tick skipped (SKIP_STAGE_B / SKIP_CONVERSATION).');
       return;
+    }
+    if (paused) {
+      process.env.STAGE_B_INBOX_SYNC_ONLY = '1';
+      console.log('Stage B tick: outreach paused — inbox sync only.');
     }
     const { readSessionStatus } = await import('./sessionHealth.js');
     if (readSessionStatus()?.ok === false) {
@@ -3404,6 +3483,7 @@ async function tickStageB() {
   } catch (e) {
     console.error('tickStageB:', e.message);
   } finally {
+    delete process.env.STAGE_B_INBOX_SYNC_ONLY;
     if (forceImmediateRunB) {
       delete process.env.FORCE_STAGE_B_BROWSER;
       delete process.env.FORCE_STAGE_B_INBOX;

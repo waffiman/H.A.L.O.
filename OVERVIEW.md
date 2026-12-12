@@ -827,6 +827,8 @@ One thread per cabinet (`workspace_id`). UI: floating headphones FAB (bottom-rig
 
 **Manual Messages (Stage M, 2026-12-12).** `linkedin-agent` `tickManualSend` drains **every** cabinet queue on equal footing — root `manual_send_queue.json` and each `halo-tenants/<ws>/manual_send_queue.json`. Oldest `queued` job wins (no default priority). Before Chromium opens, Stage M sets `TENANT_DATA_ROOT` + `WORKSPACE_ID` to that cabinet’s jar (cleared after the tick so Stage A/B stay on WAFFi). Same-cabinet back-to-back DMs reuse one browser; switching cabinets closes first. A dead session on one cabinet skips it for the tick and keeps draining others. Still lowest priority vs A/B/R (`cycle.lock` owner `M`). Email manual send stays immediate (Gmail/Outlook) and never enters these queues.
 
+**Inbox sync while Paused (2026-12-12).** Activate/Pause sets `OUTREACH_PAUSED=1` + `SKIP_STAGE_B=1`, but CRM Messages must still show inbound LinkedIn. `tickStageB` / `runStageB` enter **inbox-sync only** when paused (`STAGE_B_INBOX_SYNC_ONLY`): scrape inbox, open Conversation threads, append `inbound full:` notes — **no** auto-replies, silence closings, or Lead ice. Tenant orchestrator keeps paused cabinets eligible and runs the same sync-only Stage B one-shot on the Stage B interval. Explicit Stage B off while Activate is on (`OUTREACH_PAUSED=0`, `SKIP_STAGE_B=1`) still fully skips Stage B.
+
 Rules:
 - One Chromium at a time (shared `cycle.lock` / `withBrowserLock`).
 - Max **3** cabinets with LinkedIn cookies + stages on (`MAX_LINKEDIN_CABINETS`).

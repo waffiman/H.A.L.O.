@@ -32,7 +32,9 @@ function tenantStageFlags(workspaceId) {
   const outreachOn = env.OUTREACH_PAUSED !== '1';
   const runA = linkedinOn && outreachOn && env.SKIP_STAGE_A !== '1';
   const runB = linkedinOn && outreachOn && env.SKIP_STAGE_B !== '1' && env.SKIP_CONVERSATION !== '1';
-  return { runA, runB, env, paths };
+  // Pause still syncs LinkedIn inbox → CRM Messages for every cabinet.
+  const inboxSyncOnly = linkedinOn && env.OUTREACH_PAUSED === '1';
+  return { runA, runB, inboxSyncOnly, env, paths };
 }
 
 function isStageDue(statePath, intervalMs, forceKey) {
@@ -61,7 +63,7 @@ export async function listLinkedInCabinets() {
     ensureTenantRuntime(ws);
     const flags = tenantStageFlags(ws);
     const cookies = readLiAtPresent(ws);
-    const eligible = cookies.present && (flags.runA || flags.runB);
+    const eligible = cookies.present && (flags.runA || flags.runB || flags.inboxSyncOnly);
     out.push({
       workspaceId: ws,
       email: t.email,
@@ -69,13 +71,14 @@ export async function listLinkedInCabinets() {
       eligible,
       runA: flags.runA,
       runB: flags.runB,
+      inboxSyncOnly: flags.inboxSyncOnly,
       hasCookies: cookies.present,
     });
   }
   return out;
 }
 
-async function runTenantOneShot(workspaceId, stage) {
+async function runTenantOneShot(workspaceId, stage, { inboxSyncOnly = false } = {}) {
   const root = hostRoot();
   const ws = String(workspaceId).trim();
   const script =
@@ -92,7 +95,7 @@ async function runTenantOneShot(workspaceId, stage) {
     '-e',
     `TENANT_DATA_ROOT=/app/halo-tenants/${ws}`,
     '-e',
-    'OUTREACH_PAUSED=0',
+    inboxSyncOnly ? 'STAGE_B_INBOX_SYNC_ONLY=1' : 'OUTREACH_PAUSED=0',
     '-v',
     `${root}:/app`,
     '--shm-size=2gb',
@@ -102,14 +105,16 @@ async function runTenantOneShot(workspaceId, stage) {
     'node',
     script,
   ];
-  console.log(`[tenant-orch] starting Stage ${stage} for ${ws}`);
+  console.log(
+    `[tenant-orch] starting Stage ${stage}${inboxSyncOnly ? ' (inbox-sync only)' : ''} for ${ws}`
+  );
   const { stdout, stderr } = await execFileAsync('docker', args, {
     timeout: 90 * 60 * 1000,
     maxBuffer: 8 * 1024 * 1024,
   });
   if (stdout) console.log(stdout.slice(-2000));
   if (stderr) console.warn(stderr.slice(-1000));
-  return { ok: true, workspaceId: ws, stage };
+  return { ok: true, workspaceId: ws, stage, inboxSyncOnly };
 }
 
 async function tickOnce() {
@@ -139,7 +144,7 @@ async function tickOnce() {
     rrIndex = (rrIndex + 1) % others.length;
 
     for (const cab of ordered) {
-      const { env, paths, runA, runB } = tenantStageFlags(cab.workspaceId);
+      const { env, paths, runA, runB, inboxSyncOnly } = tenantStageFlags(cab.workspaceId);
       const aDue =
         runA &&
         isStageDue(
@@ -154,7 +159,15 @@ async function tickOnce() {
           Number(env.STAGE_B_INTERVAL_MS || 1800000),
           'FORCE_STAGE_B'
         );
-      if (!aDue && !bDue) continue;
+      const syncDue =
+        !runB &&
+        inboxSyncOnly &&
+        isStageDue(
+          path.join(paths.root, 'stage_b_state.json'),
+          Number(env.STAGE_B_INTERVAL_MS || 1800000),
+          'FORCE_STAGE_B'
+        );
+      if (!aDue && !bDue && !syncDue) continue;
 
       const job = await withBrowserLock(
         { owner: aDue ? 'A' : 'B', workspaceId: cab.workspaceId, skipIfBusy: true },
@@ -168,6 +181,7 @@ async function tickOnce() {
           try {
             if (aDue) await runTenantOneShot(cab.workspaceId, 'A');
             if (bDue) await runTenantOneShot(cab.workspaceId, 'B');
+            else if (syncDue) await runTenantOneShot(cab.workspaceId, 'B', { inboxSyncOnly: true });
           } finally {
             try {
               await execFileAsync(
